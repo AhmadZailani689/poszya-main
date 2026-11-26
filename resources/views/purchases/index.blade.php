@@ -1,0 +1,79 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">
+                        Pembelian & Penerimaan Barang (PO)
+                    </h2>
+                    <span class="cute-pill bg-pastel-sky-100 text-pastel-sky-800 text-[10px]">
+                        Supplier & HPP <i class="fa-solid fa-truck-ramp-box ml-1"></i>
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Kelola Purchase Order dari supplier, verifikasi barang masuk, dan alokasi batch FEFO.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('purchases.create') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-bold shadow-cute transition-all hover:-translate-y-0.5 flex items-center gap-2">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span>Buat PO Baru</span>
+                </a>
+            </div>
+        </div>
+    </x-slot>
+
+    <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+        <div class="cute-card overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-50/70 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
+                        <tr>
+                            <th class="py-3.5 px-5">No. PO</th>
+                            <th class="py-3.5 px-4">Tanggal Order</th>
+                            <th class="py-3.5 px-4">Supplier</th>
+                            <th class="py-3.5 px-4">Dibuat Oleh</th>
+                            <th class="py-3.5 px-4 text-right">Nilai Total</th>
+                            <th class="py-3.5 px-4 text-center">Status</th>
+                            <th class="py-3.5 px-5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium">
+                        @forelse ($orders as $po)
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="py-3.5 px-5 font-mono font-bold text-pastel-mint-900">{{ $po->po_number }}</td>
+                                <td class="py-3.5 px-4 text-slate-500">{{ $po->ordered_at?->format('d/m/Y H:i') ?? '-' }}</td>
+                                <td class="py-3.5 px-4 font-bold text-slate-800">{{ $po->supplier->name }}</td>
+                                <td class="py-3.5 px-4 text-slate-500">{{ $po->user->name }}</td>
+                                <td class="py-3.5 px-4 text-right font-black text-slate-900">Rp {{ number_format($po->total_amount, 0, ',', '.') }}</td>
+                                <td class="py-3.5 px-4 text-center">
+                                    <span class="cute-pill text-[10px] font-bold uppercase {{ $po->status === 'received' ? 'bg-pastel-mint-100 text-pastel-mint-800' : 'bg-pastel-peach-100 text-pastel-peach-800' }}">
+                                        {{ $po->status === 'received' ? 'Diterima' : 'Dipesan' }}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-5 text-right">
+                                    <a href="{{ route('purchases.show', $po->id) }}" class="cute-pill bg-slate-100 hover:bg-pastel-mint-100 text-slate-700 hover:text-pastel-mint-900 text-[10px] font-bold transition">
+                                        Detail & Terima &rarr;
+                                    </a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="py-10 text-center text-slate-400">
+                                    <div class="w-12 h-12 rounded-full bg-pastel-sky-100 text-pastel-sky-700 flex items-center justify-center text-xl mx-auto mb-2">
+                                        <i class="fa-solid fa-truck-ramp-box"></i>
+                                    </div>
+                                    <div class="text-xs font-bold text-slate-600">Belum ada Purchase Order.</div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if ($orders->hasPages())
+                <div class="p-4 border-t border-slate-100 bg-[#FAF8F5]/50">
+                    {{ $orders->links() }}
+                </div>
+            @endif
+        </div>
+    </div>
+</x-app-layout>

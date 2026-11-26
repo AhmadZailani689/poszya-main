@@ -1,0 +1,152 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">
+                        Katalog Menu & Produk Jualan
+                    </h2>
+                    <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-900 text-[10px] font-black">
+                        <i class="fa-solid fa-utensils text-[9px] mr-1 text-pastel-mint-700"></i> Katalog
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Kelola seluruh produk, varian rasa/ukuran, modal HPP produk, dan cetak label barcode siap tempel.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('products.create') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span>+ Tambah Menu Baru</span>
+                </a>
+            </div>
+        </div>
+    </x-slot>
+
+    <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+
+        <!-- Search & Filter Bar -->
+        <div class="cute-card p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <form action="{{ route('products.index') }}" method="GET" class="flex-1 flex flex-col sm:flex-row items-center gap-3 w-full">
+                <div class="relative w-full sm:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama menu, SKU, barcode..." class="w-full pl-9 pr-4 py-2.5 border border-slate-200/80 rounded-full text-xs font-medium focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs">
+                </div>
+
+                <select name="category_id" class="w-full sm:w-56 py-2.5 px-4 border border-slate-200/80 rounded-full text-xs font-bold focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs">
+                    <option value="">Semua Kategori Menu</option>
+                    @foreach ($categories as $cat)
+                        <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                    @endforeach
+                </select>
+
+                <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-black shadow-cute transition active:scale-95">
+                    Filter Menu
+                </button>
+                @if (request()->hasAny(['search', 'category_id']))
+                    <a href="{{ route('products.index') }}" class="text-xs text-slate-400 hover:text-slate-700 font-bold">Reset</a>
+                @endif
+            </form>
+        </div>
+
+        <!-- Products Table Card -->
+        <div class="cute-card overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-50/70 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
+                        <tr>
+                            <th class="py-3.5 px-5">Info Menu</th>
+                            <th class="py-3.5 px-4">Kategori / Brand</th>
+                            <th class="py-3.5 px-4">SKU & Barcode</th>
+                            <th class="py-3.5 px-4 text-right">Modal HPP</th>
+                            <th class="py-3.5 px-4 text-right">Harga Jual</th>
+                            <th class="py-3.5 px-4 text-center">Stok Outlet</th>
+                            <th class="py-3.5 px-4 text-center">Status</th>
+                            <th class="py-3.5 px-5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium">
+                        @forelse ($products as $p)
+                            @php
+                                $stock = $p->stocks->first()?->stock ?? 0;
+                            @endphp
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="py-3.5 px-5">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pastel-cream to-slate-100 border border-slate-100 flex items-center justify-center text-sm text-pastel-mint-800 shrink-0 shadow-xs">
+                                            <i class="fa-solid fa-utensils"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-extrabold text-slate-900 text-xs">{{ $p->name }}</div>
+                                            @if ($p->has_variant)
+                                                <span class="cute-pill bg-pastel-lavender-100 text-pastel-lavender-900 text-[9px] mt-0.5 font-bold">
+                                                    {{ $p->variants->count() }} Varian
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    <div class="text-slate-800 font-bold">{{ $p->category?->name ?? '-' }}</div>
+                                    <div class="text-[10px] text-slate-400">{{ $p->brand?->name ?? 'No Brand' }}</div>
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    <div class="font-mono text-[11px] font-bold text-slate-700">{{ $p->sku }}</div>
+                                    <div class="text-[10px] text-slate-400 font-mono">{{ $p->barcode ?? '-' }}</div>
+                                </td>
+                                <td class="py-3.5 px-4 text-right font-medium text-slate-500">
+                                    Rp {{ number_format($p->cogs, 0, ',', '.') }}
+                                </td>
+                                <td class="py-3.5 px-4 text-right font-black text-slate-900">
+                                    Rp {{ number_format($p->selling_price, 0, ',', '.') }}
+                                </td>
+                                <td class="py-3.5 px-4 text-center">
+                                    @if ($p->has_variant)
+                                        <span class="cute-pill bg-slate-100 text-slate-700 text-[10px] font-bold">Cek Varian</span>
+                                    @else
+                                        <span class="cute-pill {{ $stock > 5 ? 'bg-pastel-mint-100 text-pastel-mint-900 border-pastel-mint-200' : ($stock > 0 ? 'bg-pastel-peach-100 text-pastel-peach-900 border-pastel-peach-200' : 'bg-pastel-coral-100 text-pastel-coral-900 border-pastel-coral-200') }} border text-[10px] font-bold">
+                                            • {{ $stock }} {{ $p->unit?->symbol ?? 'pcs' }}
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-4 text-center">
+                                    @if ($p->is_active)
+                                        <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-800 text-[10px] font-bold">Aktif Jualan</span>
+                                    @else
+                                        <span class="cute-pill bg-slate-100 text-slate-500 text-[10px] font-bold">Non-aktif</span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-5 text-right">
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        <a href="{{ route('products.barcode', $p->id) }}" target="_blank" title="Cetak Barcode Label" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-peach-100 text-slate-600 hover:text-pastel-peach-800 flex items-center justify-center transition shadow-xs active:scale-90">
+                                            <i class="fa-solid fa-barcode text-xs"></i>
+                                        </a>
+                                        <a href="{{ route('products.edit', $p->id) }}" title="Edit Menu" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-mint-100 text-slate-600 hover:text-pastel-mint-800 flex items-center justify-center transition shadow-xs active:scale-90">
+                                            <i class="fa-solid fa-pen text-xs"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="text-center py-10 text-slate-400">
+                                    <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mx-auto text-lg mb-2">
+                                        <i class="fa-solid fa-utensils"></i>
+                                    </div>
+                                    <div class="text-xs font-black text-slate-700">Belum ada menu jualan nih</div>
+                                    <div class="text-[10px] text-slate-400 mt-0.5">Yuk klik tombol Tambah Menu Baru buat mulai ngisi katalog.</div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if ($products->hasPages())
+                <div class="p-4 border-t border-slate-100 bg-[#FAF8F5]/50">
+                    {{ $products->links() }}
+                </div>
+            @endif
+        </div>
+
+    </div>
+</x-app-layout>

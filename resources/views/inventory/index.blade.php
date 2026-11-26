@@ -1,0 +1,146 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">
+                        Inventori & Pemantauan Stok FEFO
+                    </h2>
+                    <span class="cute-pill bg-pastel-lavender-100 text-pastel-lavender-800 text-[10px]">
+                        Stok Realtime <i class="fa-solid fa-boxes-stacked ml-1"></i>
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Pantau kuantitas fisik, peringatan stok minimum, dan masa kedaluwarsa batch (First Expired First Out).</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('inventory.adjustment') }}" class="px-4 py-2 bg-pastel-peach-500 hover:bg-pastel-peach-600 text-white rounded-full text-xs font-bold shadow-cute transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders text-xs"></i>
+                    <span>Penyesuaian / Write-Off</span>
+                </a>
+                <a href="{{ route('inventory.movements') }}" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-bold shadow-cute transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left text-xs"></i>
+                    <span>Kartu Stok (Audit)</span>
+                </a>
+            </div>
+        </div>
+    </x-slot>
+
+    <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+        <!-- Expiring Batches Warning (FEFO) -->
+        @if ($expiringBatches->isNotEmpty())
+            <div class="cute-card p-5 bg-gradient-to-r from-pastel-peach-50 via-white to-pastel-peach-50/50 border-pastel-peach-200">
+                <div class="flex items-center space-x-2 text-pastel-peach-900 font-extrabold text-xs mb-3">
+                    <div class="w-6 h-6 rounded-full bg-pastel-peach-200 text-pastel-peach-800 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <span>Peringatan FEFO: Batch Mendekati Kedaluwarsa (<= 30 Hari)</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    @foreach ($expiringBatches as $batch)
+                        <div class="bg-white p-3.5 rounded-2xl border border-pastel-peach-100 text-xs shadow-xs">
+                            <div class="font-extrabold text-slate-900">{{ $batch->product->name }}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Batch: <span class="font-mono font-bold text-slate-700">{{ $batch->batch_number }}</span></div>
+                            <div class="flex justify-between items-center mt-2 pt-2 border-t border-slate-50">
+                                <span class="text-pastel-coral-800 font-bold text-[11px]">Exp: {{ $batch->expired_date?->format('d M Y') }}</span>
+                                <span class="cute-pill bg-pastel-peach-100 text-pastel-peach-900 text-[10px]">Sisa: {{ $batch->qty_remaining }}</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        <!-- Filter & Search Bar -->
+        <div class="cute-card p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <form action="{{ route('inventory.index') }}" method="GET" class="flex-1 flex flex-col sm:flex-row items-center gap-3 w-full">
+                <div class="relative w-full sm:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama produk atau SKU..." class="w-full pl-9 pr-4 py-2.5 border border-slate-200/80 rounded-full text-xs focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs">
+                </div>
+
+                <label class="flex items-center space-x-2 text-xs font-bold text-slate-700 cursor-pointer">
+                    <input type="checkbox" name="low_stock" value="1" {{ request('low_stock') ? 'checked' : '' }} onchange="this.form.submit()" class="w-4 h-4 rounded-full border-slate-300 text-pastel-coral-500 focus:ring-pastel-coral-400">
+                    <span>Hanya Tampilkan Stok Kritis ({{ $lowStockTotal }})</span>
+                </label>
+
+                <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-bold shadow-cute transition">
+                    Cari
+                </button>
+                @if (request()->hasAny(['search', 'low_stock']))
+                    <a href="{{ route('inventory.index') }}" class="text-xs text-slate-400 hover:text-slate-700 font-semibold">Reset</a>
+                @endif
+            </form>
+        </div>
+
+        <!-- Stock Table Card -->
+        <div class="cute-card overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-50/70 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
+                        <tr>
+                            <th class="py-3.5 px-5">Produk</th>
+                            <th class="py-3.5 px-4">Kategori</th>
+                            <th class="py-3.5 px-4 font-mono">SKU</th>
+                            <th class="py-3.5 px-4 text-center">Batas Min</th>
+                            <th class="py-3.5 px-4 text-center">Stok Saat Ini</th>
+                            <th class="py-3.5 px-4 text-center">Kondisi</th>
+                            <th class="py-3.5 px-5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium">
+                        @forelse ($stocks as $stock)
+                            @php
+                                $isLow = $stock->stock <= $stock->min_stock;
+                            @endphp
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="py-3.5 px-5 font-bold text-slate-900">
+                                    {{ $stock->product->name }}
+                                    @if ($stock->variant)
+                                        <span class="cute-pill bg-pastel-lavender-50 text-pastel-lavender-700 text-[9px] ml-1">({{ $stock->variant->name }})</span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-4 text-slate-600 font-semibold">{{ $stock->product->category->name }}</td>
+                                <td class="py-3.5 px-4 font-mono text-slate-400 font-bold">{{ $stock->variant ? $stock->variant->sku : $stock->product->sku }}</td>
+                                <td class="py-3.5 px-4 text-center text-slate-500">{{ $stock->min_stock }}</td>
+                                <td class="py-3.5 px-4 text-center font-black text-sm {{ $isLow ? 'text-pastel-coral-800' : 'text-slate-900' }}">
+                                    {{ $stock->stock }}
+                                </td>
+                                <td class="py-3.5 px-4 text-center">
+                                    @if ($stock->stock <= 0)
+                                        <span class="cute-pill bg-pastel-coral-100 text-pastel-coral-800 text-[10px]">Habis</span>
+                                    @elseif ($isLow)
+                                        <span class="cute-pill bg-pastel-peach-100 text-pastel-peach-800 text-[10px]">Menipis</span>
+                                    @else
+                                        <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-800 text-[10px]">Aman</span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-5 text-right">
+                                    <a href="{{ route('inventory.movements', ['product_id' => $stock->product_id]) }}" class="cute-pill bg-slate-100 hover:bg-pastel-mint-100 text-slate-700 hover:text-pastel-mint-900 text-[10px] font-bold transition">
+                                        Kartu Stok &rarr;
+                                    </a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="py-10 text-center text-slate-400">
+                                    <div class="w-12 h-12 rounded-full bg-pastel-lavender-100 text-pastel-lavender-700 flex items-center justify-center text-xl mx-auto mb-2">
+                                        <i class="fa-solid fa-boxes-stacked"></i>
+                                    </div>
+                                    <div class="text-xs font-bold text-slate-600">Belum ada data stok inventori.</div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if ($stocks->hasPages())
+                <div class="p-4 border-t border-slate-100 bg-[#FAF8F5]/50">
+                    {{ $stocks->links() }}
+                </div>
+            @endif
+        </div>
+
+    </div>
+</x-app-layout>

@@ -1,0 +1,185 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\Outlet;
+use App\Models\Product;
+use App\Models\ProductStock;
+use App\Models\Shift;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PosEnterpriseTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected User $admin;
+    protected User $supervisor;
+    protected User $cashier;
+    protected Outlet $outlet;
+    protected Product $product;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->outlet = Outlet::first();
+        $this->admin = User::where('email', 'admin@poszya.com')->first();
+        $this->supervisor = User::where('email', 'supervisor@poszya.com')->first();
+        $this->cashier = User::where('email', 'kasir@poszya.com')->first();
+        $this->product = Product::where('has_variant', false)->first();
+    }
+
+    public function test_pos_terminal_screen_loads_for_authenticated_cashier(): void
+    {
+        $response = $this->actingAs($this->cashier)->get('/pos');
+        $response->assertStatus(200);
+        $response->assertSee('Terminal POS');
+        $response->assertSee($this->outlet->name);
+    }
+
+    public function test_cashier_cannot_checkout_without_open_shift(): void
+    {
+        // Ensure no open shift
+        Shift::where('user_id', $this->cashier->id)->update(['status' => 'closed']);
+
+        $response = $this->actingAs($this->cashier)->postJson('/pos/checkout', [
+            'items' => [
+                ['product_id' => $this->product->id, 'qty' => 1]
+            ],
+            'payment_method' => 'cash',
+            'paid_amount' => 50000,
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJson(['success' => false]);
+    }
+
+    public function test_cashier_can_open_shift_and_execute_checkout(): void
+    {
+        // 1. Open Shift
+        $openShiftRes = $this->actingAs($this->cashier)->postJson('/pos/start-shift', [
+            'start_cash' => 500000,
+            'notes' => 'Shift uji coba automatis',
+        ]);
+
+        $openShiftRes->assertStatus(200);
+        $openShiftRes->assertJson(['success' => true]);
+
+        // Verify stock before
+        $stockRow = ProductStock::where('product_id', $this->product->id)
+            ->where('outlet_id', $this->outlet->id)
+            ->whereNull('variant_id')
+            ->first();
+        $stockBefore = $stockRow ? $stockRow->stock : 0;
+
+        // 2. Checkout
+        $checkoutRes = $this->actingAs($this->cashier)->postJson('/pos/checkout', [
+            'items' => [
+                ['product_id' => $this->product->id, 'qty' => 2]
+            ],
+            'payment_method' => 'cash',
+            'paid_amount' => 100000,
+        ]);
+
+        $checkoutRes->assertStatus(200);
+        $checkoutRes->assertJson(['success' => true]);
+
+        $orderData = $checkoutRes->json('order');
+        $this->assertNotEmpty($orderData['invoice_number']);
+
+        // Verify stock was deducted by 2
+        if ($stockRow) {
+            $stockAfter = $stockRow->fresh()->stock;
+            $this->assertEquals($stockBefore - 2, $stockAfter);
+        }
+    }
+
+    public function test_cashier_can_park_and_retrieve_order(): void
+    {
+        $parkRes = $this->actingAs($this->cashier)->postJson('/pos/park', [
+            'reference_name' => 'Meja Test 99',
+            'cart_data' => [
+                ['product_id' => $this->product->id, 'name' => $this->product->name, 'qty' => 1, 'unit_price' => 30000]
+            ],
+        ]);
+
+        $parkRes->assertStatus(200);
+        $parkRes->assertJson(['success' => true]);
+
+        $listRes = $this->actingAs($this->cashier)->getJson('/pos/parked');
+        $listRes->assertStatus(200);
+        $this->assertTrue(collect($listRes->json('data'))->contains('reference_name', 'Meja Test 99'));
+    }
+
+    public function test_supervisor_can_void_order_with_pin(): void
+    {
+        // Create an order first
+        $shift = Shift::where('user_id', $this->cashier->id)->where('status', 'open')->first();
+        if (!$shift) {
+            $shift = Shift::create([
+                'user_id' => $this->cashier->id,
+                'outlet_id' => $this->outlet->id,
+                'start_cash' => 500000,
+                'opened_at' => now(),
+                'status' => 'open',
+            ]);
+        }
+
+        $order = Order::create([
+            'invoice_number' => 'INV-TEST-VOID-01',
+            'outlet_id' => $this->outlet->id,
+            'user_id' => $this->cashier->id,
+            'shift_id' => $shift->id,
+            'subtotal' => 50000,
+            'total' => 55500,
+            'paid_amount' => 60000,
+            'change_amount' => 4500,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+        ]);
+
+        // Wrong PIN should fail
+        $failRes = $this->actingAs($this->cashier)->postJson('/pos/void', [
+            'order_id' => $order->id,
+            'supervisor_pin' => '000000',
+            'reason' => 'Salah input',
+        ]);
+        $failRes->assertStatus(422);
+
+        // Correct Supervisor PIN (888888) should succeed
+        $successRes = $this->actingAs($this->cashier)->postJson('/pos/void', [
+            'order_id' => $order->id,
+            'supervisor_pin' => '888888',
+            'reason' => 'Pelanggan membatalkan pesanan',
+        ]);
+        $successRes->assertStatus(200);
+        $this->assertEquals('void', $order->fresh()->payment_status);
+    }
+
+    public function test_public_online_invoice_is_accessible_without_login(): void
+    {
+        // Create a test order
+        $order = Order::create([
+            'invoice_number' => 'INV-TEST-PUB-01',
+            'outlet_id' => $this->outlet->id,
+            'user_id' => $this->cashier->id,
+            'subtotal' => 50000,
+            'total' => 55500,
+            'paid_amount' => 60000,
+            'change_amount' => 4500,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+        ]);
+
+        $response = $this->get('/invoice/' . $order->uuid);
+        $response->assertStatus(200);
+        $response->assertSee($order->invoice_number);
+    }
+}

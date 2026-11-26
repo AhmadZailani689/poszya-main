@@ -1,0 +1,142 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="{{ route('purchases.index') }}" class="w-9 h-9 rounded-full bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition shadow-xs border border-slate-100">
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                </a>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">
+                            Detail PO: {{ $purchase->po_number }}
+                        </h2>
+                        <span class="cute-pill bg-pastel-sky-100 text-pastel-sky-800 text-[10px]">
+                            Dokumen PO <i class="fa-solid fa-file-invoice ml-1"></i>
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">Supplier: <strong class="text-slate-700">{{ $purchase->supplier->name }}</strong> | Tanggal Pesan: {{ $purchase->ordered_at?->format('d/m/Y H:i') ?? '-' }}</p>
+                </div>
+            </div>
+        </div>
+    </x-slot>
+
+    <div class="py-6 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+        <!-- Status Card -->
+        <div class="cute-card p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-3xl {{ $purchase->status === 'received' ? 'bg-pastel-mint-100 text-pastel-mint-700' : 'bg-pastel-peach-100 text-pastel-peach-700' }} flex items-center justify-center text-xl shadow-xs shrink-0">
+                    <i class="fa-solid {{ $purchase->status === 'received' ? 'fa-circle-check' : 'fa-clock' }}"></i>
+                </div>
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Status Dokumen</span>
+                    <h3 class="font-black text-slate-900 text-base mt-0.5">
+                        {{ $purchase->status === 'received' ? 'Barang Sudah Tiba & Stok Bertambah' : 'Menunggu Pengiriman Supplier' }}
+                    </h3>
+                </div>
+            </div>
+
+            <div class="text-left sm:text-right">
+                <span class="text-slate-400 block text-[10px] font-bold uppercase tracking-wider">Total Nilai Tagihan PO</span>
+                <span class="text-xl font-black text-slate-900">Rp {{ number_format($purchase->total_amount, 0, ',', '.') }}</span>
+            </div>
+        </div>
+
+        <!-- Inbound Verification Form -->
+        @if ($purchase->status !== 'received')
+            <form action="{{ route('purchases.receive', $purchase->id) }}" method="POST" class="cute-card p-6 sm:p-8 space-y-6">
+                @csrf
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full bg-pastel-mint-100 text-pastel-mint-700 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-boxes-packing"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Bongkar & Terima Muatan Barang (Goods Receipt)</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Cek jumlah fisik yang datang, tentukan kode batch dan kedaluwarsa buat rotasi FEFO.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3.5">
+                    @foreach ($purchase->items as $idx => $item)
+                        <div class="p-4 bg-slate-50/70 border border-slate-200/80 rounded-2xl space-y-3">
+                            <input type="hidden" name="items[{{ $idx }}][item_id]" value="{{ $item->id }}">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center text-xs gap-2">
+                                <div>
+                                    <span class="font-black text-slate-900 text-sm">{{ $item->product->name }}</span>
+                                    <span class="cute-pill bg-slate-200/70 text-slate-700 font-mono text-[10px] ml-2">{{ $item->product->sku }}</span>
+                                </div>
+                                <span class="font-medium text-slate-600">
+                                    Dipesan: <strong class="text-slate-900 font-black">{{ $item->qty_ordered }}</strong> | Harga Beli: <strong>Rp {{ number_format($item->unit_cost, 0, ',', '.') }}</strong>
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Jumlah Fisik Diterima *</label>
+                                    <input type="number" name="items[{{ $idx }}][qty_received]" value="{{ $item->qty_ordered }}" min="1" required class="cute-input py-1.5 font-bold text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Nomor Batch (FEFO Batch)</label>
+                                    <input type="text" name="items[{{ $idx }}][batch_number]" placeholder="Contoh: BATCH-A01" class="cute-input py-1.5 font-mono text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Tanggal Kedaluwarsa</label>
+                                    <input type="date" name="items[{{ $idx }}][expired_date]" class="cute-input py-1.5 text-xs">
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                    <a href="{{ route('purchases.index') }}" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-800 rounded-full hover:bg-slate-100 transition">
+                        Kembali
+                    </a>
+                    <button type="submit" class="px-6 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 flex items-center gap-2 active:scale-95">
+                        <i class="fa-solid fa-boxes-packing"></i>
+                        <span>Verifikasi Penerimaan & Masukkan ke Stok Sat-Set!</span>
+                    </button>
+                </div>
+            </form>
+        @else
+            <!-- Received Items View -->
+            <div class="cute-card overflow-hidden">
+                <div class="p-4 bg-slate-50/70 border-b border-slate-100 text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-check text-pastel-mint-600"></i>
+                    <span>Daftar Barang yang Sudah Masuk Gudang</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-600">
+                        <thead class="bg-slate-50/70 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
+                            <tr>
+                                <th class="py-3.5 px-5">Produk</th>
+                                <th class="py-3.5 px-4 font-mono">Batch</th>
+                                <th class="py-3.5 px-4">Kedaluwarsa</th>
+                                <th class="py-3.5 px-4 text-center">Qty Dipesan</th>
+                                <th class="py-3.5 px-4 text-center">Qty Diterima</th>
+                                <th class="py-3.5 px-4 text-right">Harga Beli</th>
+                                <th class="py-3.5 px-5 text-right">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 font-medium">
+                            @foreach ($purchase->items as $item)
+                                <tr class="hover:bg-slate-50/50 transition">
+                                    <td class="py-3.5 px-5 font-bold text-slate-900">{{ $item->product->name }}</td>
+                                    <td class="py-3.5 px-4 font-mono font-bold text-pastel-mint-900">{{ $item->batch_number ?? '-' }}</td>
+                                    <td class="py-3.5 px-4 text-slate-500 font-medium">{{ $item->expired_date?->format('d/m/Y') ?? 'Tidak ada' }}</td>
+                                    <td class="py-3.5 px-4 text-center">{{ $item->qty_ordered }}</td>
+                                    <td class="py-3.5 px-4 text-center font-black text-pastel-mint-800">{{ $item->qty_received }}</td>
+                                    <td class="py-3.5 px-4 text-right">Rp {{ number_format($item->unit_cost, 0, ',', '.') }}</td>
+                                    <td class="py-3.5 px-5 text-right font-black text-slate-900">Rp {{ number_format($item->total_cost, 0, ',', '.') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endif
+
+    </div>
+</x-app-layout>

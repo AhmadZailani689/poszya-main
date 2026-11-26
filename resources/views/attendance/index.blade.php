@@ -1,0 +1,272 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">
+                        Presensi & Absensi Karyawan
+                    </h2>
+                    <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-800 text-[10px]">
+                        Selfie & GPS <i class="fa-solid fa-camera ml-1"></i>
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Clock-in dan clock-out mandiri dilengkapi validasi foto selfie kamera dan verifikasi koordinat GPS.</p>
+            </div>
+        </div>
+    </x-slot>
+
+    <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6" x-data="attendanceManager()">
+
+        <!-- Clock-In / Clock-Out Action Cards Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Camera & Action Card -->
+            <div class="lg:col-span-1 cute-card p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-black text-slate-900 text-sm">Validasi Kamera & GPS</h3>
+                        <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-800 font-mono text-xs" x-text="currentTime"></span>
+                    </div>
+
+                    <!-- Webcam Preview / Canvas -->
+                    <div class="relative w-full aspect-4/3 bg-slate-900 rounded-3xl overflow-hidden mb-4 flex items-center justify-center shadow-cute">
+                        <video x-ref="video" autoplay playsinline class="w-full h-full object-cover" :class="{'hidden': photoCaptured}"></video>
+                        <canvas x-ref="canvas" class="w-full h-full object-cover" :class="{'hidden': !photoCaptured}"></canvas>
+
+                        <!-- Camera Placeholder / Overlay -->
+                        <div x-show="!isStreaming && !photoCaptured" class="absolute inset-0 flex flex-col items-center justify-center text-white p-4 text-center">
+                            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-xl mb-2">
+                                <i class="fa-solid fa-camera"></i>
+                            </div>
+                            <p class="text-xs font-bold">Kamera Belum Aktif</p>
+                            <button @click="startCamera()" class="mt-2.5 px-4 py-2 bg-pastel-mint-500 hover:bg-pastel-mint-600 rounded-full text-xs font-bold transition shadow-cute">
+                                Nyalakan Kamera
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- GPS Coordinates Pill -->
+                    <div class="p-3 bg-[#FAF8F5] rounded-2xl text-[11px] text-slate-600 mb-4 flex items-center justify-between border border-slate-100 shadow-xs">
+                        <span class="flex items-center">
+                            <i class="fa-solid fa-location-crosshairs mr-1.5 text-pastel-sky-600"></i>
+                            GPS: <strong class="ml-1 text-slate-800" x-text="lat && lng ? `${lat.toFixed(4)}, ${lng.toFixed(4)}` : 'Mendeteksi...'"></strong>
+                        </span>
+                        <button @click="detectLocation()" class="w-6 h-6 rounded-full hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                            <i class="fa-solid fa-rotate-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Forms -->
+                <div>
+                    @if (!$todayAttendance)
+                        <!-- CLOCK IN FORM -->
+                        <form action="{{ route('attendance.clock-in') }}" method="POST" @submit="captureBeforeSubmit($event)">
+                            @csrf
+                            <input type="hidden" name="selfie_image" x-model="photoData">
+                            <input type="hidden" name="latitude" x-model="lat">
+                            <input type="hidden" name="longitude" x-model="lng">
+
+                            <div class="mb-3">
+                                <input type="text" name="notes" placeholder="Catatan shift masuk (opsional)" class="w-full text-xs px-4 py-2.5 border border-slate-200 rounded-full focus:ring-4 focus:ring-pastel-mint-100">
+                            </div>
+
+                            <button type="submit" class="w-full py-3.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-camera"></i>
+                                <span>AMBIL FOTO & CLOCK-IN MASUK</span>
+                            </button>
+                        </form>
+                    @elseif (!$todayAttendance->clock_out_time)
+                        <!-- CLOCK OUT FORM -->
+                        <form action="{{ route('attendance.clock-out') }}" method="POST" @submit="captureBeforeSubmit($event)">
+                            @csrf
+                            <input type="hidden" name="selfie_image" x-model="photoData">
+                            <input type="hidden" name="latitude" x-model="lat">
+                            <input type="hidden" name="longitude" x-model="lng">
+
+                            <div class="mb-3">
+                                <input type="text" name="notes" placeholder="Catatan shift pulang (opsional)" class="w-full text-xs px-4 py-2.5 border border-slate-200 rounded-full focus:ring-4 focus:ring-pastel-coral-100">
+                            </div>
+
+                            <button type="submit" class="w-full py-3.5 bg-pastel-coral-500 hover:bg-pastel-coral-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-person-walking-arrow-right"></i>
+                                <span>AMBIL FOTO & CLOCK-OUT PULANG</span>
+                            </button>
+                        </form>
+                    @else
+                        <!-- Already Finished for Today -->
+                        <div class="p-5 bg-pastel-mint-50 rounded-3xl border border-pastel-mint-200 text-center shadow-xs">
+                            <div class="w-12 h-12 bg-pastel-mint-200 text-pastel-mint-800 rounded-full flex items-center justify-center mx-auto text-xl mb-2 shadow-xs">
+                                <i class="fa-solid fa-check-double"></i>
+                            </div>
+                            <h4 class="font-extrabold text-pastel-mint-950 text-xs">Presensi Hari Ini Lengkap <i class="fa-solid fa-circle-check text-pastel-mint-700 ml-1"></i></h4>
+                            <p class="text-[11px] text-pastel-mint-800 mt-1">
+                                Masuk: {{ $todayAttendance->clock_in_time }} | Pulang: {{ $todayAttendance->clock_out_time }}
+                            </p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Status & History Column (2 Cols) -->
+            <div class="lg:col-span-2 space-y-6">
+
+                <!-- Today's Attendance Badge Card -->
+                <div class="cute-card p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Status Presensi Anda ({{ now()->translatedFormat('l, d F Y') }})</span>
+                        <h3 class="font-black text-slate-900 text-lg mt-1">
+                            @if ($todayAttendance)
+                                <span class="text-pastel-mint-800 flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-pastel-mint-500"></span>
+                                    Sudah Presensi ({{ ucfirst($todayAttendance->status) }})
+                                </span>
+                            @else
+                                <span class="text-pastel-peach-800 flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-pastel-peach-500 animate-pulse"></span>
+                                    Belum Melakukan Clock-In
+                                </span>
+                            @endif
+                        </h3>
+                    </div>
+
+                    @if ($todayAttendance)
+                        <div class="text-left sm:text-right text-xs">
+                            <div class="text-slate-500">Jam Masuk: <strong class="text-slate-900">{{ $todayAttendance->clock_in_time }}</strong></div>
+                            <div class="text-slate-500 mt-0.5">Jam Pulang: <strong class="text-slate-900">{{ $todayAttendance->clock_out_time ?? '-' }}</strong></div>
+                        </div>
+                    @endif
+                </div>
+
+                <!-- Attendance Log Table Card -->
+                <div class="cute-card overflow-hidden">
+                    <div class="p-4 bg-slate-50/70 border-b border-slate-100 text-xs font-extrabold text-slate-800 uppercase tracking-wider">
+                        Riwayat Presensi Staf Outlet
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-slate-600">
+                            <thead class="bg-slate-50/40 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
+                                <tr>
+                                    <th class="py-3.5 px-5">Tanggal</th>
+                                    <th class="py-3.5 px-4">Karyawan</th>
+                                    <th class="py-3.5 px-4">Clock-In</th>
+                                    <th class="py-3.5 px-4">Clock-Out</th>
+                                    <th class="py-3.5 px-4 text-center">Status</th>
+                                    <th class="py-3.5 px-5">Catatan</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 font-medium">
+                                @forelse ($attendances as $att)
+                                    <tr class="hover:bg-slate-50/50 transition">
+                                        <td class="py-3.5 px-5">{{ $att->date->format('d/m/Y') }}</td>
+                                        <td class="py-3.5 px-4">
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-7 h-7 rounded-full bg-pastel-peach-200 text-slate-800 flex items-center justify-center font-bold text-xs shadow-xs">
+                                                    {{ strtoupper(substr($att->user->name, 0, 1)) }}
+                                                </div>
+                                                <span class="font-extrabold text-slate-900">{{ $att->user->name }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3.5 px-4 font-mono font-bold text-pastel-mint-800">{{ $att->clock_in_time }}</td>
+                                        <td class="py-3.5 px-4 font-mono font-bold text-pastel-coral-800">{{ $att->clock_out_time ?? '-' }}</td>
+                                        <td class="py-3.5 px-4 text-center">
+                                            <span class="cute-pill text-[10px] uppercase {{ $att->status === 'present' ? 'bg-pastel-mint-100 text-pastel-mint-800' : 'bg-pastel-peach-100 text-pastel-peach-800' }}">
+                                                {{ $att->status === 'present' ? 'Tepat Waktu' : 'Terlambat' }}
+                                            </span>
+                                        </td>
+                                        <td class="py-3.5 px-5 text-slate-400">{{ $att->notes ?? '-' }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="6" class="py-8 text-center text-slate-400">
+                                            <div class="w-12 h-12 rounded-full bg-pastel-mint-100 text-pastel-mint-700 flex items-center justify-center text-xl mx-auto mb-2">
+                                                <i class="fa-solid fa-camera"></i>
+                                            </div>
+                                            <div class="text-xs font-bold text-slate-600">Belum ada data presensi.</div>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if ($attendances->hasPages())
+                        <div class="p-4 border-t border-slate-100 bg-[#FAF8F5]/50">
+                            {{ $attendances->links() }}
+                        </div>
+                    @endif
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Alpine Camera & Geolocation Script -->
+    <script>
+        function attendanceManager() {
+            return {
+                currentTime: '',
+                isStreaming: false,
+                photoCaptured: false,
+                photoData: '',
+                lat: null,
+                lng: null,
+
+                init() {
+                    this.updateTime();
+                    setInterval(() => this.updateTime(), 1000);
+                    this.detectLocation();
+                    this.startCamera();
+                },
+
+                updateTime() {
+                    const now = new Date();
+                    this.currentTime = now.toLocaleTimeString('id-ID');
+                },
+
+                detectLocation() {
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(
+                            pos => {
+                                this.lat = pos.coords.latitude;
+                                this.lng = pos.coords.longitude;
+                            },
+                            err => {
+                                this.lat = -6.2088;
+                                this.lng = 106.8456;
+                            }
+                        );
+                    } else {
+                        this.lat = -6.2088;
+                        this.lng = 106.8456;
+                    }
+                },
+
+                async startCamera() {
+                    try {
+                        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 400, height: 300 } });
+                        this.$refs.video.srcObject = stream;
+                        this.isStreaming = true;
+                    } catch (e) {
+                        console.warn('Camera access error or denied:', e);
+                    }
+                },
+
+                captureBeforeSubmit(e) {
+                    if (this.isStreaming) {
+                        const video = this.$refs.video;
+                        const canvas = this.$refs.canvas;
+                        canvas.width = video.videoWidth || 400;
+                        canvas.height = video.videoHeight || 300;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        this.photoData = canvas.toDataURL('image/jpeg', 0.8);
+                        this.photoCaptured = true;
+                    }
+                }
+            };
+        }
+    </script>
+</x-app-layout>

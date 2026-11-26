@@ -1,0 +1,122 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="{{ route('products.index') }}" class="w-9 h-9 rounded-full bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition shadow-xs border border-slate-100">
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                </a>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">
+                            Edit Menu: {{ $product->name }}
+                        </h2>
+                        <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-800 text-[10px]">
+                            Update Sat-Set <i class="fa-solid fa-pen-nib ml-1"></i>
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">Sesuaikan detail harga, barcode, atau status keaktifan menu.</p>
+                </div>
+            </div>
+        </div>
+    </x-slot>
+
+    <div class="py-6 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <form action="{{ route('products.update', $product->id) }}" method="POST" class="cute-card p-6 sm:p-8 space-y-7">
+            @csrf
+            @method('PUT')
+
+            <div class="space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full bg-pastel-mint-100 text-pastel-mint-700 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-tag"></i>
+                        </div>
+                        <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Informasi Menu Produk</h3>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Menu *</label>
+                        <input type="text" name="name" value="{{ old('name', $product->name) }}" required class="cute-input">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori *</label>
+                        <select name="category_id" required class="cute-input">
+                            @foreach ($categories as $c)
+                                <option value="{{ $c->id }}" {{ old('category_id', $product->category_id) == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Brand / Merk</label>
+                        <select name="brand_id" class="cute-input">
+                            <option value="">-- Tanpa Brand --</option>
+                            @foreach ($brands as $b)
+                                <option value="{{ $b->id }}" {{ old('brand_id', $product->brand_id) == $b->id ? 'selected' : '' }}>{{ $b->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Satuan (UoM)</label>
+                        <select name="unit_id" class="cute-input">
+                            @foreach ($units as $u)
+                                <option value="{{ $u->id }}" {{ old('unit_id', $product->unit_id) == $u->id ? 'selected' : '' }}>{{ $u->name }} ({{ $u->symbol }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">SKU Unik *</label>
+                        <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" required class="cute-input font-mono">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Barcode Scanner</label>
+                        <div class="relative">
+                            <input type="text" name="barcode" value="{{ old('barcode', $product->barcode) }}" class="cute-input font-mono pl-9">
+                            <i class="fa-solid fa-barcode text-slate-400 absolute left-3.5 top-3.5 text-xs"></i>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Modal HPP (COGS) *</label>
+                        <input type="number" name="cogs" value="{{ old('cogs', $product->cogs) }}" required class="cute-input font-bold">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Harga Jual Normal *</label>
+                        <input type="number" name="selling_price" value="{{ old('selling_price', $product->selling_price) }}" required class="cute-input font-black text-pastel-mint-900 bg-pastel-mint-50/30">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="flex items-center cursor-pointer mt-2">
+                            <input type="checkbox" name="is_active" value="1" {{ $product->is_active ? 'checked' : '' }} class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pastel-mint-500"></div>
+                            <span class="ml-2.5 text-xs font-extrabold text-slate-800">Menu Aktif Siap Jual</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi / Catatan Menu</label>
+                <textarea name="description" rows="2" class="cute-input">{{ old('description', $product->description) }}</textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                <a href="{{ route('products.index') }}" class="px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-800 rounded-full hover:bg-slate-100 transition">
+                    Batal
+                </a>
+                <button type="submit" class="px-6 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 flex items-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Simpan Perubahan Sat-Set!</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</x-app-layout>

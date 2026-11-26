@@ -1,0 +1,159 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AuditLog;
+use App\Models\InventoryMovement;
+use App\Models\Outlet;
+use App\Models\Product;
+use App\Models\ProductBatch;
+use App\Models\ProductStock;
+use App\Models\ProductVariant;
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class InventoryController extends Controller
+{
+    /**
+     * Stock Overview & Low Stock List
+     */
+    public function index(Request $request): View
+    {
+        $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
+
+        $stocks = ProductStock::where('outlet_id', $outletId)
+            ->with(['product.category', 'variant'])
+            ->when($request->filled('low_stock'), function ($q) {
+                $q->whereRaw('stock <= min_stock');
+            })
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $s = $request->search;
+                $q->whereHas('product', function ($p) use ($s) {
+                    $p->where('name', 'like', "%{$s}%")->orWhere('sku', 'like', "%{$s}%");
+                });
+            })
+            ->paginate(15);
+
+        // Low stock count
+        $lowStockTotal = ProductStock::where('outlet_id', $outletId)
+            ->whereRaw('stock <= min_stock')
+            ->count();
+
+        // Expiring batches in next 30 days
+        $expiringBatches = ProductBatch::where('outlet_id', $outletId)
+            ->where('qty_remaining', '>', 0)
+            ->where('expired_date', '<=', Carbon::now()->addDays(30))
+            ->with(['product', 'variant'])
+            ->orderBy('expired_date')
+            ->take(10)
+            ->get();
+
+        return view('inventory.index', compact('stocks', 'lowStockTotal', 'expiringBatches', 'outletId'));
+    }
+
+    /**
+     * Stock Movement Audit Trail (Stock Card)
+     */
+    public function movements(Request $request): View
+    {
+        $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
+
+        $query = InventoryMovement::where('outlet_id', $outletId)
+            ->with(['product', 'variant', 'user']);
+
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
+
+        if ($request->filled('product_id')) {
+            $query->where('product_id', $request->product_id);
+        }
+
+        $movements = $query->latest()->paginate(20)->withQueryString();
+        $products = Product::orderBy('name')->get();
+
+        return view('inventory.movements', compact('movements', 'products'));
+    }
+
+    /**
+     * Show Stock Adjustment / Write-Off Form
+     */
+    public function createAdjustment(): View
+    {
+        $products = Product::where('is_active', true)->with('variants')->orderBy('name')->get();
+        return view('inventory.adjustment', compact('products'));
+    }
+
+    /**
+     * Process Stock Adjustment / Write-Off
+     */
+    public function storeAdjustment(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'variant_id' => 'nullable|exists:product_variants,id',
+            'type' => 'required|in:adjustment_add,adjustment_sub,write_off_expired,write_off_damaged',
+            'quantity' => 'required|integer|min:1',
+            'reason' => 'required|string|max:255',
+        ]);
+
+        $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
+        $user = $request->user();
+
+        DB::transaction(function () use ($request, $outletId, $user) {
+            $productId = $request->product_id;
+            $variantId = $request->variant_id;
+            $qty = (int) $request->quantity;
+
+            $stock = ProductStock::firstOrCreate(
+                ['product_id' => $productId, 'variant_id' => $variantId, 'outlet_id' => $outletId],
+                ['stock' => 0, 'min_stock' => 5]
+            );
+
+            $stockBefore = $stock->stock;
+            $isAdd = ($request->type === 'adjustment_add');
+
+            if ($isAdd) {
+                $stock->increment('stock', $qty);
+                $finalQty = $qty;
+                $movementType = 'adjustment';
+            } else {
+                $stock->decrement('stock', min($stock->stock, $qty));
+                $finalQty = -$qty;
+                $movementType = match ($request->type) {
+                    'write_off_expired' => 'write_off_expired',
+                    'write_off_damaged' => 'write_off_damaged',
+                    default => 'adjustment',
+                };
+            }
+
+            $stockAfter = $stock->fresh()->stock;
+
+            InventoryMovement::create([
+                'product_id' => $productId,
+                'variant_id' => $variantId,
+                'outlet_id' => $outletId,
+                'type' => $movementType,
+                'reference_number' => 'ADJ-' . date('YmdHis'),
+                'quantity' => $finalQty,
+                'stock_before' => $stockBefore,
+                'stock_after' => $stockAfter,
+                'user_id' => $user->id,
+                'notes' => $request->reason,
+            ]);
+
+            AuditLog::log('inventory.adjustment', ProductStock::class, $stock->id, [
+                'stock_before' => $stockBefore,
+            ], [
+                'stock_after' => $stockAfter,
+                'type' => $request->type,
+                'reason' => $request->reason,
+            ]);
+        });
+
+        return redirect()->route('inventory.index')->with('success', 'Penyesuaian stok berhasil disimpan.');
+    }
+}

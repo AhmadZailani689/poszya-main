@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    body {
+        @apply bg-[#FAF8F5] text-slate-800 antialiased selection:bg-pastel-mint-200 selection:text-pastel-mint-900;
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+}
+
+/* Custom cute modern scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    @apply bg-slate-200 rounded-full hover:bg-slate-300;
+}
+
+/* Cute pill badges & cards */
+.cute-card {
+    @apply bg-white rounded-3xl border border-slate-100 shadow-cute transition-all duration-200;
+}
+.cute-card-interactive {
+    @apply bg-white rounded-3xl border border-slate-100 shadow-cute hover:shadow-cute-lg hover:-translate-y-0.5 transition-all duration-200;
+}
+
+.cute-pill {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold;
+}
+
+.cute-input {
+    @apply rounded-full border-slate-200 bg-white/80 px-4 py-2.5 text-sm transition focus:border-pastel-mint-500 focus:bg-white focus:ring-4 focus:ring-pastel-mint-100;
+}
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}

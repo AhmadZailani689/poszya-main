@@ -1,0 +1,92 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">
+                        Audit Log & Rekam Jejak Sistem
+                    </h2>
+                    <span class="cute-pill bg-slate-100 text-slate-800 text-[10px]">
+                        Keamanan & Otorisasi <i class="fa-solid fa-shield-halved ml-1"></i>
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Jejak audit menyeluruh terhadap aksi sensitif (Void order, penyesuaian stok, buka/tutup shift, login).</p>
+            </div>
+        </div>
+    </x-slot>
+
+    <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+
+        <!-- Search / Filter -->
+        <div class="cute-card p-4 flex items-center justify-between">
+            <form action="{{ route('audit-logs.index') }}" method="GET" class="flex items-center gap-3 w-full sm:w-auto">
+                <input type="text" name="action" value="{{ request('action') }}" placeholder="Filter aksi (e.g. order.void, shift)..." class="text-xs py-2.5 px-4 border border-slate-200/80 rounded-full focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 w-72 shadow-xs">
+                <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-bold shadow-cute transition">
+                    Cari
+                </button>
+                @if (request()->filled('action'))
+                    <a href="{{ route('audit-logs.index') }}" class="text-xs text-slate-400 hover:text-slate-700 font-semibold">Reset</a>
+                @endif
+            </form>
+        </div>
+
+        <!-- Audit Table Card -->
+        <div class="cute-card overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-50/70 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
+                        <tr>
+                            <th class="py-3.5 px-5">Waktu</th>
+                            <th class="py-3.5 px-4">Aksi (Action)</th>
+                            <th class="py-3.5 px-4">User Pelaksana</th>
+                            <th class="py-3.5 px-4">Supervisor Otorisasi</th>
+                            <th class="py-3.5 px-4">Cabang</th>
+                            <th class="py-3.5 px-4">IP Address</th>
+                            <th class="py-3.5 px-5">Detail Perubahan</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium">
+                        @forelse ($logs as $log)
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="py-3.5 px-5 text-slate-400 text-[11px]">{{ $log->created_at->format('d/m/Y H:i:s') }}</td>
+                                <td class="py-3.5 px-4">
+                                    <span class="cute-pill font-mono text-[9px] font-bold uppercase
+                                        @if (str_contains($log->action, 'void')) bg-pastel-coral-100 text-pastel-coral-800 border border-pastel-coral-200
+                                        @elseif (str_contains($log->action, 'created')) bg-pastel-mint-100 text-pastel-mint-800 border border-pastel-mint-200
+                                        @elseif (str_contains($log->action, 'closed')) bg-pastel-peach-100 text-pastel-peach-800 border border-pastel-peach-200
+                                        @else bg-slate-100 text-slate-700 @endif
+                                    ">
+                                        {{ $log->action }}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-4 font-bold text-slate-900">{{ $log->user?->name ?? 'System' }}</td>
+                                <td class="py-3.5 px-4 text-pastel-mint-900 font-bold">{{ $log->approver?->name ?? '-' }}</td>
+                                <td class="py-3.5 px-4 text-slate-500">{{ $log->outlet?->name ?? '-' }}</td>
+                                <td class="py-3.5 px-4 font-mono text-slate-400 text-[11px]">{{ $log->ip_address ?? '-' }}</td>
+                                <td class="py-3.5 px-5 font-mono text-[10px] text-slate-600 max-w-xs truncate" title="{{ json_encode($log->details) }}">
+                                    {{ json_encode($log->details) }}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="py-10 text-center text-slate-400">
+                                    <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xl mx-auto mb-2">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                    </div>
+                                    <div class="text-xs font-bold text-slate-600">Belum ada catatan aktivitas.</div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if ($logs->hasPages())
+                <div class="p-4 border-t border-slate-100 bg-[#FAF8F5]/50">
+                    {{ $logs->links() }}
+                </div>
+            @endif
+        </div>
+
+    </div>
+</x-app-layout>

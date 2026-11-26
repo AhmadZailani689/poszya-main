@@ -8,7 +8,6 @@ use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\ProductBatch;
 use App\Models\ProductStock;
-use App\Models\ProductVariant;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,6 +83,7 @@ class InventoryController extends Controller
     public function createAdjustment(): View
     {
         $products = Product::where('is_active', true)->with('variants')->orderBy('name')->get();
+
         return view('inventory.adjustment', compact('products'));
     }
 
@@ -118,11 +118,29 @@ class InventoryController extends Controller
 
             if ($isAdd) {
                 $stock->increment('stock', $qty);
-                $finalQty = $qty;
                 $movementType = 'adjustment';
             } else {
-                $stock->decrement('stock', min($stock->stock, $qty));
-                $finalQty = -$qty;
+                $deductTotal = min($stock->stock, $qty);
+                $stock->decrement('stock', $deductTotal);
+
+                $batches = ProductBatch::where('product_id', $productId)
+                    ->where('variant_id', $variantId)
+                    ->where('outlet_id', $outletId)
+                    ->where('qty_remaining', '>', 0)
+                    ->orderByRaw('expired_date IS NULL, expired_date ASC')
+                    ->lockForUpdate()
+                    ->get();
+
+                $remaining = $deductTotal;
+                foreach ($batches as $batch) {
+                    if ($remaining <= 0) {
+                        break;
+                    }
+                    $take = min($batch->qty_remaining, $remaining);
+                    $batch->decrement('qty_remaining', $take);
+                    $remaining -= $take;
+                }
+
                 $movementType = match ($request->type) {
                     'write_off_expired' => 'write_off_expired',
                     'write_off_damaged' => 'write_off_damaged',
@@ -131,13 +149,14 @@ class InventoryController extends Controller
             }
 
             $stockAfter = $stock->fresh()->stock;
+            $finalQty = $stockAfter - $stockBefore;
 
             InventoryMovement::create([
                 'product_id' => $productId,
                 'variant_id' => $variantId,
                 'outlet_id' => $outletId,
                 'type' => $movementType,
-                'reference_number' => 'ADJ-' . date('YmdHis'),
+                'reference_number' => 'ADJ-'.date('YmdHis'),
                 'quantity' => $finalQty,
                 'stock_before' => $stockBefore,
                 'stock_after' => $stockAfter,

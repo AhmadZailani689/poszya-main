@@ -40,7 +40,7 @@ class PosService
                 ->latest()
                 ->first();
 
-            if (!$shift) {
+            if (! $shift) {
                 throw new Exception('Anda harus membuka shift kasir terlebih dahulu sebelum memproses transaksi.');
             }
 
@@ -78,7 +78,7 @@ class PosService
 
                 $currentStock = $stockRow ? $stockRow->stock : 0;
                 if ($currentStock < $qty) {
-                    $itemName = $product->name . ($variant ? ' (' . $variant->name . ')' : '');
+                    $itemName = $product->name.($variant ? ' ('.$variant->name.')' : '');
                     throw new Exception("Stok untuk {$itemName} tidak mencukupi (Tersedia: {$currentStock}, Diminta: {$qty}).");
                 }
 
@@ -133,26 +133,49 @@ class PosService
             $discountAmount = 0;
             $discountType = null;
 
-            if (!empty($data['promo_code'])) {
+            if (! empty($data['promo_code'])) {
+                $now = Carbon::now();
+                $today = $now->toDateString();
+                $currentTime = $now->format('H:i:s');
+
                 $promo = Promotion::where('code', $data['promo_code'])
                     ->where('is_active', true)
                     ->where(function ($q) use ($outletId) {
                         $q->whereNull('outlet_id')->orWhere('outlet_id', $outletId);
                     })
+                    ->where(function ($q) use ($today) {
+                        $q->whereNull('start_date')->orWhereDate('start_date', '<=', $today);
+                    })
+                    ->where(function ($q) use ($today) {
+                        $q->whereNull('end_date')->orWhereDate('end_date', '>=', $today);
+                    })
                     ->first();
 
-                if ($promo && $subtotal >= $promo->min_purchase) {
-                    if ($promo->type === 'discount_percent') {
+                $withinTimeWindow = $promo && (
+                    (! $promo->start_time || $currentTime >= $promo->start_time)
+                    && (! $promo->end_time || $currentTime <= $promo->end_time)
+                );
+
+                if ($promo && $withinTimeWindow && $subtotal >= $promo->min_purchase) {
+                    if ($promo->type === 'discount_percent' || $promo->type === 'happy_hour') {
                         $discountAmount = ($subtotal * $promo->discount_value) / 100;
                         if ($promo->max_discount) {
                             $discountAmount = min($discountAmount, (float) $promo->max_discount);
                         }
                     } elseif ($promo->type === 'discount_fixed') {
                         $discountAmount = min($subtotal, (float) $promo->discount_value);
+                    } elseif ($promo->type === 'buy_x_get_y' && $promo->buy_qty > 0 && $promo->free_qty > 0) {
+                        $totalQty = collect($orderItems)->sum('qty');
+                        if ($totalQty >= ($promo->buy_qty + $promo->free_qty)) {
+                            $cheapestUnitPrice = collect($orderItems)->min('unit_price') ?? 0;
+                            $discountAmount = min($subtotal, $cheapestUnitPrice * $promo->free_qty);
+                        }
                     }
-                    $discountType = 'Voucher: ' . $promo->code;
+                    if ($discountAmount > 0) {
+                        $discountType = 'Voucher: '.$promo->code;
+                    }
                 }
-            } elseif (!empty($data['manual_discount_amount'])) {
+            } elseif (! empty($data['manual_discount_amount'])) {
                 $discountAmount = min($subtotal, (float) $data['manual_discount_amount']);
                 $discountType = 'Manual Discount';
             }
@@ -207,13 +230,13 @@ class PosService
                 }
                 $changeAmount = $paidAmount - $grandTotal;
             } elseif ($paymentMethod === 'kasbon') {
-                if (!$customer) {
+                if (! $customer) {
                     throw new Exception('Metode kasbon memerlukan pemilihan data pelanggan / member.');
                 }
                 $newCredit = $customer->current_credit + $grandTotal;
                 if ($newCredit > $customer->credit_limit) {
                     $availableLimit = max(0, $customer->credit_limit - $customer->current_credit);
-                    throw new Exception("Transaksi melebihi limit kasbon member. Sisa limit: Rp " . number_format($availableLimit, 0, ',', '.'));
+                    throw new Exception('Transaksi melebihi limit kasbon member. Sisa limit: Rp '.number_format($availableLimit, 0, ',', '.'));
                 }
                 $customer->increment('current_credit', $grandTotal);
                 $paidAmount = $grandTotal;
@@ -275,13 +298,18 @@ class PosService
                     'stock_before' => $item['stock_before'],
                     'stock_after' => $item['stock_after'],
                     'user_id' => $user->id,
-                    'notes' => 'Penjualan POS ' . $order->invoice_number,
+                    'notes' => 'Penjualan POS '.$order->invoice_number,
                 ]);
             }
 
             // 10. Record Order Payments (supports split payments)
-            if ($paymentMethod === 'split' && !empty($data['split_payments'])) {
-                foreach ($data['split_payments'] as $split) {
+            if ($paymentMethod === 'split') {
+                $splitPayments = $data['split_payments'] ?? [];
+                $splitTotal = collect($splitPayments)->sum(fn ($s) => (float) ($s['amount'] ?? 0));
+                if (empty($splitPayments) || $splitTotal < $grandTotal) {
+                    throw new Exception('Total pembayaran split kurang dari grand total.');
+                }
+                foreach ($splitPayments as $split) {
                     OrderPayment::create([
                         'order_id' => $order->id,
                         'payment_method' => $split['method'],
@@ -300,7 +328,7 @@ class PosService
 
             // 11. Award Loyalty Points (1 point per Rp 10.000)
             if ($customer && $grandTotal >= 10000) {
-                $earnedPoints = intdiv((int)$grandTotal, 10000);
+                $earnedPoints = intdiv((int) $grandTotal, 10000);
                 $customer->increment('loyalty_points', $earnedPoints);
             }
 
@@ -326,9 +354,12 @@ class PosService
                 throw new Exception("Order {$order->invoice_number} sudah dibatalkan sebelumnya.");
             }
 
-            // Find supervisors for this outlet or admin
+            // Find supervisors for this outlet or global admin
             $supervisors = User::whereHas('roles', function ($q) {
                 $q->whereIn('name', ['admin', 'supervisor']);
+            })->where(function ($q) use ($order) {
+                $q->where('outlet_id', $order->outlet_id)
+                    ->orWhereHas('roles', fn ($r) => $r->where('name', 'admin'));
             })->get();
 
             $authorizedSupervisor = null;
@@ -339,11 +370,11 @@ class PosService
                 }
             }
 
-            if (!$authorizedSupervisor) {
+            if (! $authorizedSupervisor) {
                 throw new Exception('PIN Supervisor salah atau tidak memiliki otorisasi.');
             }
 
-            // Restore stocks
+            // Restore stocks & batches
             foreach ($order->items as $item) {
                 $stockRow = ProductStock::where('product_id', $item->product_id)
                     ->where('variant_id', $item->variant_id)
@@ -356,12 +387,22 @@ class PosService
                     $stockRow->increment('stock', $item->qty);
                     $stockAfter = $stockRow->fresh()->stock;
 
+                    $latestBatch = ProductBatch::where('product_id', $item->product_id)
+                        ->where('variant_id', $item->variant_id)
+                        ->where('outlet_id', $order->outlet_id)
+                        ->latest('id')
+                        ->lockForUpdate()
+                        ->first();
+                    if ($latestBatch) {
+                        $latestBatch->increment('qty_remaining', $item->qty);
+                    }
+
                     InventoryMovement::create([
                         'product_id' => $item->product_id,
                         'variant_id' => $item->variant_id,
                         'outlet_id' => $order->outlet_id,
                         'type' => 'refund_in',
-                        'reference_number' => 'VOID-' . $order->invoice_number,
+                        'reference_number' => 'VOID-'.$order->invoice_number,
                         'quantity' => $item->qty,
                         'stock_before' => $stockBefore,
                         'stock_after' => $stockAfter,
@@ -371,9 +412,18 @@ class PosService
                 }
             }
 
-            // Revert Kasbon if applicable
-            if ($order->payment_method === 'kasbon' && $order->customer) {
-                $order->customer->decrement('current_credit', min($order->customer->current_credit, $order->total));
+            // Revert Kasbon & Loyalty Points if applicable
+            if ($order->customer) {
+                if ($order->payment_method === 'kasbon') {
+                    $order->customer->decrement('current_credit', min($order->customer->current_credit, $order->total));
+                }
+                if ($order->loyalty_points_redeemed > 0) {
+                    $order->customer->increment('loyalty_points', $order->loyalty_points_redeemed);
+                }
+                if ($order->total >= 10000) {
+                    $earnedPoints = intdiv((int) $order->total, 10000);
+                    $order->customer->decrement('loyalty_points', min($order->customer->loyalty_points, $earnedPoints));
+                }
             }
 
             $order->update([

@@ -51,13 +51,14 @@ class PosController extends Controller
                 'variants',
                 'stocks' => function ($q) use ($outletId) {
                     $q->where('outlet_id', $outletId);
-                }
+                },
             ])
             ->get()
-            ->map(function ($product) use ($outletId) {
+            ->map(function ($product) {
                 $stock = $product->stocks->whereNull('variant_id')->first()?->stock ?? 0;
-                $variants = $product->variants->map(function ($v) use ($product, $outletId) {
+                $variants = $product->variants->map(function ($v) use ($product) {
                     $variantStock = $product->stocks->where('variant_id', $v->id)->first()?->stock ?? 0;
+
                     return [
                         'id' => $v->id,
                         'name' => $v->name,
@@ -111,14 +112,19 @@ class PosController extends Controller
         $request->validate([
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|integer|exists:products,id',
+            'items.*.variant_id' => 'nullable|integer|exists:product_variants,id',
             'items.*.qty' => 'required|integer|min:1',
             'payment_method' => 'required|string',
             'paid_amount' => 'required|numeric|min:0',
             'customer_id' => 'nullable|integer|exists:customers,id',
             'promo_code' => 'nullable|string',
+            'manual_discount_amount' => 'nullable|numeric|min:0',
+            'payment_reference' => 'nullable|string|max:100',
             'loyalty_points_redeemed' => 'nullable|integer|min:0',
             'notes' => 'nullable|string',
             'split_payments' => 'nullable|array',
+            'split_payments.*.method' => 'required_with:split_payments|string',
+            'split_payments.*.amount' => 'required_with:split_payments|numeric|min:0.01',
         ]);
 
         try {
@@ -201,7 +207,7 @@ class PosController extends Controller
             ->where('status', 'open')
             ->first();
 
-        if (!$shift) {
+        if (! $shift) {
             return response()->json([
                 'success' => false,
                 'message' => 'Tidak ditemukan shift aktif untuk ditutup.',
@@ -272,7 +278,7 @@ class PosController extends Controller
             ->where('status', 'open')
             ->first();
 
-        if (!$shift) {
+        if (! $shift) {
             return response()->json([
                 'success' => false,
                 'message' => 'Harus membuka shift terlebih dahulu.',
@@ -289,7 +295,7 @@ class PosController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => ($request->type === 'paid_in' ? 'Kas Masuk' : 'Kas Keluar') . ' berhasil dicatat.',
+            'message' => ($request->type === 'paid_in' ? 'Kas Masuk' : 'Kas Keluar').' berhasil dicatat.',
             'transaction' => $trx,
             'new_expected_cash' => $shift->calculateExpectedCash(),
         ]);
@@ -303,7 +309,7 @@ class PosController extends Controller
         $request->validate([
             'reference_name' => 'required|string|max:100',
             'cart_data' => 'required|array',
-            'customer_id' => 'nullable|integer',
+            'customer_id' => 'nullable|integer|exists:customers,id',
         ]);
 
         $user = $request->user();
@@ -346,9 +352,10 @@ class PosController extends Controller
     /**
      * Delete Parked Order
      */
-    public function deleteParkedOrder(int $id): JsonResponse
+    public function deleteParkedOrder(Request $request, int $id): JsonResponse
     {
-        $parked = ParkedOrder::findOrFail($id);
+        $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
+        $parked = ParkedOrder::where('outlet_id', $outletId)->findOrFail($id);
         $parked->delete();
 
         return response()->json([

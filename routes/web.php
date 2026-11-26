@@ -31,7 +31,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // POS Terminal
-    Route::prefix('pos')->name('pos.')->group(function () {
+    Route::middleware('permission:access pos')->prefix('pos')->name('pos.')->group(function () {
         Route::get('/', [PosController::class, 'index'])->name('terminal');
         Route::post('/checkout', [PosController::class, 'checkout'])->name('checkout');
         Route::post('/start-shift', [PosController::class, 'startShift'])->name('start-shift');
@@ -45,11 +45,13 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Catalog & Products
-    Route::get('/products/{product}/barcode', [ProductController::class, 'barcode'])->name('products.barcode');
-    Route::resource('products', ProductController::class);
+    Route::middleware('permission:manage products')->group(function () {
+        Route::get('/products/{product}/barcode', [ProductController::class, 'barcode'])->name('products.barcode');
+        Route::resource('products', ProductController::class)->except(['show']);
+    });
 
     // Inventory & Stock Cards
-    Route::prefix('inventory')->name('inventory.')->group(function () {
+    Route::middleware('permission:manage inventory')->prefix('inventory')->name('inventory.')->group(function () {
         Route::get('/', [InventoryController::class, 'index'])->name('index');
         Route::get('/movements', [InventoryController::class, 'movements'])->name('movements');
         Route::get('/adjustment', [InventoryController::class, 'createAdjustment'])->name('adjustment');
@@ -57,12 +59,16 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Purchases & Inbound Goods (PO)
-    Route::post('/purchases/{purchase}/receive', [PurchaseOrderController::class, 'receiveGoods'])->name('purchases.receive');
-    Route::resource('purchases', PurchaseOrderController::class);
+    Route::middleware('permission:manage purchase orders')->group(function () {
+        Route::post('/purchases/{purchase}/receive', [PurchaseOrderController::class, 'receiveGoods'])->name('purchases.receive');
+        Route::resource('purchases', PurchaseOrderController::class)->only(['index', 'create', 'store', 'show']);
+    });
 
     // Shifts & Z-Report
-    Route::get('/shifts/{shift}/z-report', [ShiftController::class, 'printZReport'])->name('shifts.z-report');
-    Route::resource('shifts', ShiftController::class)->only(['index', 'show']);
+    Route::middleware('permission:manage shifts')->group(function () {
+        Route::get('/shifts/{shift}/z-report', [ShiftController::class, 'printZReport'])->name('shifts.z-report');
+        Route::resource('shifts', ShiftController::class)->only(['index', 'show']);
+    });
 
     // Attendance & Presensi
     Route::prefix('attendance')->name('attendance.')->group(function () {
@@ -73,19 +79,27 @@ Route::middleware(['auth'])->group(function () {
 
     // Customers & Membership
     Route::post('/customers/{customer}/settle-credit', [CustomerController::class, 'settleCredit'])->name('customers.settle-credit');
-    Route::resource('customers', CustomerController::class);
+    Route::resource('customers', CustomerController::class)->except(['show', 'destroy']);
 
     // Promotions & Vouchers
-    Route::resource('promotions', PromotionController::class);
+    Route::middleware('permission:manage promotions')->group(function () {
+        Route::resource('promotions', PromotionController::class)->except(['show']);
+    });
 
     // Outlets
-    Route::resource('outlets', OutletController::class);
+    Route::middleware('permission:manage outlets')->group(function () {
+        Route::resource('outlets', OutletController::class)->except(['show', 'destroy']);
+    });
 
     // Users & Roles
-    Route::resource('users', UserController::class);
+    Route::middleware('permission:manage users')->group(function () {
+        Route::resource('users', UserController::class)->except(['show', 'destroy']);
+    });
 
     // Audit Logs
-    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])
+        ->middleware('permission:view reports')
+        ->name('audit-logs.index');
 
     // Profile (from Breeze)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

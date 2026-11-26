@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Outlet;
 use App\Models\Product;
@@ -18,9 +17,13 @@ class PosEnterpriseTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $supervisor;
+
     protected User $cashier;
+
     protected Outlet $outlet;
+
     protected Product $product;
 
     protected function setUp(): void
@@ -51,7 +54,7 @@ class PosEnterpriseTest extends TestCase
 
         $response = $this->actingAs($this->cashier)->postJson('/pos/checkout', [
             'items' => [
-                ['product_id' => $this->product->id, 'qty' => 1]
+                ['product_id' => $this->product->id, 'qty' => 1],
             ],
             'payment_method' => 'cash',
             'paid_amount' => 50000,
@@ -82,7 +85,7 @@ class PosEnterpriseTest extends TestCase
         // 2. Checkout
         $checkoutRes = $this->actingAs($this->cashier)->postJson('/pos/checkout', [
             'items' => [
-                ['product_id' => $this->product->id, 'qty' => 2]
+                ['product_id' => $this->product->id, 'qty' => 2],
             ],
             'payment_method' => 'cash',
             'paid_amount' => 100000,
@@ -106,7 +109,7 @@ class PosEnterpriseTest extends TestCase
         $parkRes = $this->actingAs($this->cashier)->postJson('/pos/park', [
             'reference_name' => 'Meja Test 99',
             'cart_data' => [
-                ['product_id' => $this->product->id, 'name' => $this->product->name, 'qty' => 1, 'unit_price' => 30000]
+                ['product_id' => $this->product->id, 'name' => $this->product->name, 'qty' => 1, 'unit_price' => 30000],
             ],
         ]);
 
@@ -122,7 +125,7 @@ class PosEnterpriseTest extends TestCase
     {
         // Create an order first
         $shift = Shift::where('user_id', $this->cashier->id)->where('status', 'open')->first();
-        if (!$shift) {
+        if (! $shift) {
             $shift = Shift::create([
                 'user_id' => $this->cashier->id,
                 'outlet_id' => $this->outlet->id,
@@ -178,8 +181,40 @@ class PosEnterpriseTest extends TestCase
             'payment_status' => 'paid',
         ]);
 
-        $response = $this->get('/invoice/' . $order->uuid);
+        $response = $this->get('/invoice/'.$order->uuid);
         $response->assertStatus(200);
         $response->assertSee($order->invoice_number);
+    }
+
+    public function test_cashier_cannot_access_admin_only_routes(): void
+    {
+        $this->actingAs($this->cashier)->get('/users')->assertStatus(403);
+        $this->actingAs($this->cashier)->get('/outlets')->assertStatus(403);
+        $this->actingAs($this->cashier)->get('/promotions')->assertStatus(403);
+
+        $admin = User::where('email', 'admin@poszya.com')->first();
+        $this->actingAs($admin)->get('/users')->assertStatus(200);
+    }
+
+    public function test_split_payment_rejects_insufficient_total(): void
+    {
+        $this->actingAs($this->cashier)->postJson('/pos/start-shift', [
+            'start_cash' => 200000,
+        ])->assertStatus(200);
+
+        $product = Product::where('sku', 'BEV-MAC-002')->first();
+
+        $response = $this->actingAs($this->cashier)->postJson('/pos/checkout', [
+            'items' => [
+                ['product_id' => $product->id, 'qty' => 1],
+            ],
+            'payment_method' => 'split',
+            'paid_amount' => 1000,
+            'split_payments' => [
+                ['method' => 'cash', 'amount' => 1000],
+            ],
+        ]);
+
+        $response->assertStatus(422);
     }
 }

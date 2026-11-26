@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
-use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Outlet;
@@ -78,6 +76,7 @@ class DashboardController extends Controller
         // Dead Stock Products (Products with stock > 0 but zero sales in last 30 days)
         $soldProductIds = OrderItem::whereHas('order', function ($q) use ($outletId) {
             $q->where('outlet_id', $outletId)
+                ->where('payment_status', 'paid')
                 ->where('created_at', '>=', Carbon::now()->subDays(30));
         })->pluck('product_id')->unique();
 

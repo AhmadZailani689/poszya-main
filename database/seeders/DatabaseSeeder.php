@@ -2,15 +2,24 @@
 
 namespace Database\Seeders;
 
+use App\Models\Attendance;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Customer;
+use App\Models\InventoryMovement;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\OrderPayment;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\ProductBatch;
 use App\Models\ProductStock;
 use App\Models\ProductVariant;
 use App\Models\Promotion;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
+use App\Models\Shift;
+use App\Models\ShiftCashTransaction;
 use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
@@ -25,9 +34,19 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Roles & Permissions
+        $this->seedRolesAndPermissions();
+        [$outletPusat, $outletBandung] = $this->seedOutlets();
+        [$admin, $supervisor, $kasir, $gudang] = $this->seedUsers($outletPusat, $outletBandung);
+        $products = $this->seedCatalogAndInventory($outletPusat, $outletBandung, $admin);
+        $customers = $this->seedCustomersAndPromotions();
+        $suppliers = $this->seedSuppliers();
+        $this->seedOperationalSamples($outletPusat, $kasir, $gudang, $customers[0], $suppliers[0], $products);
+    }
+
+    private function seedRolesAndPermissions(): void
+    {
         $roles = [
-            'admin' => ['manage outlets', 'manage users', 'manage products', 'manage inventory', 'manage promotions', 'access pos', 'void order', 'view reports', 'manage shifts'],
+            'admin' => ['manage outlets', 'manage users', 'manage products', 'manage inventory', 'manage promotions', 'manage purchase orders', 'access pos', 'void order', 'view reports', 'manage shifts'],
             'supervisor' => ['manage products', 'manage inventory', 'access pos', 'void order', 'view reports', 'manage shifts'],
             'cashier' => ['access pos', 'manage shifts'],
             'warehouse' => ['manage inventory', 'manage purchase orders'],
@@ -37,109 +56,112 @@ class DatabaseSeeder extends Seeder
             $role = Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
             foreach ($perms as $permName) {
                 $perm = Permission::firstOrCreate(['name' => $permName, 'guard_name' => 'web']);
-                $role->givePermissionTo($perm);
+                if (! $role->hasPermissionTo($perm)) {
+                    $role->givePermissionTo($perm);
+                }
             }
         }
+    }
 
-        // 2. Outlets
-        $outletPusat = Outlet::create([
-            'name' => 'Poszya Flagship Store - Jakarta',
-            'code' => 'OUT-JKT01',
-            'address' => 'Jl. Jend. Sudirman Kav. 52-53, Jakarta Selatan',
-            'phone' => '021-5551234',
-            'email' => 'jkt01@poszya.com',
-            'currency' => 'IDR',
-            'timezone' => 'Asia/Jakarta',
-            'tax_percentage' => 11.00,
-            'service_charge_percentage' => 5.00,
-            'is_tax_inclusive' => false,
-            'invoice_prefix' => 'INV-JKT',
-            'receipt_header' => "POSZYA COFFEE & EATERY\nTaste The Quality Experience",
-            'receipt_footer' => "Terima Kasih Atas Kunjungan Anda\nFollow IG @poszya.id",
-            'printer_type' => 'thermal_80mm',
-            'is_active' => true,
-        ]);
+    /**
+     * @return array{0: Outlet, 1: Outlet}
+     */
+    private function seedOutlets(): array
+    {
+        $outletPusat = Outlet::firstOrCreate(
+            ['code' => 'OUT-JKT01'],
+            [
+                'name' => 'Poszya Flagship Store - Jakarta',
+                'address' => 'Jl. Jend. Sudirman Kav. 52-53, Jakarta Selatan',
+                'phone' => '021-5551234',
+                'email' => 'jkt01@poszya.com',
+                'currency' => 'IDR',
+                'timezone' => 'Asia/Jakarta',
+                'tax_percentage' => 11.00,
+                'service_charge_percentage' => 5.00,
+                'is_tax_inclusive' => false,
+                'invoice_prefix' => 'INV-JKT',
+                'receipt_header' => "POSZYA COFFEE & EATERY\nTaste The Quality Experience",
+                'receipt_footer' => "Terima Kasih Atas Kunjungan Anda\nFollow IG @poszya.id",
+                'printer_type' => 'thermal_80mm',
+                'is_active' => true,
+            ]
+        );
 
-        $outletBandung = Outlet::create([
-            'name' => 'Poszya Branch - Bandung',
-            'code' => 'OUT-BDG01',
-            'address' => 'Jl. R.E. Martadinata No. 88, Bandung',
-            'phone' => '022-7775678',
-            'email' => 'bdg01@poszya.com',
-            'currency' => 'IDR',
-            'timezone' => 'Asia/Jakarta',
-            'tax_percentage' => 10.00,
-            'service_charge_percentage' => 0.00,
-            'is_tax_inclusive' => true,
-            'invoice_prefix' => 'INV-BDG',
-            'receipt_header' => "POSZYA BANDUNG\nKopi & Cerita",
-            'receipt_footer' => "Hatur Nuhun Sadayana!",
-            'printer_type' => 'thermal_58mm',
-            'is_active' => true,
-        ]);
+        $outletBandung = Outlet::firstOrCreate(
+            ['code' => 'OUT-BDG01'],
+            [
+                'name' => 'Poszya Branch - Bandung',
+                'address' => 'Jl. R.E. Martadinata No. 88, Bandung',
+                'phone' => '022-7775678',
+                'email' => 'bdg01@poszya.com',
+                'currency' => 'IDR',
+                'timezone' => 'Asia/Jakarta',
+                'tax_percentage' => 10.00,
+                'service_charge_percentage' => 0.00,
+                'is_tax_inclusive' => true,
+                'invoice_prefix' => 'INV-BDG',
+                'receipt_header' => "POSZYA BANDUNG\nKopi & Cerita",
+                'receipt_footer' => 'Hatur Nuhun Sadayana!',
+                'printer_type' => 'thermal_58mm',
+                'is_active' => true,
+            ]
+        );
 
-        // 3. Users
-        $admin = User::create([
-            'outlet_id' => $outletPusat->id,
-            'name' => 'Super Admin Poszya',
-            'email' => 'admin@poszya.com',
-            'password' => Hash::make('password'),
-            'pin_code' => Hash::make('123456'),
-            'phone' => '081234567890',
-            'is_active' => true,
-        ]);
-        $admin->assignRole('admin');
+        return [$outletPusat, $outletBandung];
+    }
 
-        $supervisor = User::create([
-            'outlet_id' => $outletPusat->id,
-            'name' => 'Supervisor Doni',
-            'email' => 'supervisor@poszya.com',
-            'password' => Hash::make('password'),
-            'pin_code' => Hash::make('888888'),
-            'phone' => '081298765432',
-            'is_active' => true,
-        ]);
-        $supervisor->assignRole('supervisor');
+    /**
+     * @return array{0: User, 1: User, 2: User, 3: User}
+     */
+    private function seedUsers(Outlet $outletPusat, Outlet $outletBandung): array
+    {
+        $accounts = [
+            ['email' => 'admin@poszya.com', 'outlet_id' => $outletPusat->id, 'name' => 'Super Admin Poszya', 'pin' => '123456', 'phone' => '081234567890', 'role' => 'admin'],
+            ['email' => 'supervisor@poszya.com', 'outlet_id' => $outletPusat->id, 'name' => 'Supervisor Doni', 'pin' => '888888', 'phone' => '081298765432', 'role' => 'supervisor'],
+            ['email' => 'kasir@poszya.com', 'outlet_id' => $outletPusat->id, 'name' => 'Kasir Sarah', 'pin' => '111111', 'phone' => '081311112222', 'role' => 'cashier'],
+            ['email' => 'gudang@poszya.com', 'outlet_id' => $outletPusat->id, 'name' => 'Staf Gudang Budi', 'pin' => '222222', 'phone' => '081333334444', 'role' => 'warehouse'],
+            ['email' => 'kasir.bdg@poszya.com', 'outlet_id' => $outletBandung->id, 'name' => 'Kasir Rina (Bandung)', 'pin' => '333333', 'phone' => '081344445555', 'role' => 'cashier'],
+        ];
 
-        $kasir = User::create([
-            'outlet_id' => $outletPusat->id,
-            'name' => 'Kasir Sarah',
-            'email' => 'kasir@poszya.com',
-            'password' => Hash::make('password'),
-            'pin_code' => Hash::make('111111'),
-            'phone' => '081311112222',
-            'is_active' => true,
-        ]);
-        $kasir->assignRole('cashier');
+        $users = [];
+        foreach ($accounts as $acc) {
+            $user = User::firstOrCreate(
+                ['email' => $acc['email']],
+                [
+                    'outlet_id' => $acc['outlet_id'],
+                    'name' => $acc['name'],
+                    'password' => Hash::make('password'),
+                    'pin_code' => Hash::make($acc['pin']),
+                    'phone' => $acc['phone'],
+                    'is_active' => true,
+                ]
+            );
+            $user->syncRoles([$acc['role']]);
+            $users[] = $user;
+        }
 
-        $gudang = User::create([
-            'outlet_id' => $outletPusat->id,
-            'name' => 'Staf Gudang Budi',
-            'email' => 'gudang@poszya.com',
-            'password' => Hash::make('password'),
-            'pin_code' => Hash::make('222222'),
-            'phone' => '081333334444',
-            'is_active' => true,
-        ]);
-        $gudang->assignRole('warehouse');
+        return [$users[0], $users[1], $users[2], $users[3]];
+    }
 
-        // 4. Units
-        $unitCup = Unit::create(['name' => 'Cup', 'symbol' => 'Cup']);
-        $unitPcs = Unit::create(['name' => 'Piece', 'symbol' => 'Pcs']);
-        $unitPorsi = Unit::create(['name' => 'Porsi', 'symbol' => 'Porsi']);
-        $unitBox = Unit::create(['name' => 'Box', 'symbol' => 'Box']);
+    /**
+     * @return array<int, Product>
+     */
+    private function seedCatalogAndInventory(Outlet $outletPusat, Outlet $outletBandung, User $admin): array
+    {
+        $unitCup = Unit::firstOrCreate(['symbol' => 'Cup'], ['name' => 'Cup']);
+        $unitPcs = Unit::firstOrCreate(['symbol' => 'Pcs'], ['name' => 'Piece']);
+        $unitPorsi = Unit::firstOrCreate(['symbol' => 'Porsi'], ['name' => 'Porsi']);
+        Unit::firstOrCreate(['symbol' => 'Box'], ['name' => 'Box']);
 
-        // 5. Brands
-        $brandPoszya = Brand::create(['name' => 'Poszya Special', 'slug' => 'poszya-special', 'description' => 'Original crafted creations']);
-        $brandArtisan = Brand::create(['name' => 'Artisan Roastery', 'slug' => 'artisan-roastery', 'description' => 'Specialty Coffee Beans']);
+        $brandPoszya = Brand::firstOrCreate(['slug' => 'poszya-special'], ['name' => 'Poszya Special']);
+        $brandArtisan = Brand::firstOrCreate(['slug' => 'artisan-roastery'], ['name' => 'Artisan Roastery']);
 
-        // 6. Categories
-        $catCoffee = Category::create(['name' => 'Coffee & Beverages', 'slug' => 'coffee-beverages', 'icon' => 'fa-coffee']);
-        $catFood = Category::create(['name' => 'Meals & Food', 'slug' => 'meals-food', 'icon' => 'fa-utensils']);
-        $catPastry = Category::create(['name' => 'Bakery & Pastry', 'slug' => 'bakery-pastry', 'icon' => 'fa-bread-slice']);
-        $catSnack = Category::create(['name' => 'Snacks & Bites', 'slug' => 'snacks-bites', 'icon' => 'fa-cookie']);
+        $catCoffee = Category::firstOrCreate(['slug' => 'coffee-beverages'], ['name' => 'Coffee & Beverages', 'icon' => 'fa-coffee']);
+        $catFood = Category::firstOrCreate(['slug' => 'meals-food'], ['name' => 'Meals & Food', 'icon' => 'fa-utensils']);
+        $catPastry = Category::firstOrCreate(['slug' => 'bakery-pastry'], ['name' => 'Bakery & Pastry', 'icon' => 'fa-bread-slice']);
+        $catSnack = Category::firstOrCreate(['slug' => 'snacks-bites'], ['name' => 'Snacks & Bites', 'icon' => 'fa-cookie']);
 
-        // 7. Products
         $productsData = [
             [
                 'name' => 'Caffe Latte Art',
@@ -255,138 +277,296 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
+        $seededProducts = [];
+        $outlets = [
+            ['outlet' => $outletPusat, 'ratio' => 1.0],
+            ['outlet' => $outletBandung, 'ratio' => 0.5],
+        ];
+
         foreach ($productsData as $data) {
             $variants = $data['variants'] ?? [];
             $initialStock = $data['stock'];
             unset($data['variants'], $data['stock']);
 
             $data['slug'] = Str::slug($data['name']);
-            $product = Product::create($data);
+            $product = Product::firstOrCreate(['sku' => $data['sku']], $data);
+            $seededProducts[] = $product;
 
-            if (!empty($variants)) {
+            if (! empty($variants)) {
                 foreach ($variants as $v) {
-                    $variant = ProductVariant::create([
-                        'product_id' => $product->id,
-                        'name' => $v['name'],
-                        'sku' => $v['sku'],
-                        'barcode' => $v['barcode'],
-                        'additional_price' => $v['additional_price'],
-                        'cogs' => $v['cogs'],
-                    ]);
+                    $variant = ProductVariant::firstOrCreate(
+                        ['sku' => $v['sku']],
+                        [
+                            'product_id' => $product->id,
+                            'name' => $v['name'],
+                            'barcode' => $v['barcode'],
+                            'additional_price' => $v['additional_price'],
+                            'cogs' => $v['cogs'],
+                        ]
+                    );
 
-                    ProductStock::create([
-                        'product_id' => $product->id,
-                        'variant_id' => $variant->id,
-                        'outlet_id' => $outletPusat->id,
-                        'stock' => intdiv($initialStock, 2),
-                        'min_stock' => 10,
-                    ]);
-
-                    ProductBatch::create([
-                        'product_id' => $product->id,
-                        'variant_id' => $variant->id,
-                        'outlet_id' => $outletPusat->id,
-                        'batch_number' => 'BATCH-' . strtoupper(Str::random(6)),
-                        'expired_date' => Carbon::now()->addMonths(6)->toDateString(),
-                        'qty_received' => intdiv($initialStock, 2),
-                        'qty_remaining' => intdiv($initialStock, 2),
-                        'buy_price' => $v['cogs'],
-                    ]);
+                    foreach ($outlets as $o) {
+                        $qty = (int) floor(intdiv($initialStock, 2) * $o['ratio']);
+                        $this->seedStockAndBatch($product->id, $variant->id, $o['outlet']->id, $qty, (float) $v['cogs'], $admin->id);
+                    }
                 }
             } else {
-                ProductStock::create([
-                    'product_id' => $product->id,
-                    'variant_id' => null,
-                    'outlet_id' => $outletPusat->id,
-                    'stock' => $initialStock,
-                    'min_stock' => 10,
-                ]);
-
-                ProductBatch::create([
-                    'product_id' => $product->id,
-                    'variant_id' => null,
-                    'outlet_id' => $outletPusat->id,
-                    'batch_number' => 'BATCH-' . strtoupper(Str::random(6)),
-                    'expired_date' => Carbon::now()->addMonths(6)->toDateString(),
-                    'qty_received' => $initialStock,
-                    'qty_remaining' => $initialStock,
-                    'buy_price' => $product->cogs,
-                ]);
+                foreach ($outlets as $o) {
+                    $qty = (int) floor($initialStock * $o['ratio']);
+                    $this->seedStockAndBatch($product->id, null, $o['outlet']->id, $qty, (float) $product->cogs, $admin->id);
+                }
             }
         }
 
-        // 8. Customers
-        $custBudi = Customer::create([
-            'name' => 'Budi Santoso',
-            'phone' => '081211119999',
-            'email' => 'budi@example.com',
-            'address' => 'Menteng, Jakarta Pusat',
-            'tier' => 'Platinum',
-            'loyalty_points' => 350,
-            'credit_limit' => 2000000,
-            'current_credit' => 0,
+        return $seededProducts;
+    }
+
+    private function seedStockAndBatch(int $productId, ?int $variantId, int $outletId, int $qty, float $buyPrice, int $userId): void
+    {
+        $stock = ProductStock::firstOrCreate(
+            ['product_id' => $productId, 'variant_id' => $variantId, 'outlet_id' => $outletId],
+            ['stock' => $qty, 'min_stock' => 10]
+        );
+
+        if ($stock->wasRecentlyCreated && $qty > 0) {
+            ProductBatch::create([
+                'product_id' => $productId,
+                'variant_id' => $variantId,
+                'outlet_id' => $outletId,
+                'batch_number' => 'BATCH-'.strtoupper(Str::random(6)),
+                'expired_date' => Carbon::now()->addMonths(6)->toDateString(),
+                'qty_received' => $qty,
+                'qty_remaining' => $qty,
+                'buy_price' => $buyPrice,
+            ]);
+
+            InventoryMovement::create([
+                'product_id' => $productId,
+                'variant_id' => $variantId,
+                'outlet_id' => $outletId,
+                'user_id' => $userId,
+                'type' => 'in_purchase',
+                'reference_number' => 'INIT-SEED',
+                'quantity' => $qty,
+                'stock_before' => 0,
+                'stock_after' => $qty,
+                'notes' => 'Initial stock seeded',
+            ]);
+        }
+    }
+
+    /**
+     * @return array<int, Customer>
+     */
+    private function seedCustomersAndPromotions(): array
+    {
+        $custBudi = Customer::firstOrCreate(
+            ['phone' => '081211119999'],
+            [
+                'name' => 'Budi Santoso',
+                'email' => 'budi@example.com',
+                'address' => 'Menteng, Jakarta Pusat',
+                'tier' => 'Platinum',
+                'loyalty_points' => 350,
+                'credit_limit' => 2000000,
+                'current_credit' => 0,
+            ]
+        );
+
+        $custCitra = Customer::firstOrCreate(
+            ['phone' => '081322228888'],
+            [
+                'name' => 'Citra Lestari',
+                'email' => 'citra@example.com',
+                'address' => 'Kemang, Jakarta Selatan',
+                'tier' => 'Gold',
+                'loyalty_points' => 180,
+                'credit_limit' => 1000000,
+                'current_credit' => 150000,
+            ]
+        );
+
+        $custAgus = Customer::firstOrCreate(
+            ['phone' => '081533337777'],
+            [
+                'name' => 'Agus Pratama',
+                'email' => 'agus@example.com',
+                'address' => 'Tebet, Jakarta Selatan',
+                'tier' => 'Silver',
+                'loyalty_points' => 50,
+                'credit_limit' => 500000,
+                'current_credit' => 0,
+            ]
+        );
+
+        Promotion::firstOrCreate(
+            ['code' => 'DISKON10'],
+            [
+                'outlet_id' => null,
+                'name' => 'Diskon Pembukaan 10%',
+                'type' => 'discount_percent',
+                'min_purchase' => 50000,
+                'discount_value' => 10,
+                'max_discount' => 20000,
+                'is_active' => true,
+            ]
+        );
+
+        Promotion::firstOrCreate(
+            ['code' => 'HEMAT5K'],
+            [
+                'outlet_id' => null,
+                'name' => 'Potongan Langsung 5 Ribu',
+                'type' => 'discount_fixed',
+                'min_purchase' => 40000,
+                'discount_value' => 5000,
+                'max_discount' => 5000,
+                'is_active' => true,
+            ]
+        );
+
+        return [$custBudi, $custCitra, $custAgus];
+    }
+
+    /**
+     * @return array<int, Supplier>
+     */
+    private function seedSuppliers(): array
+    {
+        $sup1 = Supplier::firstOrCreate(
+            ['email' => 'sales@kopinusantara.co.id'],
+            [
+                'name' => 'PT Kopi Nusantara Specialty',
+                'contact_person' => 'Hendra',
+                'phone' => '021-88991122',
+                'address' => 'Kawasan Industri Pulogadung, Jakarta',
+            ]
+        );
+
+        $sup2 = Supplier::firstOrCreate(
+            ['email' => 'order@sumberdairy.com'],
+            [
+                'name' => 'CV Sumber Dairy & Bakery',
+                'contact_person' => 'Irene',
+                'phone' => '021-77884433',
+                'address' => 'Daan Mogot, Jakarta Barat',
+            ]
+        );
+
+        return [$sup1, $sup2];
+    }
+
+    /**
+     * @param  array<int, Product>  $products
+     */
+    private function seedOperationalSamples(
+        Outlet $outletPusat,
+        User $kasir,
+        User $gudang,
+        Customer $customer,
+        Supplier $supplier,
+        array $products
+    ): void {
+        if (Shift::exists()) {
+            return;
+        }
+
+        // 1. Sample closed shift with cash transactions
+        $shift = Shift::create([
+            'user_id' => $kasir->id,
+            'outlet_id' => $outletPusat->id,
+            'start_cash' => 500000,
+            'end_cash_system' => 634320,
+            'end_cash_actual' => 634320,
+            'variance' => 0,
+            'notes' => 'Shift pagi berjalan lancar',
+            'opened_at' => Carbon::yesterday()->setTime(8, 0),
+            'closed_at' => Carbon::yesterday()->setTime(16, 0),
+            'status' => 'closed',
         ]);
 
-        $custCitra = Customer::create([
-            'name' => 'Citra Lestari',
-            'phone' => '081322228888',
-            'email' => 'citra@example.com',
-            'address' => 'Kemang, Jakarta Selatan',
-            'tier' => 'Gold',
-            'loyalty_points' => 180,
-            'credit_limit' => 1000000,
-            'current_credit' => 150000,
+        ShiftCashTransaction::create([
+            'shift_id' => $shift->id,
+            'user_id' => $kasir->id,
+            'type' => 'paid_out',
+            'amount' => 25000,
+            'reason' => 'Beli es batu darurat',
         ]);
 
-        $custAgus = Customer::create([
-            'name' => 'Agus Pratama',
-            'phone' => '081533337777',
-            'email' => 'agus@example.com',
-            'address' => 'Tebet, Jakarta Selatan',
-            'tier' => 'Silver',
-            'loyalty_points' => 50,
-            'credit_limit' => 500000,
-            'current_credit' => 0,
+        // 2. Sample completed order
+        $sampleProduct = $products[1]; // Caramel Macchiato
+        $subtotal = (float) $sampleProduct->selling_price * 2;
+        $serviceCharge = round($subtotal * 0.05, 2);
+        $tax = round(($subtotal + $serviceCharge) * 0.11, 2);
+        $total = $subtotal + $serviceCharge + $tax;
+
+        $order = Order::create([
+            'uuid' => (string) Str::uuid(),
+            'invoice_number' => 'INV-JKT-SEED001',
+            'outlet_id' => $outletPusat->id,
+            'user_id' => $kasir->id,
+            'customer_id' => $customer->id,
+            'shift_id' => $shift->id,
+            'subtotal' => $subtotal,
+            'discount_amount' => 0,
+            'tax_amount' => $tax,
+            'service_charge_amount' => $serviceCharge,
+            'total' => $total,
+            'paid_amount' => 100000,
+            'change_amount' => 100000 - $total,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
         ]);
 
-        // 9. Promotions
-        Promotion::create([
-            'outlet_id' => null,
-            'name' => 'Diskon Pembukaan 10%',
-            'code' => 'DISKON10',
-            'type' => 'discount_percent',
-            'min_purchase' => 50000,
-            'discount_value' => 10,
-            'max_discount' => 20000,
-            'is_active' => true,
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $sampleProduct->id,
+            'qty' => 2,
+            'cogs' => $sampleProduct->cogs,
+            'unit_price' => $sampleProduct->selling_price,
+            'discount_amount' => 0,
+            'total_price' => $subtotal,
         ]);
 
-        Promotion::create([
-            'outlet_id' => null,
-            'name' => 'Potongan Langsung 5 Ribu',
-            'code' => 'HEMAT5K',
-            'type' => 'discount_fixed',
-            'min_purchase' => 40000,
-            'discount_value' => 5000,
-            'max_discount' => 5000,
-            'is_active' => true,
+        OrderPayment::create([
+            'order_id' => $order->id,
+            'payment_method' => 'cash',
+            'amount' => $total,
         ]);
 
-        // 10. Suppliers
-        Supplier::create([
-            'name' => 'PT Kopi Nusantara Specialty',
-            'contact_person' => 'Hendra',
-            'phone' => '021-88991122',
-            'email' => 'sales@kopinusantara.co.id',
-            'address' => 'Kawasan Industri Pulogadung, Jakarta',
+        // 3. Sample received Purchase Order
+        $po = PurchaseOrder::create([
+            'po_number' => 'PO-SEED-0001',
+            'supplier_id' => $supplier->id,
+            'outlet_id' => $outletPusat->id,
+            'user_id' => $gudang->id,
+            'total_amount' => 1400000,
+            'status' => 'received',
+            'notes' => 'Restock mingguan biji kopi',
+            'ordered_at' => Carbon::yesterday()->subDays(2),
+            'received_at' => Carbon::yesterday(),
         ]);
 
-        Supplier::create([
-            'name' => 'CV Sumber Dairy & Bakery',
-            'contact_person' => 'Irene',
-            'phone' => '021-77884433',
-            'email' => 'order@sumberdairy.com',
-            'address' => 'Daan Mogot, Jakarta Barat',
+        PurchaseOrderItem::create([
+            'purchase_order_id' => $po->id,
+            'product_id' => $sampleProduct->id,
+            'qty_ordered' => 100,
+            'qty_received' => 100,
+            'unit_cost' => 14000,
+            'total_cost' => 1400000,
+            'batch_number' => 'PO-BATCH-001',
+            'expired_date' => Carbon::now()->addMonths(6)->toDateString(),
+        ]);
+
+        // 4. Sample attendance
+        Attendance::create([
+            'user_id' => $kasir->id,
+            'outlet_id' => $outletPusat->id,
+            'date' => Carbon::yesterday()->toDateString(),
+            'clock_in_time' => '07:55:00',
+            'clock_out_time' => '16:05:00',
+            'status' => 'present',
+            'notes' => 'Tepat waktu',
         ]);
     }
 }

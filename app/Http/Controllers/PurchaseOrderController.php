@@ -8,6 +8,7 @@ use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\ProductBatch;
 use App\Models\ProductStock;
+use App\Models\ProductVariant;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\Supplier;
@@ -46,6 +47,7 @@ class PurchaseOrderController extends Controller
             'supplier_id' => 'required|exists:suppliers,id',
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
+            'items.*.variant_id' => 'nullable|exists:product_variants,id',
             'items.*.qty_ordered' => 'required|integer|min:1',
             'items.*.unit_cost' => 'required|numeric|min:0',
             'notes' => 'nullable|string',
@@ -94,6 +96,7 @@ class PurchaseOrderController extends Controller
     public function show(PurchaseOrder $purchase): View
     {
         $purchase->load(['supplier', 'outlet', 'user', 'items.product', 'items.variant']);
+
         return view('purchases.show', compact('purchase'));
     }
 
@@ -102,6 +105,10 @@ class PurchaseOrderController extends Controller
      */
     public function receiveGoods(Request $request, PurchaseOrder $purchase): RedirectResponse
     {
+        if ($purchase->status === 'received') {
+            return back()->with('error', "Purchase Order {$purchase->po_number} sudah diterima sebelumnya.");
+        }
+
         $request->validate([
             'items' => 'required|array',
             'items.*.item_id' => 'required|exists:purchase_order_items,id',
@@ -114,9 +121,10 @@ class PurchaseOrderController extends Controller
 
         DB::transaction(function () use ($request, $purchase, $user) {
             foreach ($request->items as $receivedItem) {
-                $poItem = PurchaseOrderItem::findOrFail($receivedItem['item_id']);
+                $poItem = PurchaseOrderItem::where('purchase_order_id', $purchase->id)
+                    ->findOrFail($receivedItem['item_id']);
                 $qty = (int) $receivedItem['qty_received'];
-                $batchNumber = $receivedItem['batch_number'] ?: ('BATCH-' . strtoupper(Str::random(6)));
+                $batchNumber = $receivedItem['batch_number'] ?: ('BATCH-'.strtoupper(Str::random(6)));
                 $expiredDate = $receivedItem['expired_date'] ?: null;
 
                 $poItem->update([
@@ -137,15 +145,19 @@ class PurchaseOrderController extends Controller
 
                 $stockBefore = $stock->stock;
 
-                // Weighted Average COGS Calculation:
-                // HPP Baru = ((Stok Lama * HPP Lama) + (Qty Masuk * Harga Beli Baru)) / (Stok Lama + Qty Masuk)
+                // Weighted Average COGS Calculation (Variant-aware)
                 $product = Product::findOrFail($poItem->product_id);
-                $oldCogs = (float) $product->cogs;
+                $variant = $poItem->variant_id ? ProductVariant::find($poItem->variant_id) : null;
+                $oldCogs = $variant ? (float) $variant->cogs : (float) $product->cogs;
                 $newBuyPrice = (float) $poItem->unit_cost;
 
                 if ($stockBefore + $qty > 0) {
-                    $newCogs = (($stockBefore * $oldCogs) + ($qty * $newBuyPrice)) / ($stockBefore + $qty);
-                    $product->update(['cogs' => round($newCogs, 2)]);
+                    $newCogs = round((($stockBefore * $oldCogs) + ($qty * $newBuyPrice)) / ($stockBefore + $qty), 2);
+                    if ($variant) {
+                        $variant->update(['cogs' => $newCogs]);
+                    } else {
+                        $product->update(['cogs' => $newCogs]);
+                    }
                 }
 
                 $stock->increment('stock', $qty);

@@ -1,18 +1,14 @@
 <x-guest-layout>
     <!-- Galeri Etham Nusantara Floating Auth Card -->
-    <div class="bg-white/95 backdrop-blur-xl rounded-[2.5rem] p-8 sm:p-10 border border-emerald-900/10 shadow-cute-lg relative overflow-hidden">
-        <!-- Top Subtle Brand Accent Bar -->
-        <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#0B3B18] via-[#115824] to-emerald-600"></div>
+    <div class="bg-white/95 backdrop-blur-xl rounded-[2.5rem] p-8 sm:p-10 border border-emerald-900/10 shadow-cute-lg relative">
 
         <!-- Header Branding with Logo -->
         <div class="text-center mb-7 flex flex-col items-center">
-            <div class="w-24 h-24 rounded-full overflow-hidden ring-4 ring-[#3B683A]/15 shadow-lg shadow-[#3B683A]/15 mb-4">
-                <img
-                    src="{{ asset('images/logo-en.png') }}"
-                    alt="Galeri Etham Nusantara"
-                    class="w-full h-full object-contain"
-                />
-            </div>
+            <img
+                src="{{ asset('images/logo-en.png') }}"
+                alt="Galeri Etham Nusantara"
+                class="w-24 h-24 object-contain drop-shadow-md mb-3"
+            />
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3B683A]/10 text-[#2F552E] text-[10px] font-extrabold uppercase tracking-widest mb-2">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#3B683A]"></span>
                 Galeri Etham Nusantara

@@ -18,7 +18,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('shifts.z_report', $shift->id) }}" target="_blank" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-bold shadow-cute transition flex items-center gap-2">
+                <a href="{{ route('shifts.z-report', $shift->id) }}" target="_blank" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-bold shadow-cute transition flex items-center gap-2">
                     <i class="fa-solid fa-print text-xs"></i>
                     <span>Cetak Z-Report Thermal</span>
                 </a>

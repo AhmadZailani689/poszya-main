@@ -63,8 +63,14 @@
                                 <td class="py-3.5 px-4 text-pastel-mint-900 font-bold">{{ $log->approver?->name ?? '-' }}</td>
                                 <td class="py-3.5 px-4 text-slate-500">{{ $log->outlet?->name ?? '-' }}</td>
                                 <td class="py-3.5 px-4 font-mono text-slate-400 text-[11px]">{{ $log->ip_address ?? '-' }}</td>
-                                <td class="py-3.5 px-5 font-mono text-[10px] text-slate-600 max-w-xs truncate" title="{{ json_encode($log->details) }}">
-                                    {{ json_encode($log->details) }}
+                                @php
+                                    $payload = json_encode(array_filter([
+                                        'old' => $log->old_values,
+                                        'new' => $log->new_values,
+                                    ], fn ($v) => !is_null($v)));
+                                @endphp
+                                <td class="py-3.5 px-5 font-mono text-[10px] text-slate-600 max-w-xs truncate" title="{{ $payload }}">
+                                    {{ $payload ?: '-' }}
                                 </td>
                             </tr>
                         @empty

@@ -35,7 +35,8 @@ class PosController extends Controller
         $outlet = Outlet::findOrFail($outletId);
 
         // Check active shift for current user
-        $activeShift = Shift::where('user_id', $user->id)
+        $activeShift = Shift::with('user')
+            ->where('user_id', $user->id)
             ->where('outlet_id', $outletId)
             ->where('status', 'open')
             ->latest()
@@ -65,6 +66,7 @@ class PosController extends Controller
                         'sku' => $v->sku,
                         'barcode' => $v->barcode,
                         'additional_price' => (float) $v->additional_price,
+                        'cogs' => (float) $v->cogs,
                         'final_price' => (float) ($product->selling_price + $v->additional_price),
                         'stock' => $variantStock,
                     ];
@@ -76,6 +78,7 @@ class PosController extends Controller
                     'name' => $product->name,
                     'sku' => $product->sku,
                     'barcode' => $product->barcode,
+                    'cogs' => (float) $product->cogs,
                     'selling_price' => (float) $product->selling_price,
                     'has_variant' => (bool) $product->has_variant,
                     'image' => $product->image,
@@ -185,7 +188,7 @@ class PosController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Shift kasir berhasil dibuka.',
-            'shift' => $shift,
+            'shift' => $shift->load('user'),
         ]);
     }
 

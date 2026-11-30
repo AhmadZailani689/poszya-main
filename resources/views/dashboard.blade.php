@@ -218,22 +218,24 @@
                                 $badgeColor = match($pm->payment_method) {
                                     'cash' => 'bg-pastel-mint-100 text-pastel-mint-800 border-pastel-mint-200',
                                     'qris' => 'bg-pastel-peach-100 text-pastel-peach-800 border-pastel-peach-200',
-                                    'card' => 'bg-pastel-sky-100 text-pastel-sky-800 border-pastel-sky-200',
-                                    'credit' => 'bg-pastel-coral-100 text-pastel-coral-800 border-pastel-coral-200',
+                                    'debit', 'credit', 'card' => 'bg-pastel-sky-100 text-pastel-sky-800 border-pastel-sky-200',
+                                    'kasbon' => 'bg-pastel-coral-100 text-pastel-coral-800 border-pastel-coral-200',
                                     default => 'bg-slate-100 text-slate-800 border-slate-200'
                                 };
                                 $icon = match($pm->payment_method) {
                                     'cash' => 'fa-money-bill-wave',
                                     'qris' => 'fa-qrcode',
-                                    'card' => 'fa-credit-card',
-                                    'credit' => 'fa-book-bookmark',
+                                    'debit', 'credit', 'card' => 'fa-credit-card',
+                                    'kasbon' => 'fa-book-bookmark',
                                     default => 'fa-wallet'
                                 };
                                 $label = match($pm->payment_method) {
                                     'cash' => 'Tunai (Cash)',
                                     'qris' => 'QRIS Dinamis',
-                                    'card' => 'Kartu EDC',
-                                    'credit' => 'Kasbon Member',
+                                    'debit', 'card' => 'Kartu Debit',
+                                    'credit' => 'Kartu Kredit',
+                                    'kasbon' => 'Kasbon Member',
+                                    'split' => 'Split Payment',
                                     default => strtoupper($pm->payment_method)
                                 };
                             @endphp
@@ -375,7 +377,7 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($recentOrders as $order)
                             <tr class="hover:bg-slate-50/60 transition">
-                                <td class="py-3 font-mono font-bold text-slate-900">{{ $order->order_number }}</td>
+                                <td class="py-3 font-mono font-bold text-slate-900">{{ $order->invoice_number }}</td>
                                 <td class="py-3 text-slate-500">{{ $order->created_at->format('H:i') }}</td>
                                 <td class="py-3 font-medium text-slate-800">{{ $order->customer?->name ?? 'Customer Umum' }}</td>
                                 <td class="py-3 text-slate-500">{{ $order->user?->name }}</td>
@@ -388,7 +390,7 @@
                                 <td class="py-3 text-center">
                                     @if ($order->payment_status === 'paid')
                                         <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-800 text-[10px] font-bold">Lunas</span>
-                                    @elseif ($order->payment_status === 'voided')
+                                    @elseif ($order->payment_status === 'void')
                                         <span class="cute-pill bg-pastel-coral-100 text-pastel-coral-800 text-[10px] font-bold">Batal (Void)</span>
                                     @else
                                         <span class="cute-pill bg-pastel-butter-100 text-pastel-butter-800 text-[10px] font-bold">{{ $order->payment_status }}</span>

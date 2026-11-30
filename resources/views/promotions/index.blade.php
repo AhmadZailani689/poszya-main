@@ -54,11 +54,13 @@
                                     {{ str_replace('_', ' ', $promo->type) }}
                                 </td>
                                 <td class="py-3.5 px-4 text-right font-black text-pastel-mint-900">
-                                    @if ($promo->type === 'discount_percent')
+                                    @if (in_array($promo->type, ['discount_percent', 'happy_hour']))
                                         {{ $promo->discount_value }}%
                                         @if ($promo->max_discount)
                                             <span class="text-[10px] text-slate-400 block font-normal">(Maks Rp {{ number_format($promo->max_discount, 0, ',', '.') }})</span>
                                         @endif
+                                    @elseif ($promo->type === 'buy_x_get_y')
+                                        Beli {{ $promo->buy_qty ?? 1 }} Gratis {{ $promo->free_qty ?? 1 }}
                                     @else
                                         Rp {{ number_format($promo->discount_value, 0, ',', '.') }}
                                     @endif

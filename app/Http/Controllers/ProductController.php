@@ -12,6 +12,7 @@ use App\Models\ProductStock;
 use App\Models\ProductVariant;
 use App\Models\Unit;
 use Carbon\Carbon;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -31,7 +32,7 @@ class ProductController extends Controller
             'variants',
             'stocks' => function ($q) use ($outletId) {
                 $q->where('outlet_id', $outletId);
-            }
+            },
         ]);
 
         if ($request->filled('category_id')) {
@@ -91,7 +92,7 @@ class ProductController extends Controller
         $product = Product::create($validated);
         $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
 
-        if ($hasVariant && !empty($request->variants)) {
+        if ($hasVariant && ! empty($request->variants)) {
             foreach ($request->variants as $v) {
                 $variant = ProductVariant::create([
                     'product_id' => $product->id,
@@ -116,7 +117,7 @@ class ProductController extends Controller
                         'product_id' => $product->id,
                         'variant_id' => $variant->id,
                         'outlet_id' => $outletId,
-                        'batch_number' => 'INIT-' . strtoupper(Str::random(5)),
+                        'batch_number' => 'INIT-'.strtoupper(Str::random(5)),
                         'expired_date' => Carbon::now()->addYear()->toDateString(),
                         'qty_received' => $varStock,
                         'qty_remaining' => $varStock,
@@ -139,7 +140,7 @@ class ProductController extends Controller
                     'product_id' => $product->id,
                     'variant_id' => null,
                     'outlet_id' => $outletId,
-                    'batch_number' => 'INIT-' . strtoupper(Str::random(5)),
+                    'batch_number' => 'INIT-'.strtoupper(Str::random(5)),
                     'expired_date' => Carbon::now()->addYear()->toDateString(),
                     'qty_received' => $stock,
                     'qty_remaining' => $stock,
@@ -192,7 +193,13 @@ class ProductController extends Controller
     public function destroy(Product $product): RedirectResponse
     {
         $name = $product->name;
-        $product->delete();
+
+        try {
+            $product->delete();
+        } catch (QueryException $e) {
+            return redirect()->route('products.index')
+                ->with('error', "Produk '{$name}' tidak dapat dihapus karena masih terikat riwayat transaksi atau stok.");
+        }
 
         AuditLog::log('product.deleted', Product::class, $product->id, ['name' => $name]);
 
@@ -205,6 +212,7 @@ class ProductController extends Controller
     public function barcode(Product $product): View
     {
         $product->load('variants');
+
         return view('products.barcode', compact('product'));
     }
 }

@@ -92,7 +92,7 @@
                                             <i class="fa-solid fa-eye text-xs"></i>
                                         </a>
                                         @if ($s->status === 'closed')
-                                            <a href="{{ route('shifts.z_report', $s->id) }}" target="_blank" title="Cetak Z-Report" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-peach-100 text-slate-700 hover:text-pastel-peach-800 flex items-center justify-center transition shadow-xs">
+                                            <a href="{{ route('shifts.z-report', $s->id) }}" target="_blank" title="Cetak Z-Report" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-peach-100 text-slate-700 hover:text-pastel-peach-800 flex items-center justify-center transition shadow-xs">
                                                 <i class="fa-solid fa-receipt text-xs"></i>
                                             </a>
                                         @endif

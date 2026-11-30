@@ -211,10 +211,10 @@
                                 <div>
                                     <!-- Thumbnail Box with FontAwesome Icon or Custom Image -->
                                     <div class="w-full aspect-square rounded-2xl bg-gradient-to-br from-pastel-cream via-slate-50 to-pastel-mint-50/40 border border-slate-100/80 flex items-center justify-center text-3xl mb-3 shadow-xs group-hover:scale-105 transition-transform overflow-hidden relative">
-                                        <template x-if="product.image_url">
-                                            <img :src="product.image_url" :alt="product.name" class="w-full h-full object-cover rounded-2xl">
+                                        <template x-if="product.image">
+                                            <img :src="product.image" :alt="product.name" class="w-full h-full object-cover rounded-2xl">
                                         </template>
-                                        <template x-if="!product.image_url">
+                                        <template x-if="!product.image">
                                             <i :class="'fa-solid ' + getProductIcon(product.name, product.category_id)" class="text-pastel-mint-800 text-3xl"></i>
                                         </template>
 
@@ -1244,11 +1244,17 @@
                     if (!promo || subtotal < promo.min_purchase) return 0;
 
                     let discount = 0;
-                    if (promo.type === 'discount_percent') {
+                    if (promo.type === 'discount_percent' || promo.type === 'happy_hour') {
                         discount = (subtotal * promo.discount_value) / 100;
                         if (promo.max_discount) discount = Math.min(discount, promo.max_discount);
                     } else if (promo.type === 'discount_fixed') {
                         discount = Math.min(subtotal, promo.discount_value);
+                    } else if (promo.type === 'buy_x_get_y' && promo.buy_qty > 0 && promo.free_qty > 0) {
+                        const totalQty = this.cart.reduce((sum, item) => sum + item.qty, 0);
+                        if (totalQty >= (Number(promo.buy_qty) + Number(promo.free_qty))) {
+                            const cheapestPrice = Math.min(...this.cart.map(item => Number(item.unit_price)));
+                            discount = Math.min(subtotal, cheapestPrice * Number(promo.free_qty));
+                        }
                     }
                     return discount;
                 },

@@ -217,4 +217,30 @@ class PosEnterpriseTest extends TestCase
 
         $response->assertStatus(422);
     }
+
+    public function test_admin_pages_and_z_report_render_without_errors(): void
+    {
+        $admin = User::where('email', 'admin@poszya.com')->first();
+        $shift = Shift::where('status', 'closed')->first();
+
+        $this->actingAs($admin)->get('/dashboard')->assertStatus(200);
+        $this->actingAs($admin)->get('/shifts')->assertStatus(200);
+        $this->actingAs($admin)->get('/audit-logs')->assertStatus(200);
+        $this->actingAs($admin)->get('/promotions')->assertStatus(200);
+
+        if ($shift) {
+            $this->actingAs($admin)->get('/shifts/'.$shift->id)->assertStatus(200);
+            $this->actingAs($admin)->get('/shifts/'.$shift->id.'/z-report')->assertStatus(200);
+        }
+    }
+
+    public function test_deleting_product_with_orders_handles_constraint_gracefully(): void
+    {
+        $admin = User::where('email', 'admin@poszya.com')->first();
+        $product = Product::where('sku', 'BEV-MAC-002')->first();
+
+        $response = $this->actingAs($admin)->delete('/products/'.$product->id);
+        $response->assertRedirect(route('products.index'));
+        $response->assertSessionHas('error');
+    }
 }

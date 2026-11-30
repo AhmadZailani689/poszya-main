@@ -29,7 +29,11 @@
 
             <div class="mt-3.5 inline-flex items-center px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider {{ $order->payment_status === 'paid' ? 'bg-pastel-mint-500 text-white shadow-cute' : 'bg-pastel-coral-500 text-white shadow-cute' }}">
                 <i class="fa-solid {{ $order->payment_status === 'paid' ? 'fa-check' : 'fa-xmark' }} mr-1.5 text-xs"></i>
-                LUNAS ({{ strtoupper($order->payment_method) }})
+                @if ($order->payment_status === 'paid')
+                    LUNAS ({{ strtoupper($order->payment_method) }})
+                @else
+                    {{ strtoupper($order->payment_status) }} ({{ strtoupper($order->payment_method) }})
+                @endif
             </div>
         </div>
 

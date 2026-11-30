@@ -143,12 +143,14 @@
             </div>
 
             <!-- GROUP 4: PENGATURAN TOKO -->
+            @hasanyrole('admin|supervisor')
             <div>
                 <span class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1.5 flex items-center gap-1.5">
                     <i class="fa-solid fa-gear text-[9px] text-slate-400"></i> Pengaturan Toko
                 </span>
                 <div class="space-y-1">
-                    <!-- Cabang Outlet -->
+                    <!-- Cabang Outlet (Admin Only) -->
+                    @role('admin')
                     <a href="{{ route('outlets.index') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('outlets.*') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
                         <div class="flex items-center gap-2.5">
                             <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs {{ request()->routeIs('outlets.*') ? 'bg-white/10 text-pastel-sky-300' : 'bg-pastel-sky-100 text-pastel-sky-700' }}">
@@ -157,6 +159,7 @@
                             <span>Daftar Cabang Toko</span>
                         </div>
                     </a>
+                    @endrole
 
                     <!-- Manajemen User (Admin Only) -->
                     @role('admin')
@@ -183,6 +186,7 @@
                     @endhasanyrole
                 </div>
             </div>
+            @endhasanyrole
 
         </div>
 
@@ -307,9 +311,11 @@
                         <a href="{{ route('promotions.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('promotions.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
                             <i class="fa-solid fa-tags mr-2.5 text-pastel-coral-500"></i> Voucher & Diskonan
                         </a>
+                        @role('admin')
                         <a href="{{ route('outlets.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('outlets.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
                             <i class="fa-solid fa-store mr-2.5 text-pastel-sky-500"></i> Cabang Outlet
                         </a>
+                        @endrole
                         @role('admin')
                         <a href="{{ route('users.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('users.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
                             <i class="fa-solid fa-user-shield mr-2.5 text-pastel-lavender-500"></i> Kelola Akun Tim

@@ -6,7 +6,7 @@
         <div class="text-center mb-7 flex flex-col items-center">
             <div class="w-24 h-24 rounded-full bg-[#3B683A] p-2 shadow-lg shadow-[#3B683A]/20 flex items-center justify-center mb-3">
                 <img
-                    src="{{ asset('images/logo-en.png') }}"
+                    src="{{ asset('images/logo-en.png') }}?v=3"
                     alt="Galeri Etham Nusantara"
                     class="w-full h-full object-contain"
                 />

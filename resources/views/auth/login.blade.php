@@ -2,10 +2,10 @@
     <!-- Cute Modern Floating Auth Card -->
     <div class="bg-white/90 backdrop-blur-xl rounded-[2.5rem] p-8 sm:p-10 border border-slate-100 shadow-cute-lg relative">
         
-        <!-- Header Branding (NO EMOJI - FONTAWESOME) -->
-        <div class="text-center mb-8">
-            <div class="inline-flex w-14 h-14 rounded-3xl bg-gradient-to-tr from-pastel-mint-400 to-pastel-peach-200 items-center justify-center text-slate-800 shadow-cute mb-4 text-xl">
-                <i class="fa-solid fa-mug-hot"></i>
+        <!-- Header Branding -->
+        <div class="text-center mb-8 flex flex-col items-center">
+            <div class="w-20 h-20 rounded-full bg-[#3B683A] p-1.5 shadow-cute flex items-center justify-center mb-4">
+                <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
             </div>
             <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                 Halo, Selamat Datang!
@@ -94,7 +94,7 @@
                 <div class="text-[11px] font-black uppercase tracking-wider text-slate-400 text-center mb-2.5">
                     Pilih Akun Cepat Buat Uji Coba (Tinggal Klik!)
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <button type="button" @click="fillDemo('admin@poszya.com', 'password')" class="p-2 rounded-2xl bg-pastel-mint-50 hover:bg-pastel-mint-100/80 border border-pastel-mint-200 text-left transition flex items-center space-x-2 group active:scale-95">
                         <div class="w-7 h-7 rounded-xl bg-pastel-mint-200 text-pastel-mint-800 flex items-center justify-center text-xs font-black shrink-0">
                             A
@@ -122,16 +122,6 @@
                         <div class="overflow-hidden">
                             <div class="text-xs font-black text-pastel-lavender-950 group-hover:text-pastel-lavender-900 truncate">Supervisor</div>
                             <div class="text-[10px] text-pastel-lavender-700 font-bold">PIN Otorisasi & Void</div>
-                        </div>
-                    </button>
-
-                    <button type="button" @click="fillDemo('gudang@poszya.com', 'password')" class="p-2 rounded-2xl bg-pastel-sky-50 hover:bg-pastel-sky-100/80 border border-pastel-sky-200 text-left transition flex items-center space-x-2 group active:scale-95">
-                        <div class="w-7 h-7 rounded-xl bg-pastel-sky-200 text-pastel-sky-800 flex items-center justify-center text-xs font-black shrink-0">
-                            G
-                        </div>
-                        <div class="overflow-hidden">
-                            <div class="text-xs font-black text-pastel-sky-950 group-hover:text-pastel-sky-900 truncate">Staf Gudang</div>
-                            <div class="text-[10px] text-pastel-sky-700 font-bold">FEFO & Opname</div>
                         </div>
                     </button>
                 </div>

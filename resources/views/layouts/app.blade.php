@@ -33,8 +33,8 @@
                         <i class="fa-solid fa-bars-staggered text-sm"></i>
                     </button>
                     <div class="flex items-center space-x-2">
-                        <div class="w-8 h-8 rounded-2xl bg-gradient-to-tr from-pastel-mint-400 to-pastel-peach-200 flex items-center justify-center text-xs text-slate-800 shadow-xs">
-                            <i class="fa-solid fa-mug-hot"></i>
+                        <div class="w-8 h-8 rounded-full bg-[#3B683A] p-0.5 flex items-center justify-center shadow-xs shrink-0">
+                            <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
                         </div>
                         <span class="font-black text-slate-900 text-sm tracking-tight">POSZYA</span>
                     </div>

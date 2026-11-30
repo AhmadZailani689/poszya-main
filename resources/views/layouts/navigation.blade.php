@@ -7,8 +7,8 @@
         <!-- Cute Brand Logo & Icon (NO EMOJI - FONTAWESOME) -->
         <div class="flex items-center justify-between px-2 pb-4 border-b border-slate-100 shrink-0">
             <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 group">
-                <div class="w-11 h-11 rounded-3xl bg-gradient-to-tr from-pastel-mint-400 via-pastel-mint-300 to-pastel-peach-200 flex items-center justify-center text-lg text-slate-800 shadow-cute group-hover:scale-105 group-hover:rotate-6 transition-transform">
-                    <i class="fa-solid fa-mug-hot text-slate-800"></i>
+                <div class="w-11 h-11 rounded-full bg-[#3B683A] p-1 flex items-center justify-center shadow-cute group-hover:scale-105 transition-transform shrink-0">
+                    <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
                 </div>
                 <div class="flex flex-col">
                     <div class="flex items-center gap-1.5">
@@ -256,8 +256,8 @@
                 <div>
                     <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                         <div class="flex items-center space-x-2.5">
-                            <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pastel-mint-400 to-pastel-peach-200 flex items-center justify-center text-slate-800 text-base shadow-cute">
-                                <i class="fa-solid fa-mug-hot"></i>
+                            <div class="w-10 h-10 rounded-full bg-[#3B683A] p-1 flex items-center justify-center shadow-cute shrink-0">
+                                <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
                             </div>
                             <div>
                                 <span class="text-slate-900 font-black text-base">POSZYA</span>

@@ -1,18 +1,20 @@
 <x-guest-layout>
     <!-- Galeri Etham Nusantara Floating Auth Card -->
-    <div class="bg-white/95 backdrop-blur-xl rounded-[2.5rem] p-8 sm:p-10 border border-emerald-900/10 shadow-cute-lg relative">
+    <div class="bg-white/95 backdrop-blur-xl rounded-[2.5rem] p-8 sm:p-10 border border-emerald-900/10 shadow-cute-lg relative overflow-hidden">
+        <!-- Top Subtle Brand Accent Bar -->
+        <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#0B3B18] via-[#115824] to-emerald-600"></div>
 
         <!-- Header Branding with Logo -->
-        <div class="text-center mb-7 flex flex-col items-center">
-            <div class="w-24 h-24 rounded-full bg-[#3B683A] p-2 shadow-lg shadow-[#3B683A]/20 flex items-center justify-center mb-3">
+        <div class="text-center mb-7">
+            <div class="inline-flex w-24 h-24 rounded-full overflow-hidden ring-4 ring-[#115824]/15 shadow-lg shadow-[#115824]/15 mb-4 bg-[#115824]">
                 <img
-                    src="{{ asset('images/logo-en.png') }}?v=3"
+                    src="{{ asset('images/logo-en.jpg') }}"
                     alt="Galeri Etham Nusantara"
-                    class="w-full h-full object-contain"
+                    class="w-full h-full object-cover scale-[1.06]"
                 />
             </div>
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3B683A]/10 text-[#2F552E] text-[10px] font-extrabold uppercase tracking-widest mb-2">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#3B683A]"></span>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#115824]/10 text-[#115824] text-[10px] font-extrabold uppercase tracking-widest mb-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#115824]"></span>
                 Galeri Etham Nusantara
             </div>
             <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
@@ -102,14 +104,14 @@
                 <div class="text-[11px] font-black uppercase tracking-wider text-slate-400 text-center mb-2.5">
                     Pilih Akun Cepat Buat Uji Coba (Tinggal Klik!)
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="grid grid-cols-2 gap-2">
                     <button type="button" @click="fillDemo('admin@poszya.com', 'password')" class="p-2 rounded-2xl bg-emerald-50/80 hover:bg-emerald-100/80 border border-emerald-200/80 text-left transition flex items-center space-x-2 group active:scale-95">
-                        <div class="w-7 h-7 rounded-xl bg-[#3B683A] text-white flex items-center justify-center text-xs font-black shrink-0">
+                        <div class="w-7 h-7 rounded-xl bg-[#115824] text-white flex items-center justify-center text-xs font-black shrink-0">
                             A
                         </div>
                         <div class="overflow-hidden">
                             <div class="text-xs font-black text-emerald-950 truncate">Admin Toko</div>
-                            <div class="text-[10px] text-[#3B683A] font-bold">Full Akses</div>
+                            <div class="text-[10px] text-[#115824] font-bold">Full Akses</div>
                         </div>
                     </button>
 
@@ -130,6 +132,16 @@
                         <div class="overflow-hidden">
                             <div class="text-xs font-black text-teal-950 truncate">Supervisor</div>
                             <div class="text-[10px] text-teal-700 font-bold">PIN Otorisasi & Void</div>
+                        </div>
+                    </button>
+
+                    <button type="button" @click="fillDemo('gudang@poszya.com', 'password')" class="p-2 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/90 text-left transition flex items-center space-x-2 group active:scale-95">
+                        <div class="w-7 h-7 rounded-xl bg-slate-700 text-white flex items-center justify-center text-xs font-black shrink-0">
+                            G
+                        </div>
+                        <div class="overflow-hidden">
+                            <div class="text-xs font-black text-slate-900 truncate">Staf Gudang</div>
+                            <div class="text-[10px] text-slate-600 font-bold">FEFO & Opname</div>
                         </div>
                     </button>
                 </div>

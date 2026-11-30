@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Galeri Etham Nusantara') }} - Kasir & Manajemen Galeri</title>
+        <title>{{ config('app.name', 'POSZYA') }} - Aplikasi Kasir Sat-Set</title>
 
         <!-- Fonts & Icons -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -18,7 +18,7 @@
             [x-cloak] { display: none !important; }
         </style>
     </head>
-    <body class="font-sans antialiased text-slate-800 bg-[#F4F7F4] h-screen overflow-hidden flex" x-data="{ mobileSidebarOpen: false }">
+    <body class="font-sans antialiased text-slate-800 bg-[#FAF8F5] h-screen overflow-hidden flex" x-data="{ mobileSidebarOpen: false }">
         
         <!-- CUTE PERMANENT DESKTOP & MOBILE SIDEBAR -->
         @include('layouts.navigation')
@@ -33,10 +33,10 @@
                         <i class="fa-solid fa-bars-staggered text-sm"></i>
                     </button>
                     <div class="flex items-center space-x-2">
-                        <div class="w-8 h-8 rounded-full bg-[#3B683A] p-0.5 flex items-center justify-center shadow-xs shrink-0">
-                            <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
+                        <div class="w-8 h-8 rounded-2xl bg-gradient-to-tr from-pastel-mint-400 to-pastel-peach-200 flex items-center justify-center text-xs text-slate-800 shadow-xs">
+                            <i class="fa-solid fa-mug-hot"></i>
                         </div>
-                        <span class="font-black text-[#2F552E] text-sm tracking-tight">GALERI ETHAM</span>
+                        <span class="font-black text-slate-900 text-sm tracking-tight">POSZYA</span>
                     </div>
                 </div>
 

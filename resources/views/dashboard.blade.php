@@ -6,14 +6,14 @@
                     <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">
                         Pantau Cuan & Performa Toko
                     </h2>
-                    <span class="cute-pill bg-emerald-100 text-[#2F552E] text-[10px] font-black border border-emerald-200">
-                        <i class="fa-solid fa-circle-dot text-[7px] text-[#3B683A] animate-pulse mr-1"></i> LIVE
+                    <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-900 text-[10px] font-black border border-pastel-mint-200">
+                        <i class="fa-solid fa-circle-dot text-[7px] text-pastel-mint-600 animate-pulse mr-1"></i> LIVE
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">Cek rekap omzet, laba bersih HPP, dan performa tim kasir Galeri Etham Nusantara secara real-time.</p>
+                <p class="text-xs text-slate-400 mt-0.5">Cek rekap omzet, laba bersih HPP, dan performa tim kasir secara real-time biar bisnis makin cuan.</p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('pos.terminal') }}" class="px-5 py-2.5 bg-[#3B683A] hover:bg-[#2F552E] text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
+                <a href="{{ route('pos.terminal') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
                     <i class="fa-solid fa-cash-register text-xs"></i>
                     <span>Gas Buka Meja Kasir</span>
                 </a>
@@ -23,32 +23,32 @@
 
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-        <!-- Galeri Etham Nusantara Hero Banner -->
-        <div class="cute-card p-6 bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/50 border border-emerald-900/10 relative overflow-hidden">
+        <!-- Cute Greeting & Outlet Hero Banner (NO EMOJI - FONTAWESOME) -->
+        <div class="cute-card p-6 bg-gradient-to-r from-pastel-peach-50 via-white to-pastel-mint-50/50 border border-pastel-peach-100/60 relative overflow-hidden">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
                 <div class="flex items-center gap-4">
-                    <div class="w-16 h-16 rounded-full bg-[#3B683A] p-1.5 flex items-center justify-center shadow-cute shrink-0">
-                        <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
+                    <div class="w-14 h-14 rounded-3xl bg-white border border-pastel-peach-200 shadow-cute flex items-center justify-center text-xl text-pastel-peach-600 shrink-0">
+                        <i class="fa-solid fa-mug-hot"></i>
                     </div>
                     <div>
-                        <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-2">
                             <h3 class="text-base sm:text-lg font-black text-slate-900">
                                 Semangat Cuan Hari Ini, {{ Auth::user()->name }}!
                             </h3>
-                            <span class="cute-pill bg-white/90 text-[#2F552E] border border-emerald-200 text-[10px] font-bold">
-                                <i class="fa-solid fa-store text-[9px] text-[#3B683A] mr-1"></i>
+                            <span class="cute-pill bg-white/80 text-slate-700 border border-slate-200 text-[10px] font-bold">
+                                <i class="fa-solid fa-store text-[9px] text-pastel-mint-600 mr-1"></i>
                                 {{ $outlet->name }}
                             </span>
                         </div>
                         <p class="text-xs text-slate-500 mt-1">
-                            Galeri Etham Nusantara beroperasi lancar. Pantau produk oleh-oleh terlaris dan pastikan stok selalu terjaga.
+                            Toko lagi beroperasi lancar. Pantau menu yang laris manis dan jangan sampai stok menipis ya!
                         </p>
                     </div>
                 </div>
 
                 <!-- Segmented Date Filter Tabs (Tactile & Immersive) -->
-                <div class="inline-flex p-1 bg-white/80 backdrop-blur-sm rounded-full border border-emerald-900/10 shadow-xs text-xs font-bold self-start md:self-auto">
-                    <button class="px-4 py-1.5 rounded-full bg-[#3B683A] text-white shadow-xs active:scale-95 transition">Hari Ini</button>
+                <div class="inline-flex p-1 bg-white/80 backdrop-blur-sm rounded-full border border-slate-200/80 shadow-xs text-xs font-bold self-start md:self-auto">
+                    <button class="px-4 py-1.5 rounded-full bg-slate-900 text-white shadow-xs active:scale-95 transition">Hari Ini</button>
                     <button class="px-4 py-1.5 rounded-full text-slate-600 hover:text-slate-900 transition active:scale-95">7 Hari</button>
                     <button class="px-4 py-1.5 rounded-full text-slate-600 hover:text-slate-900 transition active:scale-95">Bulan Ini</button>
                 </div>

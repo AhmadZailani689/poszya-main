@@ -4,34 +4,35 @@
     <!-- Top Section: Brand & Nav Links -->
     <div class="flex-1 flex flex-col overflow-hidden">
         
-        <!-- Brand Logo & Identity -->
-        <div class="flex items-center justify-between px-2 pb-4 border-b border-emerald-900/10 shrink-0">
+        <!-- Cute Brand Logo & Icon (NO EMOJI - FONTAWESOME) -->
+        <div class="flex items-center justify-between px-2 pb-4 border-b border-slate-100 shrink-0">
             <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 group">
-                <div class="w-12 h-12 rounded-full bg-[#3B683A] p-1 flex items-center justify-center shadow-cute group-hover:scale-105 transition-transform shrink-0">
-                    <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
+                <div class="w-11 h-11 rounded-3xl bg-gradient-to-tr from-pastel-mint-400 via-pastel-mint-300 to-pastel-peach-200 flex items-center justify-center text-lg text-slate-800 shadow-cute group-hover:scale-105 group-hover:rotate-6 transition-transform">
+                    <i class="fa-solid fa-mug-hot text-slate-800"></i>
                 </div>
-                <div class="flex flex-col min-w-0">
+                <div class="flex flex-col">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[#2F552E] font-black text-base tracking-tight truncate">GALERI ETHAM</span>
+                        <span class="text-slate-900 font-black text-lg tracking-tight">POSZYA</span>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-pastel-mint-100 text-pastel-mint-900 border border-pastel-mint-200">SAT-SET</span>
                     </div>
-                    <span class="text-[9px] font-extrabold tracking-wider text-emerald-700/80 uppercase -mt-0.5 truncate">Oleh-Oleh Kaltim</span>
+                    <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase -mt-0.5">Aplikasi Kasir Santuy</span>
                 </div>
             </a>
         </div>
 
         <!-- Highlighted Terminal POS Primary Button -->
         <div class="pt-3 pb-2 shrink-0">
-            <a href="{{ route('pos.terminal') }}" class="w-full p-3 rounded-2xl transition-all duration-200 flex items-center justify-between group active:scale-95 {{ request()->routeIs('pos.*') ? 'bg-[#3B683A] text-white shadow-cute scale-[1.02]' : 'bg-emerald-50/90 hover:bg-emerald-100/80 text-[#2F552E] border border-emerald-200/80 shadow-xs' }}">
+            <a href="{{ route('pos.terminal') }}" class="w-full p-3 rounded-2xl transition-all duration-200 flex items-center justify-between group active:scale-95 {{ request()->routeIs('pos.*') ? 'bg-pastel-mint-500 text-white shadow-cute scale-[1.02]' : 'bg-pastel-mint-50 hover:bg-pastel-mint-100/80 text-pastel-mint-950 border border-pastel-mint-200 shadow-xs' }}">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sm transition-transform group-hover:scale-110 {{ request()->routeIs('pos.*') ? 'bg-white/20 text-white' : 'bg-white text-[#3B683A] shadow-xs' }}">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sm transition-transform group-hover:scale-110 {{ request()->routeIs('pos.*') ? 'bg-white/20 text-white' : 'bg-white text-pastel-mint-700 shadow-xs' }}">
                         <i class="fa-solid fa-cash-register"></i>
                     </div>
                     <div>
                         <div class="font-extrabold text-xs">Meja Kasir Sat-Set</div>
-                        <div class="text-[10px] {{ request()->routeIs('pos.*') ? 'text-emerald-100' : 'text-emerald-700' }} font-bold">Gas Layani Order (F9)</div>
+                        <div class="text-[10px] {{ request()->routeIs('pos.*') ? 'text-pastel-mint-100' : 'text-pastel-mint-700' }} font-bold">Gas Layani Order (F9)</div>
                     </div>
                 </div>
-                <span class="w-2.5 h-2.5 rounded-full {{ request()->routeIs('pos.*') ? 'bg-white' : 'bg-[#3B683A]' }} animate-pulse"></span>
+                <span class="w-2.5 h-2.5 rounded-full {{ request()->routeIs('pos.*') ? 'bg-white' : 'bg-pastel-mint-500' }} animate-pulse"></span>
             </a>
         </div>
 
@@ -181,17 +182,18 @@
 
         </div>
 
-        <!-- Motivational Floating Widget -->
-        <div class="p-3.5 rounded-3xl bg-gradient-to-br from-emerald-50 via-[#F4F7F4] to-amber-50/70 border border-emerald-900/10 shadow-xs shrink-0 my-2">
+        <!-- Motivational Floating Widget (NO EMOJI - FONTAWESOME) -->
+        <div class="p-3.5 rounded-3xl bg-gradient-to-br from-pastel-peach-100/90 via-pastel-peach-50 to-pastel-mint-50/60 border border-pastel-peach-200/80 shadow-xs shrink-0 my-2">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-white shadow-cute flex items-center justify-center text-[#3B683A] text-base shrink-0">
-                    <i class="fa-solid fa-leaf"></i>
+                <div class="w-10 h-10 rounded-2xl bg-white shadow-cute flex items-center justify-center text-pastel-peach-600 text-base shrink-0">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
                 </div>
                 <div>
-                    <div class="text-xs font-black text-[#2F552E] flex items-center gap-1.5">
-                        <span>Etham Nusantara</span>
+                    <div class="text-xs font-black text-slate-900 flex items-center gap-1.5">
+                        <span>Gaskeun Jualan!</span>
+                        <i class="fa-solid fa-fire text-pastel-peach-500 text-[11px]"></i>
                     </div>
-                    <p class="text-[10px] text-slate-500 mt-0.5 leading-snug">Layani pelanggan ramah-tamah, oleh-oleh Kaltim laris manis!</p>
+                    <p class="text-[10px] text-slate-500 mt-0.5 leading-snug">Layani customer ramah-tamah, cuan auto lancar jaya!</p>
                 </div>
             </div>
         </div>
@@ -252,14 +254,14 @@
             <div class="w-full bg-white p-5 flex flex-col justify-between h-full shadow-cute-lg">
                 <!-- Mobile Logo & Close Button -->
                 <div>
-                    <div class="flex items-center justify-between pb-4 border-b border-emerald-900/10">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                         <div class="flex items-center space-x-2.5">
-                            <div class="w-10 h-10 rounded-full bg-[#3B683A] p-1 flex items-center justify-center shadow-cute shrink-0">
-                                <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
+                            <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pastel-mint-400 to-pastel-peach-200 flex items-center justify-center text-slate-800 text-base shadow-cute">
+                                <i class="fa-solid fa-mug-hot"></i>
                             </div>
                             <div>
-                                <span class="text-[#2F552E] font-black text-sm">GALERI ETHAM</span>
-                                <p class="text-[10px] text-emerald-700 font-bold uppercase">Oleh-Oleh Kaltim</p>
+                                <span class="text-slate-900 font-black text-base">POSZYA</span>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">Kasir Sat-Set</p>
                             </div>
                         </div>
                         <button @click="mobileSidebarOpen = false" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
@@ -269,7 +271,7 @@
 
                     <!-- Terminal Highlight Mobile -->
                     <div class="py-3">
-                        <a href="{{ route('pos.terminal') }}" class="w-full p-3 rounded-2xl bg-[#3B683A] text-white font-extrabold text-xs shadow-cute flex items-center justify-between">
+                        <a href="{{ route('pos.terminal') }}" class="w-full p-3 rounded-2xl bg-pastel-mint-500 text-white font-extrabold text-xs shadow-cute flex items-center justify-between">
                             <span class="flex items-center gap-2"><i class="fa-solid fa-cash-register"></i> Meja Kasir Sat-Set</span>
                             <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
                         </a>

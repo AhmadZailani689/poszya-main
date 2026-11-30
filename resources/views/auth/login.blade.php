@@ -4,11 +4,13 @@
 
         <!-- Header Branding with Logo -->
         <div class="text-center mb-7 flex flex-col items-center">
-            <img
-                src="{{ asset('images/logo-en.png') }}"
-                alt="Galeri Etham Nusantara"
-                class="w-24 h-24 object-contain drop-shadow-md mb-3"
-            />
+            <div class="w-24 h-24 rounded-full bg-[#3B683A] p-2 shadow-lg shadow-[#3B683A]/20 flex items-center justify-center mb-3">
+                <img
+                    src="{{ asset('images/logo-en.png') }}"
+                    alt="Galeri Etham Nusantara"
+                    class="w-full h-full object-contain"
+                />
+            </div>
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3B683A]/10 text-[#2F552E] text-[10px] font-extrabold uppercase tracking-widest mb-2">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#3B683A]"></span>
                 Galeri Etham Nusantara

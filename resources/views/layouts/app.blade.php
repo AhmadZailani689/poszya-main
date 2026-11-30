@@ -33,7 +33,9 @@
                         <i class="fa-solid fa-bars-staggered text-sm"></i>
                     </button>
                     <div class="flex items-center space-x-2">
-                        <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-8 h-8 rounded-full object-contain shadow-xs">
+                        <div class="w-8 h-8 rounded-full bg-[#3B683A] p-0.5 flex items-center justify-center shadow-xs shrink-0">
+                            <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
+                        </div>
                         <span class="font-black text-[#2F552E] text-sm tracking-tight">GALERI ETHAM</span>
                     </div>
                 </div>

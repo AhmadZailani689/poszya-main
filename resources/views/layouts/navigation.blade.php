@@ -7,7 +7,9 @@
         <!-- Brand Logo & Identity -->
         <div class="flex items-center justify-between px-2 pb-4 border-b border-emerald-900/10 shrink-0">
             <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 group">
-                <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-12 h-12 rounded-full object-contain shadow-cute group-hover:scale-105 transition-transform shrink-0">
+                <div class="w-12 h-12 rounded-full bg-[#3B683A] p-1 flex items-center justify-center shadow-cute group-hover:scale-105 transition-transform shrink-0">
+                    <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
+                </div>
                 <div class="flex flex-col min-w-0">
                     <div class="flex items-center gap-1.5">
                         <span class="text-[#2F552E] font-black text-base tracking-tight truncate">GALERI ETHAM</span>
@@ -252,7 +254,9 @@
                 <div>
                     <div class="flex items-center justify-between pb-4 border-b border-emerald-900/10">
                         <div class="flex items-center space-x-2.5">
-                            <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-10 h-10 rounded-full object-contain shadow-cute">
+                            <div class="w-10 h-10 rounded-full bg-[#3B683A] p-1 flex items-center justify-center shadow-cute shrink-0">
+                                <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
+                            </div>
                             <div>
                                 <span class="text-[#2F552E] font-black text-sm">GALERI ETHAM</span>
                                 <p class="text-[10px] text-emerald-700 font-bold uppercase">Oleh-Oleh Kaltim</p>

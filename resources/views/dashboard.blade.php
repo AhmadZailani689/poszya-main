@@ -27,7 +27,9 @@
         <div class="cute-card p-6 bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/50 border border-emerald-900/10 relative overflow-hidden">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
                 <div class="flex items-center gap-4">
-                    <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-16 h-16 rounded-full object-contain shadow-cute shrink-0">
+                    <div class="w-16 h-16 rounded-full bg-[#3B683A] p-1.5 flex items-center justify-center shadow-cute shrink-0">
+                        <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
+                    </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <h3 class="text-base sm:text-lg font-black text-slate-900">

@@ -6,11 +6,11 @@
 
         <!-- Header Branding with Logo -->
         <div class="text-center mb-7">
-            <div class="inline-flex w-24 h-24 rounded-full overflow-hidden ring-4 ring-[#115824]/15 shadow-lg shadow-[#115824]/15 mb-4 bg-[#115824]">
+            <div class="inline-flex w-24 h-24 rounded-full overflow-hidden ring-4 ring-[#3B683A]/15 shadow-lg shadow-[#3B683A]/15 mb-4">
                 <img
-                    src="{{ asset('images/logo-en.jpg') }}"
+                    src="{{ asset('images/logo-en.png') }}"
                     alt="Galeri Etham Nusantara"
-                    class="w-full h-full object-cover scale-[1.06]"
+                    class="w-full h-full object-contain"
                 />
             </div>
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#115824]/10 text-[#115824] text-[10px] font-extrabold uppercase tracking-widest mb-2">

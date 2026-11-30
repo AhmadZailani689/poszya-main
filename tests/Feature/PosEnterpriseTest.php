@@ -192,8 +192,14 @@ class PosEnterpriseTest extends TestCase
         $this->actingAs($this->cashier)->get('/outlets')->assertStatus(403);
         $this->actingAs($this->cashier)->get('/promotions')->assertStatus(403);
 
+        $this->actingAs($this->cashier)->get('/dashboard')->assertDontSee('Kelola Akun Tim');
+
+        $supervisor = User::where('email', 'supervisor@poszya.com')->first();
+        $this->actingAs($supervisor)->get('/dashboard')->assertDontSee('Kelola Akun Tim');
+
         $admin = User::where('email', 'admin@poszya.com')->first();
         $this->actingAs($admin)->get('/users')->assertStatus(200);
+        $this->actingAs($admin)->get('/dashboard')->assertSee('Kelola Akun Tim');
     }
 
     public function test_split_payment_rejects_insufficient_total(): void

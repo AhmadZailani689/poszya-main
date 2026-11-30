@@ -158,7 +158,8 @@
                         </div>
                     </a>
 
-                    <!-- Manajemen User -->
+                    <!-- Manajemen User (Admin Only) -->
+                    @role('admin')
                     <a href="{{ route('users.index') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('users.*') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
                         <div class="flex items-center gap-2.5">
                             <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs {{ request()->routeIs('users.*') ? 'bg-white/10 text-pastel-lavender-300' : 'bg-pastel-lavender-100 text-pastel-lavender-700' }}">
@@ -167,6 +168,7 @@
                             <span>Kelola Akun Tim</span>
                         </div>
                     </a>
+                    @endrole
 
                     <!-- Audit Log -->
                     <a href="{{ route('audit-logs.index') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('audit-logs.*') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
@@ -306,9 +308,11 @@
                         <a href="{{ route('outlets.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('outlets.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
                             <i class="fa-solid fa-store mr-2.5 text-pastel-sky-500"></i> Cabang Outlet
                         </a>
+                        @role('admin')
                         <a href="{{ route('users.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('users.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
                             <i class="fa-solid fa-user-shield mr-2.5 text-pastel-lavender-500"></i> Kelola Akun Tim
                         </a>
+                        @endrole
                         <a href="{{ route('audit-logs.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('audit-logs.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
                             <i class="fa-solid fa-clock-rotate-left mr-2.5 text-slate-400"></i> Jejak Aktivitas
                         </a>

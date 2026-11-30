@@ -27,8 +27,8 @@
         <div class="cute-card p-6 bg-gradient-to-r from-pastel-peach-50 via-white to-pastel-mint-50/50 border border-pastel-peach-100/60 relative overflow-hidden">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
                 <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 rounded-full bg-[#3B683A] p-1.5 shadow-cute flex items-center justify-center shrink-0">
-                        <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
+                    <div class="w-14 h-14 rounded-full overflow-hidden shadow-cute shrink-0">
+                        <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
                     </div>
                     <div>
                         <div class="flex items-center gap-2">

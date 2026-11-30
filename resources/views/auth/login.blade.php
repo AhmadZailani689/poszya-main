@@ -4,8 +4,8 @@
         
         <!-- Header Branding -->
         <div class="text-center mb-8 flex flex-col items-center">
-            <div class="w-20 h-20 rounded-full bg-[#3B683A] p-1.5 shadow-cute flex items-center justify-center mb-4">
-                <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-contain">
+            <div class="w-20 h-20 rounded-full overflow-hidden shadow-cute mb-4">
+                <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
             </div>
             <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                 Halo, Selamat Datang!
@@ -94,7 +94,7 @@
                 <div class="text-[11px] font-black uppercase tracking-wider text-slate-400 text-center mb-2.5">
                     Pilih Akun Cepat Buat Uji Coba (Tinggal Klik!)
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="grid grid-cols-2 gap-2">
                     <button type="button" @click="fillDemo('admin@poszya.com', 'password')" class="p-2 rounded-2xl bg-pastel-mint-50 hover:bg-pastel-mint-100/80 border border-pastel-mint-200 text-left transition flex items-center space-x-2 group active:scale-95">
                         <div class="w-7 h-7 rounded-xl bg-pastel-mint-200 text-pastel-mint-800 flex items-center justify-center text-xs font-black shrink-0">
                             A
@@ -115,7 +115,7 @@
                         </div>
                     </button>
 
-                    <button type="button" @click="fillDemo('supervisor@poszya.com', 'password')" class="p-2 rounded-2xl bg-pastel-lavender-50 hover:bg-pastel-lavender-100/80 border border-pastel-lavender-200 text-left transition flex items-center space-x-2 group active:scale-95">
+                    <button type="button" @click="fillDemo('supervisor@poszya.com', 'password')" class="col-span-2 p-2 rounded-2xl bg-pastel-lavender-50 hover:bg-pastel-lavender-100/80 border border-pastel-lavender-200 text-left transition flex items-center justify-center space-x-2.5 group active:scale-95">
                         <div class="w-7 h-7 rounded-xl bg-pastel-lavender-200 text-pastel-lavender-800 flex items-center justify-center text-xs font-black shrink-0">
                             S
                         </div>

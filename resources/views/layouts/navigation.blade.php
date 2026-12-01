@@ -1,143 +1,120 @@
-<!-- DESKTOP CUTE MINIMALIST SIDEBAR -->
-<aside class="hidden lg:flex w-64 xl:w-72 bg-white/90 backdrop-blur-xl border-r border-slate-100 flex-col h-screen sticky top-0 shrink-0 z-30 shadow-cute select-none justify-between p-4">
-    
+<!-- DESKTOP SIDEBAR -->
+<aside class="hidden lg:flex w-64 xl:w-72 bg-white/95 backdrop-blur-xl border-r border-[#3B683A]/10 flex-col h-screen sticky top-0 shrink-0 z-30 shadow-cute select-none justify-between p-4">
+
     <!-- Top Section: Brand & Nav Links -->
     <div class="flex-1 flex flex-col overflow-hidden">
-        
-        <!-- Cute Brand Logo & Icon (NO EMOJI - FONTAWESOME) -->
-        <div class="flex items-center justify-between px-2 pb-4 border-b border-slate-100 shrink-0">
+
+        <!-- Brand Logo & Identity -->
+        <div class="flex items-center justify-between px-2 pb-4 border-b border-[#3B683A]/10 shrink-0">
             <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 group">
-                <div class="w-11 h-11 rounded-full overflow-hidden shadow-cute group-hover:scale-105 transition-transform shrink-0">
+                <div class="w-11 h-11 rounded-full overflow-hidden ring-2 ring-[#3B683A]/20 shadow-sm group-hover:scale-105 transition-transform shrink-0">
                     <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
                 </div>
-                <div class="flex flex-col">
+                <div class="flex flex-col min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-slate-900 font-black text-lg tracking-tight">POSZYA</span>
-                        <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-pastel-mint-100 text-pastel-mint-900 border border-pastel-mint-200">SAT-SET</span>
+                        <span class="text-[#1F3A1E] font-black text-base tracking-tight">POSZYA</span>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-[#3B683A]/10 text-[#2F552E] border border-[#3B683A]/20">ETHAM</span>
                     </div>
-                    <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase -mt-0.5">Aplikasi Kasir Santuy</span>
+                    <span class="text-[10px] font-bold tracking-wide text-slate-400 truncate -mt-0.5">Galeri Etham Nusantara</span>
                 </div>
             </a>
         </div>
 
         <!-- Highlighted Terminal POS Primary Button -->
-        <div class="pt-3 pb-2 shrink-0">
-            <a href="{{ route('pos.terminal') }}" class="w-full p-3 rounded-2xl transition-all duration-200 flex items-center justify-between group active:scale-95 {{ request()->routeIs('pos.*') ? 'bg-pastel-mint-500 text-white shadow-cute scale-[1.02]' : 'bg-pastel-mint-50 hover:bg-pastel-mint-100/80 text-pastel-mint-950 border border-pastel-mint-200 shadow-xs' }}">
+        <div class="pt-3.5 pb-2 shrink-0">
+            <a href="{{ route('pos.terminal') }}" class="w-full p-3 rounded-2xl transition-all duration-200 flex items-center justify-between group active:scale-95 {{ request()->routeIs('pos.*') ? 'bg-[#3B683A] text-white shadow-md shadow-[#3B683A]/25' : 'bg-[#3B683A]/10 hover:bg-[#3B683A]/15 text-[#1F3A1E] border border-[#3B683A]/20' }}">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sm transition-transform group-hover:scale-110 {{ request()->routeIs('pos.*') ? 'bg-white/20 text-white' : 'bg-white text-pastel-mint-700 shadow-xs' }}">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sm transition-transform group-hover:scale-105 {{ request()->routeIs('pos.*') ? 'bg-white/20 text-white' : 'bg-white text-[#3B683A] shadow-xs' }}">
                         <i class="fa-solid fa-cash-register"></i>
                     </div>
                     <div>
                         <div class="font-extrabold text-xs">Meja Kasir Sat-Set</div>
-                        <div class="text-[10px] {{ request()->routeIs('pos.*') ? 'text-pastel-mint-100' : 'text-pastel-mint-700' }} font-bold">Gas Layani Order (F9)</div>
+                        <div class="text-[10px] {{ request()->routeIs('pos.*') ? 'text-emerald-100' : 'text-[#3B683A]' }} font-bold">Gas Layani Order (F9)</div>
                     </div>
                 </div>
-                <span class="w-2.5 h-2.5 rounded-full {{ request()->routeIs('pos.*') ? 'bg-white' : 'bg-pastel-mint-500' }} animate-pulse"></span>
+                <span class="w-2 h-2 rounded-full {{ request()->routeIs('pos.*') ? 'bg-white' : 'bg-[#3B683A]' }} animate-pulse"></span>
             </a>
         </div>
 
         <!-- Scrollable Navigation Menu -->
-        <div class="flex-1 overflow-y-auto pr-1 space-y-4 py-2 scrollbar-none">
-            
+        <div class="flex-1 overflow-y-auto pr-1 space-y-4 py-2 no-scrollbar">
+
             <!-- GROUP 1: PANTAU BISNIS -->
             <div>
-                <span class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1.5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-chart-line text-[9px] text-pastel-peach-500"></i> Pantau Bisnis
+                <span class="px-3 text-[10px] font-extrabold uppercase tracking-widest text-[#3B683A]/70 block mb-1.5">
+                    Pantau Bisnis
                 </span>
                 <div class="space-y-1">
-                    <a href="{{ route('dashboard') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('dashboard') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs {{ request()->routeIs('dashboard') ? 'bg-white/10 text-pastel-peach-300' : 'bg-pastel-peach-100 text-pastel-peach-700' }}">
-                                <i class="fa-solid fa-chart-pie"></i>
-                            </div>
-                            <span>Cek Cuan & Omzet</span>
+                    <a href="{{ route('dashboard') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('dashboard') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('dashboard') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                            <i class="fa-solid fa-chart-pie"></i>
                         </div>
+                        <span>Cek Cuan & Omzet</span>
                     </a>
                 </div>
             </div>
 
             <!-- GROUP 2: KATALOG & GUDANG -->
             <div>
-                <span class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1.5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-box text-[9px] text-pastel-mint-500"></i> Katalog & Gudang
+                <span class="px-3 text-[10px] font-extrabold uppercase tracking-widest text-[#3B683A]/70 block mb-1.5">
+                    Katalog & Gudang
                 </span>
                 <div class="space-y-1">
-                    <!-- Produk -->
-                    <a href="{{ route('products.index') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('products.*') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs {{ request()->routeIs('products.*') ? 'bg-white/10 text-pastel-mint-300' : 'bg-pastel-mint-100 text-pastel-mint-700' }}">
-                                <i class="fa-solid fa-utensils"></i>
-                            </div>
-                            <span>Katalog Menu Jualan</span>
+                    <a href="{{ route('products.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('products.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('products.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                            <i class="fa-solid fa-utensils"></i>
                         </div>
+                        <span>Katalog Menu Jualan</span>
                     </a>
 
-                    <!-- Inventori FEFO -->
-                    <a href="{{ route('inventory.index') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('inventory.*') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs {{ request()->routeIs('inventory.*') ? 'bg-white/10 text-pastel-lavender-300' : 'bg-pastel-lavender-100 text-pastel-lavender-700' }}">
-                                <i class="fa-solid fa-boxes-stacked"></i>
-                            </div>
-                            <span>Stok FEFO & Opname</span>
+                    <a href="{{ route('inventory.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('inventory.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('inventory.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                            <i class="fa-solid fa-boxes-stacked"></i>
                         </div>
+                        <span>Stok FEFO & Opname</span>
                     </a>
 
-                    <!-- PO Masuk -->
-                    <a href="{{ route('purchases.index') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('purchases.*') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs {{ request()->routeIs('purchases.*') ? 'bg-white/10 text-pastel-sky-300' : 'bg-pastel-sky-100 text-pastel-sky-700' }}">
-                                <i class="fa-solid fa-truck-ramp-box"></i>
-                            </div>
-                            <span>Belanja Kulakan (PO)</span>
+                    <a href="{{ route('purchases.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('purchases.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('purchases.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                            <i class="fa-solid fa-truck-ramp-box"></i>
                         </div>
+                        <span>Belanja Kulakan (PO)</span>
                     </a>
                 </div>
             </div>
 
             <!-- GROUP 3: OPERASIONAL KASIR -->
             <div>
-                <span class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1.5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-cash-register text-[9px] text-pastel-butter-600"></i> Operasional Kasir
+                <span class="px-3 text-[10px] font-extrabold uppercase tracking-widest text-[#3B683A]/70 block mb-1.5">
+                    Operasional Kasir
                 </span>
                 <div class="space-y-1">
-                    <!-- Shift Kasir -->
-                    <a href="{{ route('shifts.index') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('shifts.*') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs {{ request()->routeIs('shifts.*') ? 'bg-white/10 text-pastel-butter-300' : 'bg-pastel-butter-100 text-pastel-butter-800' }}">
-                                <i class="fa-solid fa-receipt"></i>
-                            </div>
-                            <span>Shift & Rekap Cuan</span>
+                    <a href="{{ route('shifts.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('shifts.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('shifts.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                            <i class="fa-solid fa-receipt"></i>
                         </div>
+                        <span>Shift & Rekap Cuan</span>
                     </a>
 
-                    <!-- Presensi Selfie -->
-                    <a href="{{ route('attendance.index') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('attendance.*') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs {{ request()->routeIs('attendance.*') ? 'bg-white/10 text-pastel-mint-300' : 'bg-pastel-mint-100 text-pastel-mint-700' }}">
-                                <i class="fa-solid fa-camera"></i>
-                            </div>
-                            <span>Absen Selfie Tim</span>
+                    <a href="{{ route('attendance.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('attendance.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('attendance.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                            <i class="fa-solid fa-camera"></i>
                         </div>
+                        <span>Absen Selfie Tim</span>
                     </a>
 
-                    <!-- Pelanggan & Member -->
-                    <a href="{{ route('customers.index') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('customers.*') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs {{ request()->routeIs('customers.*') ? 'bg-white/10 text-pastel-peach-300' : 'bg-pastel-peach-100 text-pastel-peach-700' }}">
-                                <i class="fa-solid fa-users"></i>
-                            </div>
-                            <span>Langganan & Member</span>
+                    <a href="{{ route('customers.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('customers.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('customers.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                            <i class="fa-solid fa-users"></i>
                         </div>
+                        <span>Langganan & Member</span>
                     </a>
 
-                    <!-- Promo & Voucher -->
-                    <a href="{{ route('promotions.index') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('promotions.*') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs {{ request()->routeIs('promotions.*') ? 'bg-white/10 text-pastel-coral-300' : 'bg-pastel-coral-100 text-pastel-coral-700' }}">
-                                <i class="fa-solid fa-tags"></i>
-                            </div>
-                            <span>Voucher & Diskonan</span>
+                    <a href="{{ route('promotions.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('promotions.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('promotions.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                            <i class="fa-solid fa-tags"></i>
                         </div>
+                        <span>Voucher & Diskonan</span>
                     </a>
                 </div>
             </div>
@@ -145,43 +122,34 @@
             <!-- GROUP 4: PENGATURAN TOKO -->
             @hasanyrole('admin|supervisor')
             <div>
-                <span class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1.5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-gear text-[9px] text-slate-400"></i> Pengaturan Toko
+                <span class="px-3 text-[10px] font-extrabold uppercase tracking-widest text-[#3B683A]/70 block mb-1.5">
+                    Pengaturan Toko
                 </span>
                 <div class="space-y-1">
-                    <!-- Cabang Outlet (Admin Only) -->
                     @role('admin')
-                    <a href="{{ route('outlets.index') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('outlets.*') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs {{ request()->routeIs('outlets.*') ? 'bg-white/10 text-pastel-sky-300' : 'bg-pastel-sky-100 text-pastel-sky-700' }}">
-                                <i class="fa-solid fa-store"></i>
-                            </div>
-                            <span>Daftar Cabang Toko</span>
+                    <a href="{{ route('outlets.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('outlets.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('outlets.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                            <i class="fa-solid fa-store"></i>
                         </div>
+                        <span>Daftar Cabang Toko</span>
                     </a>
                     @endrole
 
-                    <!-- Manajemen User (Admin Only) -->
                     @role('admin')
-                    <a href="{{ route('users.index') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('users.*') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs {{ request()->routeIs('users.*') ? 'bg-white/10 text-pastel-lavender-300' : 'bg-pastel-lavender-100 text-pastel-lavender-700' }}">
-                                <i class="fa-solid fa-user-shield"></i>
-                            </div>
-                            <span>Kelola Akun Tim</span>
+                    <a href="{{ route('users.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('users.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('users.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                            <i class="fa-solid fa-user-shield"></i>
                         </div>
+                        <span>Kelola Akun Tim</span>
                     </a>
                     @endrole
 
-                    <!-- Audit Log (Admin & Supervisor Only) -->
                     @hasanyrole('admin|supervisor')
-                    <a href="{{ route('audit-logs.index') }}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('audit-logs.*') ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-bold' }}">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs {{ request()->routeIs('audit-logs.*') ? 'bg-white/10 text-slate-300' : 'bg-slate-100 text-slate-600' }}">
-                                <i class="fa-solid fa-clock-rotate-left"></i>
-                            </div>
-                            <span>Jejak Aktivitas (Audit)</span>
+                    <a href="{{ route('audit-logs.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('audit-logs.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('audit-logs.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
                         </div>
+                        <span>Jejak Aktivitas (Audit)</span>
                     </a>
                     @endhasanyrole
                 </div>
@@ -190,18 +158,15 @@
 
         </div>
 
-        <!-- Motivational Floating Widget (NO EMOJI - FONTAWESOME) -->
-        <div class="p-3.5 rounded-3xl bg-gradient-to-br from-pastel-peach-100/90 via-pastel-peach-50 to-pastel-mint-50/60 border border-pastel-peach-200/80 shadow-xs shrink-0 my-2">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-white shadow-cute flex items-center justify-center text-pastel-peach-600 text-base shrink-0">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <!-- Brand Status Card -->
+        <div class="p-3 rounded-2xl bg-[#F4F7F4] border border-[#3B683A]/15 shrink-0 my-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-[#3B683A] text-white flex items-center justify-center text-xs shrink-0 shadow-xs">
+                    <i class="fa-solid fa-leaf"></i>
                 </div>
-                <div>
-                    <div class="text-xs font-black text-slate-900 flex items-center gap-1.5">
-                        <span>Gaskeun Jualan!</span>
-                        <i class="fa-solid fa-fire text-pastel-peach-500 text-[11px]"></i>
-                    </div>
-                    <p class="text-[10px] text-slate-500 mt-0.5 leading-snug">Layani customer ramah-tamah, cuan auto lancar jaya!</p>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-black text-[#1F3A1E] truncate">Galeri Etham Nusantara</div>
+                    <p class="text-[10px] text-slate-500 leading-tight truncate">Pusat Oleh-Oleh Kaltim</p>
                 </div>
             </div>
         </div>
@@ -209,25 +174,24 @@
     </div>
 
     <!-- Bottom Section: User Profile & Quick Logout -->
-    <div class="pt-3 border-t border-slate-100 shrink-0">
-        <div class="flex items-center justify-between p-1 bg-slate-50/80 rounded-3xl border border-slate-100">
-            <div class="flex items-center gap-2.5 overflow-hidden pl-1">
-                <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-pastel-peach-300 to-pastel-coral-300 text-slate-900 flex items-center justify-center font-black text-xs shadow-xs shrink-0">
+    <div class="pt-3 border-t border-[#3B683A]/10 shrink-0">
+        <div class="flex items-center justify-between p-1.5 bg-[#F4F7F4] rounded-2xl border border-[#3B683A]/10">
+            <div class="flex items-center gap-2.5 overflow-hidden pl-0.5">
+                <div class="w-9 h-9 rounded-xl bg-[#3B683A] text-white flex items-center justify-center font-black text-xs shadow-xs shrink-0">
                     {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                 </div>
                 <div class="overflow-hidden">
                     <div class="text-xs font-black text-slate-900 truncate">{{ Auth::user()->name }}</div>
-                    <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-900 text-[9px] px-1.5 py-0 mt-0.5 font-bold">
-                        <i class="fa-solid fa-circle-check text-[7px] mr-1 text-pastel-mint-600"></i>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-[#2F552E]">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#3B683A]"></span>
                         {{ Auth::user()->roles->pluck('name')->first() ?? 'Staff' }}
                     </span>
                 </div>
             </div>
 
-            <!-- Logout Button with Slang Tooltip -->
-            <form method="POST" action="{{ route('logout') }}" class="shrink-0 pr-1">
+            <form method="POST" action="{{ route('logout') }}" class="shrink-0 pr-0.5">
                 @csrf
-                <button type="submit" title="Cabut / Keluar Akun" class="w-8 h-8 rounded-full hover:bg-pastel-coral-100 text-slate-400 hover:text-pastel-coral-700 flex items-center justify-center transition shadow-xs">
+                <button type="submit" title="Keluar Akun" class="w-8 h-8 rounded-xl hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center transition">
                     <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
                 </button>
             </form>
@@ -258,18 +222,18 @@
              x-transition:leave-start="translate-x-0"
              x-transition:leave-end="-translate-x-full"
              class="relative mr-16 flex w-full max-w-xs flex-1">
-            
+
             <div class="w-full bg-white p-5 flex flex-col justify-between h-full shadow-cute-lg">
                 <!-- Mobile Logo & Close Button -->
                 <div>
-                    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                    <div class="flex items-center justify-between pb-4 border-b border-[#3B683A]/10">
                         <div class="flex items-center space-x-2.5">
-                            <div class="w-10 h-10 rounded-full overflow-hidden shadow-cute shrink-0">
+                            <div class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-[#3B683A]/20 shadow-sm shrink-0">
                                 <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
                             </div>
                             <div>
-                                <span class="text-slate-900 font-black text-base">POSZYA</span>
-                                <p class="text-[10px] text-slate-400 font-bold uppercase">Kasir Sat-Set</p>
+                                <span class="text-[#1F3A1E] font-black text-base">POSZYA</span>
+                                <p class="text-[10px] text-slate-400 font-bold">Galeri Etham Nusantara</p>
                             </div>
                         </div>
                         <button @click="mobileSidebarOpen = false" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
@@ -279,7 +243,7 @@
 
                     <!-- Terminal Highlight Mobile -->
                     <div class="py-3">
-                        <a href="{{ route('pos.terminal') }}" class="w-full p-3 rounded-2xl bg-pastel-mint-500 text-white font-extrabold text-xs shadow-cute flex items-center justify-between">
+                        <a href="{{ route('pos.terminal') }}" class="w-full p-3 rounded-2xl bg-[#3B683A] text-white font-extrabold text-xs shadow-sm flex items-center justify-between">
                             <span class="flex items-center gap-2"><i class="fa-solid fa-cash-register"></i> Meja Kasir Sat-Set</span>
                             <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
                         </a>
@@ -287,65 +251,65 @@
 
                     <!-- Mobile Navigation Links -->
                     <div class="space-y-1 overflow-y-auto max-h-[60vh] pr-1 py-1">
-                        <a href="{{ route('dashboard') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('dashboard') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
-                            <i class="fa-solid fa-chart-pie mr-2.5 text-pastel-peach-500"></i> Cek Cuan & Omzet
+                        <a href="{{ route('dashboard') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('dashboard') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                            <i class="fa-solid fa-chart-pie mr-2.5 w-4 text-center"></i> Cek Cuan & Omzet
                         </a>
-                        <a href="{{ route('products.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('products.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
-                            <i class="fa-solid fa-utensils mr-2.5 text-pastel-mint-500"></i> Katalog Menu Jualan
+                        <a href="{{ route('products.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('products.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                            <i class="fa-solid fa-utensils mr-2.5 w-4 text-center"></i> Katalog Menu Jualan
                         </a>
-                        <a href="{{ route('inventory.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('inventory.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
-                            <i class="fa-solid fa-boxes-stacked mr-2.5 text-pastel-lavender-500"></i> Stok FEFO & Opname
+                        <a href="{{ route('inventory.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('inventory.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                            <i class="fa-solid fa-boxes-stacked mr-2.5 w-4 text-center"></i> Stok FEFO & Opname
                         </a>
-                        <a href="{{ route('purchases.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('purchases.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
-                            <i class="fa-solid fa-truck-ramp-box mr-2.5 text-pastel-sky-500"></i> Belanja Kulakan (PO)
+                        <a href="{{ route('purchases.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('purchases.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                            <i class="fa-solid fa-truck-ramp-box mr-2.5 w-4 text-center"></i> Belanja Kulakan (PO)
                         </a>
-                        <a href="{{ route('shifts.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('shifts.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
-                            <i class="fa-solid fa-receipt mr-2.5 text-pastel-butter-600"></i> Shift & Rekap Cuan
+                        <a href="{{ route('shifts.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('shifts.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                            <i class="fa-solid fa-receipt mr-2.5 w-4 text-center"></i> Shift & Rekap Cuan
                         </a>
-                        <a href="{{ route('attendance.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('attendance.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
-                            <i class="fa-solid fa-camera mr-2.5 text-pastel-mint-500"></i> Absen Selfie Tim
+                        <a href="{{ route('attendance.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('attendance.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                            <i class="fa-solid fa-camera mr-2.5 w-4 text-center"></i> Absen Selfie Tim
                         </a>
-                        <a href="{{ route('customers.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('customers.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
-                            <i class="fa-solid fa-users mr-2.5 text-pastel-peach-500"></i> Langganan & Member
+                        <a href="{{ route('customers.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('customers.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                            <i class="fa-solid fa-users mr-2.5 w-4 text-center"></i> Langganan & Member
                         </a>
-                        <a href="{{ route('promotions.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('promotions.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
-                            <i class="fa-solid fa-tags mr-2.5 text-pastel-coral-500"></i> Voucher & Diskonan
+                        <a href="{{ route('promotions.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('promotions.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                            <i class="fa-solid fa-tags mr-2.5 w-4 text-center"></i> Voucher & Diskonan
                         </a>
                         @role('admin')
-                        <a href="{{ route('outlets.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('outlets.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
-                            <i class="fa-solid fa-store mr-2.5 text-pastel-sky-500"></i> Cabang Outlet
+                        <a href="{{ route('outlets.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('outlets.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                            <i class="fa-solid fa-store mr-2.5 w-4 text-center"></i> Daftar Cabang Toko
                         </a>
                         @endrole
                         @role('admin')
-                        <a href="{{ route('users.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('users.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
-                            <i class="fa-solid fa-user-shield mr-2.5 text-pastel-lavender-500"></i> Kelola Akun Tim
+                        <a href="{{ route('users.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('users.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                            <i class="fa-solid fa-user-shield mr-2.5 w-4 text-center"></i> Kelola Akun Tim
                         </a>
                         @endrole
                         @hasanyrole('admin|supervisor')
-                        <a href="{{ route('audit-logs.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('audit-logs.*') ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100' }}">
-                            <i class="fa-solid fa-clock-rotate-left mr-2.5 text-slate-400"></i> Jejak Aktivitas
+                        <a href="{{ route('audit-logs.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('audit-logs.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                            <i class="fa-solid fa-clock-rotate-left mr-2.5 w-4 text-center"></i> Jejak Aktivitas
                         </a>
                         @endhasanyrole
                     </div>
                 </div>
 
                 <!-- Mobile User Bottom -->
-                <div class="pt-4 border-t border-slate-100">
+                <div class="pt-4 border-t border-[#3B683A]/10">
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-full bg-pastel-peach-300 text-slate-800 flex items-center justify-center font-bold text-xs">
+                            <div class="w-8 h-8 rounded-full bg-[#3B683A] text-white flex items-center justify-center font-bold text-xs">
                                 {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                             </div>
                             <div>
                                 <div class="font-black text-xs text-slate-900">{{ Auth::user()->name }}</div>
-                                <div class="text-[10px] text-slate-400">{{ Auth::user()->roles->pluck('name')->first() ?? 'Staff' }}</div>
+                                <div class="text-[10px] text-[#3B683A] font-bold">{{ Auth::user()->roles->pluck('name')->first() ?? 'Staff' }}</div>
                             </div>
                         </div>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="w-full py-2 bg-pastel-coral-50 hover:bg-pastel-coral-100 text-pastel-coral-800 font-bold text-xs rounded-xl transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Cabut Akun
+                        <button type="submit" class="w-full py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar Akun
                         </button>
                     </form>
                 </div>

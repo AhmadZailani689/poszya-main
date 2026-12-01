@@ -103,13 +103,6 @@
                         <span>Absen Selfie Tim</span>
                     </a>
 
-                    <a href="{{ route('customers.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('customers.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('customers.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                            <i class="fa-solid fa-users"></i>
-                        </div>
-                        <span>Langganan & Member</span>
-                    </a>
-
                     <a href="{{ route('promotions.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('promotions.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
                         <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('promotions.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
                             <i class="fa-solid fa-tags"></i>
@@ -268,9 +261,6 @@
                         </a>
                         <a href="{{ route('attendance.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('attendance.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
                             <i class="fa-solid fa-camera mr-2.5 w-4 text-center"></i> Absen Selfie Tim
-                        </a>
-                        <a href="{{ route('customers.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('customers.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                            <i class="fa-solid fa-users mr-2.5 w-4 text-center"></i> Langganan & Member
                         </a>
                         <a href="{{ route('promotions.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('promotions.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
                             <i class="fa-solid fa-tags mr-2.5 w-4 text-center"></i> Voucher & Diskonan

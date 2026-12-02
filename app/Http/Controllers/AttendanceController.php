@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\AuditLog;
 use App\Models\Outlet;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,14 +26,38 @@ class AttendanceController extends Controller
             ->whereDate('date', $today)
             ->first();
 
-        // Recent attendances
-        $attendances = Attendance::where('outlet_id', $outletId)
-            ->with('user')
-            ->latest('date')
-            ->latest('clock_in_time')
-            ->paginate(15);
+        $canViewTeam = $user->hasAnyRole(['admin', 'supervisor']);
+        $scope = ($canViewTeam && $request->get('scope') === 'team') ? 'team' : 'self';
+        $selectedUserId = $canViewTeam && $scope === 'team' ? $request->integer('user_id') : null;
 
-        return view('attendance.index', compact('todayAttendance', 'attendances', 'now', 'timezone'));
+        $query = Attendance::with('user.roles')
+            ->latest('date')
+            ->latest('clock_in_time');
+
+        if ($scope === 'team') {
+            $query->where('outlet_id', $outletId);
+            if ($selectedUserId) {
+                $query->where('user_id', $selectedUserId);
+            }
+        } else {
+            $query->where('user_id', $user->id);
+        }
+
+        $attendances = $query->paginate(15)->withQueryString();
+        $outletUsers = $canViewTeam
+            ? User::where('outlet_id', $outletId)->where('is_active', true)->orderBy('name')->get()
+            : collect();
+
+        return view('attendance.index', compact(
+            'todayAttendance',
+            'attendances',
+            'now',
+            'timezone',
+            'canViewTeam',
+            'scope',
+            'outletUsers',
+            'selectedUserId'
+        ));
     }
 
     /**

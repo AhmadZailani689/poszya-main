@@ -140,8 +140,41 @@
 
                 <!-- Attendance Log Table Card -->
                 <div class="cute-card overflow-hidden">
-                    <div class="p-4 bg-slate-50/70 border-b border-slate-100 text-xs font-extrabold text-slate-800 uppercase tracking-wider">
-                        Riwayat Presensi Staf Outlet
+                    <div class="p-4 bg-slate-50/70 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">
+                            @if ($scope === 'team')
+                                Rekap Presensi Semua Anggota
+                            @else
+                                Riwayat Presensi Saya ({{ Auth::user()->name }})
+                            @endif
+                        </div>
+
+                        @if ($canViewTeam)
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="inline-flex p-0.5 bg-white rounded-full border border-slate-200 text-[11px] font-bold">
+                                    <a href="{{ route('attendance.index') }}"
+                                        class="px-3 py-1 rounded-full transition {{ $scope === 'self' ? 'bg-[#3B683A] text-white' : 'text-slate-600 hover:text-slate-900' }}">
+                                        Absensi Saya
+                                    </a>
+                                    <a href="{{ route('attendance.index', ['scope' => 'team']) }}"
+                                        class="px-3 py-1 rounded-full transition {{ $scope === 'team' ? 'bg-[#3B683A] text-white' : 'text-slate-600 hover:text-slate-900' }}">
+                                        Semua Anggota
+                                    </a>
+                                </div>
+
+                                @if ($scope === 'team')
+                                    <form method="GET" action="{{ route('attendance.index') }}" class="flex items-center gap-1.5">
+                                        <input type="hidden" name="scope" value="team">
+                                        <select name="user_id" onchange="this.form.submit()" class="text-[11px] font-bold py-1 pl-3 pr-7 border border-slate-200 rounded-full bg-white focus:ring-2 focus:ring-[#3B683A]/20">
+                                            <option value="">Semua Anggota</option>
+                                            @foreach ($outletUsers as $u)
+                                                <option value="{{ $u->id }}" {{ $selectedUserId === $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </form>
+                                @endif
+                            </div>
+                        @endif
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs text-slate-600">

@@ -418,4 +418,28 @@ class PosEnterpriseTest extends TestCase
         $this->assertNotNull($attendance->clock_out_time);
         $this->assertEquals($now->format('H:i'), substr($attendance->clock_out_time, 0, 5));
     }
+
+    public function test_attendance_history_is_scoped_per_member_by_default(): void
+    {
+        $this->actingAs($this->admin)->post('/attendance/clock-in')->assertRedirect();
+        $this->actingAs($this->cashier)->post('/attendance/clock-in')->assertRedirect();
+
+        // Admin default view shows only Admin's own attendance, not Cashier's
+        $adminRes = $this->actingAs($this->admin)->get('/attendance');
+        $adminRes->assertStatus(200);
+        $adminRes->assertSee($this->admin->name);
+        $adminRes->assertDontSee($this->cashier->name);
+
+        // Cashier default view (and even ?scope=team) shows only Cashier's own attendance
+        $cashierRes = $this->actingAs($this->cashier)->get('/attendance?scope=team');
+        $cashierRes->assertStatus(200);
+        $cashierRes->assertSee($this->cashier->name);
+        $cashierRes->assertDontSee($this->admin->name);
+
+        // Admin/Supervisor can view team recap when explicitly choosing scope=team
+        $teamRes = $this->actingAs($this->supervisor)->get('/attendance?scope=team');
+        $teamRes->assertStatus(200);
+        $teamRes->assertSee($this->admin->name);
+        $teamRes->assertSee($this->cashier->name);
+    }
 }

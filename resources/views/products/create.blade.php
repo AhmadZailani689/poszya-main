@@ -21,7 +21,7 @@
     </x-slot>
 
     <div class="py-6 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <form action="{{ route('products.store') }}" method="POST" x-data="{ hasVariant: false, variants: [] }" class="cute-card p-6 sm:p-8 space-y-7">
+        <form action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data" x-data="{ hasVariant: false, variants: [], previewUrl: null }" class="cute-card p-6 sm:p-8 space-y-7">
             @csrf
 
             <!-- Basic Info -->
@@ -85,6 +85,31 @@
                             <i class="fa-solid fa-barcode text-slate-400 absolute left-3.5 top-3.5 text-xs"></i>
                         </div>
                         @error('barcode') <span class="text-rose-500 text-[11px] font-bold mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Produk (Opsional)</label>
+                        <div class="flex items-center gap-4 p-4 rounded-2xl bg-slate-50/70 border border-dashed border-slate-200">
+                            <div class="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+                                <template x-if="previewUrl">
+                                    <img :src="previewUrl" alt="Preview Foto" class="w-full h-full object-cover">
+                                </template>
+                                <template x-if="!previewUrl">
+                                    <i class="fa-regular fa-image text-2xl text-slate-300"></i>
+                                </template>
+                            </div>
+                            <div class="flex-1 space-y-1.5">
+                                <input
+                                    type="file"
+                                    name="image"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    @change="const f = $event.target.files[0]; previewUrl = f ? URL.createObjectURL(f) : null;"
+                                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-pastel-mint-100 file:text-pastel-mint-900 hover:file:bg-pastel-mint-200 cursor-pointer"
+                                >
+                                <p class="text-[11px] text-slate-400">Format JPG, PNG, atau WEBP (maks. 2 MB). Akan tampil di katalog & meja kasir.</p>
+                                @error('image') <span class="text-rose-500 text-[11px] font-bold block">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

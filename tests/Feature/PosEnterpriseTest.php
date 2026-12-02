@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Order;
 use App\Models\Outlet;
 use App\Models\Product;
@@ -10,6 +11,8 @@ use App\Models\Shift;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class PosEnterpriseTest extends TestCase
@@ -315,5 +318,44 @@ class PosEnterpriseTest extends TestCase
         $response->assertStatus(422);
         $response->assertJson(['success' => false]);
         $this->assertEquals($available, $stockRow->fresh()->stock);
+    }
+
+    public function test_admin_can_upload_and_remove_product_photo(): void
+    {
+        $category = Category::first();
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        $file = UploadedFile::fake()->createWithContent('amplang-test.png', $pngBytes);
+
+        $createRes = $this->actingAs($this->admin)->post('/products', [
+            'name' => 'Amplang Foto Test',
+            'category_id' => $category->id,
+            'sku' => 'TEST-IMG-001',
+            'cogs' => 10000,
+            'selling_price' => 20000,
+            'initial_stock' => 10,
+            'image' => $file,
+        ]);
+
+        $createRes->assertRedirect(route('products.index'));
+
+        $product = Product::where('sku', 'TEST-IMG-001')->firstOrFail();
+        $this->assertNotNull($product->image);
+        $this->assertFileExists(public_path($product->image));
+
+        $oldImagePath = $product->image;
+
+        $updateRes = $this->actingAs($this->admin)->put('/products/'.$product->id, [
+            'name' => 'Amplang Foto Test',
+            'category_id' => $category->id,
+            'sku' => 'TEST-IMG-001',
+            'cogs' => 10000,
+            'selling_price' => 22000,
+            'is_active' => 1,
+            'remove_image' => 1,
+        ]);
+
+        $updateRes->assertRedirect(route('products.index'));
+        $this->assertNull($product->fresh()->image);
+        $this->assertFalse(File::exists(public_path($oldImagePath)));
     }
 }

@@ -21,7 +21,7 @@
     </x-slot>
 
     <div class="py-6 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <form action="{{ route('products.update', $product->id) }}" method="POST" class="cute-card p-6 sm:p-8 space-y-7">
+        <form action="{{ route('products.update', $product->id) }}" method="POST" enctype="multipart/form-data" x-data="{ previewUrl: @js($product->image ? asset($product->image) : null), removeImage: false }" class="cute-card p-6 sm:p-8 space-y-7">
             @csrf
             @method('PUT')
 
@@ -90,6 +90,39 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">Harga Jual Normal *</label>
                         <input type="number" name="selling_price" value="{{ old('selling_price', $product->selling_price) }}" required class="cute-input font-black text-pastel-mint-900 bg-pastel-mint-50/30">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Produk (Opsional)</label>
+                        <div class="flex items-center gap-4 p-4 rounded-2xl bg-slate-50/70 border border-dashed border-slate-200">
+                            <div class="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+                                <template x-if="previewUrl && !removeImage">
+                                    <img :src="previewUrl" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                                </template>
+                                <template x-if="!previewUrl || removeImage">
+                                    <i class="fa-regular fa-image text-2xl text-slate-300"></i>
+                                </template>
+                            </div>
+                            <div class="flex-1 space-y-2">
+                                <input
+                                    type="file"
+                                    name="image"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    @change="const f = $event.target.files[0]; if (f) { previewUrl = URL.createObjectURL(f); removeImage = false; }"
+                                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-pastel-mint-100 file:text-pastel-mint-900 hover:file:bg-pastel-mint-200 cursor-pointer"
+                                >
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <p class="text-[11px] text-slate-400">Format JPG, PNG, atau WEBP (maks. 2 MB).</p>
+                                    @if ($product->image)
+                                        <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-600 cursor-pointer">
+                                            <input type="checkbox" name="remove_image" value="1" x-model="removeImage" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                                            <span>Hapus foto saat ini</span>
+                                        </label>
+                                    @endif
+                                </div>
+                                @error('image') <span class="text-rose-500 text-[11px] font-bold block">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
                     </div>
 
                     <div class="sm:col-span-2">

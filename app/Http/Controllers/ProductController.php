@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -75,6 +76,7 @@ class ProductController extends Controller
             'cogs' => 'required|numeric|min:0',
             'selling_price' => 'required|numeric|min:0',
             'description' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'has_variant' => 'boolean',
             'initial_stock' => 'nullable|integer|min:0',
             'variants' => 'nullable|array',
@@ -88,6 +90,11 @@ class ProductController extends Controller
         $validated['slug'] = Str::slug($validated['name']);
         $hasVariant = $request->boolean('has_variant');
         $validated['has_variant'] = $hasVariant;
+        if ($request->hasFile('image')) {
+            $validated['image'] = $this->storeProductImage($request);
+        } else {
+            unset($validated['image']);
+        }
 
         $product = Product::create($validated);
         $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
@@ -176,11 +183,21 @@ class ProductController extends Controller
             'cogs' => 'required|numeric|min:0',
             'selling_price' => 'required|numeric|min:0',
             'description' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'is_active' => 'boolean',
         ]);
 
         $validated['slug'] = Str::slug($validated['name']);
         $validated['is_active'] = $request->boolean('is_active');
+
+        if ($request->hasFile('image')) {
+            $validated['image'] = $this->storeProductImage($request, $product->image);
+        } elseif ($request->boolean('remove_image')) {
+            $this->deleteProductImage($product->image);
+            $validated['image'] = null;
+        } else {
+            unset($validated['image']);
+        }
 
         $oldData = $product->toArray();
         $product->update($validated);
@@ -193,6 +210,7 @@ class ProductController extends Controller
     public function destroy(Product $product): RedirectResponse
     {
         $name = $product->name;
+        $imagePath = $product->image;
 
         try {
             $product->delete();
@@ -201,9 +219,32 @@ class ProductController extends Controller
                 ->with('error', "Produk '{$name}' tidak dapat dihapus karena masih terikat riwayat transaksi atau stok.");
         }
 
+        $this->deleteProductImage($imagePath);
+
         AuditLog::log('product.deleted', Product::class, $product->id, ['name' => $name]);
 
         return redirect()->route('products.index')->with('success', "Produk '{$name}' berhasil dihapus.");
+    }
+
+    private function storeProductImage(Request $request, ?string $existingPath = null): string
+    {
+        $this->deleteProductImage($existingPath);
+
+        $dir = public_path('uploads/products');
+        File::ensureDirectoryExists($dir);
+
+        $file = $request->file('image');
+        $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
+        $file->move($dir, $filename);
+
+        return 'uploads/products/'.$filename;
+    }
+
+    private function deleteProductImage(?string $path): void
+    {
+        if ($path && str_starts_with($path, 'uploads/')) {
+            File::delete(public_path($path));
+        }
     }
 
     /**

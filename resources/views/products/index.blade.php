@@ -73,9 +73,13 @@
                             <tr class="hover:bg-slate-50/50 transition">
                                 <td class="py-3.5 px-5">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pastel-cream to-slate-100 border border-slate-100 flex items-center justify-center text-sm text-pastel-mint-800 shrink-0 shadow-xs">
-                                            <i class="fa-solid fa-utensils"></i>
-                                        </div>
+                                        @if ($p->image)
+                                            <img src="{{ asset($p->image) }}" alt="{{ $p->name }}" class="w-10 h-10 rounded-2xl object-cover border border-slate-100 shrink-0 shadow-xs">
+                                        @else
+                                            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pastel-cream to-slate-100 border border-slate-100 flex items-center justify-center text-sm text-pastel-mint-800 shrink-0 shadow-xs">
+                                                <i class="fa-solid fa-utensils"></i>
+                                            </div>
+                                        @endif
                                         <div>
                                             <div class="font-extrabold text-slate-900 text-xs">{{ $p->name }}</div>
                                             @if ($p->has_variant)

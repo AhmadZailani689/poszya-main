@@ -81,7 +81,7 @@ class PosController extends Controller
                     'cogs' => (float) $product->cogs,
                     'selling_price' => (float) $product->selling_price,
                     'has_variant' => (bool) $product->has_variant,
-                    'image' => $product->image,
+                    'image' => $product->image ? (str_starts_with($product->image, 'http') ? $product->image : asset($product->image)) : null,
                     'stock' => $stock,
                     'variants' => $variants,
                 ];

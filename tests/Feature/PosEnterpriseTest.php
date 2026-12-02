@@ -217,7 +217,7 @@ class PosEnterpriseTest extends TestCase
             'start_cash' => 200000,
         ])->assertStatus(200);
 
-        $product = Product::where('sku', 'BEV-MAC-002')->first();
+        $product = $this->product;
 
         $response = $this->actingAs($this->cashier)->postJson('/pos/checkout', [
             'items' => [
@@ -252,7 +252,7 @@ class PosEnterpriseTest extends TestCase
     public function test_deleting_product_with_orders_handles_constraint_gracefully(): void
     {
         $admin = User::where('email', 'admin@poszya.com')->first();
-        $product = Product::where('sku', 'BEV-MAC-002')->first();
+        $product = $this->product;
 
         $response = $this->actingAs($admin)->delete('/products/'.$product->id);
         $response->assertRedirect(route('products.index'));

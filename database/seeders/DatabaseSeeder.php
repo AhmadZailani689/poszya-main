@@ -35,12 +35,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->seedRolesAndPermissions();
-        [$outletPusat, $outletBandung] = $this->seedOutlets();
-        [$admin, $supervisor, $kasir, $gudang] = $this->seedUsers($outletPusat, $outletBandung);
-        $products = $this->seedCatalogAndInventory($outletPusat, $outletBandung, $admin);
+        [$outletSamarinda, $outletBalikpapan] = $this->seedOutlets();
+        [$admin, $supervisor, $kasir, $gudang] = $this->seedUsers($outletSamarinda, $outletBalikpapan);
+        $products = $this->seedCatalogAndInventory($outletSamarinda, $outletBalikpapan, $admin);
         $customers = $this->seedCustomersAndPromotions();
         $suppliers = $this->seedSuppliers();
-        $this->seedOperationalSamples($outletPusat, $kasir, $gudang, $customers[0], $suppliers[0], $products);
+        $this->seedOperationalSamples($outletSamarinda, $kasir, $gudang, $customers[0], $suppliers[0], $products);
     }
 
     private function seedRolesAndPermissions(): void
@@ -68,60 +68,60 @@ class DatabaseSeeder extends Seeder
      */
     private function seedOutlets(): array
     {
-        $outletPusat = Outlet::firstOrCreate(
-            ['code' => 'OUT-JKT01'],
+        $outletSamarinda = Outlet::firstOrCreate(
+            ['code' => 'OUT-SMR01'],
             [
-                'name' => 'Poszya Flagship Store - Jakarta',
-                'address' => 'Jl. Jend. Sudirman Kav. 52-53, Jakarta Selatan',
-                'phone' => '021-5551234',
-                'email' => 'jkt01@poszya.com',
+                'name' => 'Galeri Etham Nusantara - Samarinda',
+                'address' => 'Jl. Basuki Rahmat No. 55, Samarinda, Kalimantan Timur',
+                'phone' => '0541-741555',
+                'email' => 'samarinda@ethamnusantara.id',
                 'currency' => 'IDR',
-                'timezone' => 'Asia/Jakarta',
+                'timezone' => 'Asia/Makassar',
                 'tax_percentage' => 11.00,
-                'service_charge_percentage' => 5.00,
+                'service_charge_percentage' => 0.00,
                 'is_tax_inclusive' => false,
-                'invoice_prefix' => 'INV-JKT',
-                'receipt_header' => "POSZYA COFFEE & EATERY\nTaste The Quality Experience",
-                'receipt_footer' => "Terima Kasih Atas Kunjungan Anda\nFollow IG @poszya.id",
+                'invoice_prefix' => 'INV-SMR',
+                'receipt_header' => "GALERI ETHAM NUSANTARA\nPusat Oleh-Oleh Kalimantan Timur\nJl. Basuki Rahmat No. 55, Samarinda",
+                'receipt_footer' => "Terima Kasih Telah Mendukung UMKM Kaltim\nIG @galeriethamnusantara",
                 'printer_type' => 'thermal_80mm',
                 'is_active' => true,
             ]
         );
 
-        $outletBandung = Outlet::firstOrCreate(
-            ['code' => 'OUT-BDG01'],
+        $outletBalikpapan = Outlet::firstOrCreate(
+            ['code' => 'OUT-BPN01'],
             [
-                'name' => 'Poszya Branch - Bandung',
-                'address' => 'Jl. R.E. Martadinata No. 88, Bandung',
-                'phone' => '022-7775678',
-                'email' => 'bdg01@poszya.com',
+                'name' => 'Galeri Etham Nusantara - Balikpapan',
+                'address' => 'Jl. Jend. Sudirman No. 18, Balikpapan, Kalimantan Timur',
+                'phone' => '0542-887123',
+                'email' => 'balikpapan@ethamnusantara.id',
                 'currency' => 'IDR',
-                'timezone' => 'Asia/Jakarta',
-                'tax_percentage' => 10.00,
+                'timezone' => 'Asia/Makassar',
+                'tax_percentage' => 11.00,
                 'service_charge_percentage' => 0.00,
                 'is_tax_inclusive' => true,
-                'invoice_prefix' => 'INV-BDG',
-                'receipt_header' => "POSZYA BANDUNG\nKopi & Cerita",
-                'receipt_footer' => 'Hatur Nuhun Sadayana!',
+                'invoice_prefix' => 'INV-BPN',
+                'receipt_header' => "GALERI ETHAM BALIKPAPAN\nPusat Oleh-Oleh Kalimantan Timur",
+                'receipt_footer' => 'Terima Kasih Atas Kunjungan Anda!',
                 'printer_type' => 'thermal_58mm',
                 'is_active' => true,
             ]
         );
 
-        return [$outletPusat, $outletBandung];
+        return [$outletSamarinda, $outletBalikpapan];
     }
 
     /**
      * @return array{0: User, 1: User, 2: User, 3: User}
      */
-    private function seedUsers(Outlet $outletPusat, Outlet $outletBandung): array
+    private function seedUsers(Outlet $outletSamarinda, Outlet $outletBalikpapan): array
     {
         $accounts = [
-            ['email' => 'admin@poszya.com', 'outlet_id' => $outletPusat->id, 'name' => 'Super Admin Poszya', 'pin' => '123456', 'phone' => '081234567890', 'role' => 'admin'],
-            ['email' => 'supervisor@poszya.com', 'outlet_id' => $outletPusat->id, 'name' => 'Supervisor Doni', 'pin' => '888888', 'phone' => '081298765432', 'role' => 'supervisor'],
-            ['email' => 'kasir@poszya.com', 'outlet_id' => $outletPusat->id, 'name' => 'Kasir Sarah', 'pin' => '111111', 'phone' => '081311112222', 'role' => 'cashier'],
-            ['email' => 'gudang@poszya.com', 'outlet_id' => $outletPusat->id, 'name' => 'Staf Gudang Budi', 'pin' => '222222', 'phone' => '081333334444', 'role' => 'warehouse'],
-            ['email' => 'kasir.bdg@poszya.com', 'outlet_id' => $outletBandung->id, 'name' => 'Kasir Rina (Bandung)', 'pin' => '333333', 'phone' => '081344445555', 'role' => 'cashier'],
+            ['email' => 'admin@poszya.com', 'outlet_id' => $outletSamarinda->id, 'name' => 'Admin Galeri Etham', 'pin' => '123456', 'phone' => '081234567890', 'role' => 'admin'],
+            ['email' => 'supervisor@poszya.com', 'outlet_id' => $outletSamarinda->id, 'name' => 'Supervisor Doni', 'pin' => '888888', 'phone' => '081298765432', 'role' => 'supervisor'],
+            ['email' => 'kasir@poszya.com', 'outlet_id' => $outletSamarinda->id, 'name' => 'Kasir Sarah', 'pin' => '111111', 'phone' => '081311112222', 'role' => 'cashier'],
+            ['email' => 'gudang@poszya.com', 'outlet_id' => $outletSamarinda->id, 'name' => 'Staf Gudang Budi', 'pin' => '222222', 'phone' => '081333334444', 'role' => 'warehouse'],
+            ['email' => 'kasir.bpn@poszya.com', 'outlet_id' => $outletBalikpapan->id, 'name' => 'Kasir Rina (Balikpapan)', 'pin' => '333333', 'phone' => '081344445555', 'role' => 'cashier'],
         ];
 
         $users = [];
@@ -147,140 +147,161 @@ class DatabaseSeeder extends Seeder
     /**
      * @return array<int, Product>
      */
-    private function seedCatalogAndInventory(Outlet $outletPusat, Outlet $outletBandung, User $admin): array
+    private function seedCatalogAndInventory(Outlet $outletSamarinda, Outlet $outletBalikpapan, User $admin): array
     {
-        $unitCup = Unit::firstOrCreate(['symbol' => 'Cup'], ['name' => 'Cup']);
         $unitPcs = Unit::firstOrCreate(['symbol' => 'Pcs'], ['name' => 'Piece']);
-        $unitPorsi = Unit::firstOrCreate(['symbol' => 'Porsi'], ['name' => 'Porsi']);
+        $unitPack = Unit::firstOrCreate(['symbol' => 'Pack'], ['name' => 'Pack']);
+        $unitCup = Unit::firstOrCreate(['symbol' => 'Cup'], ['name' => 'Cup']);
         Unit::firstOrCreate(['symbol' => 'Box'], ['name' => 'Box']);
 
-        $brandPoszya = Brand::firstOrCreate(['slug' => 'poszya-special'], ['name' => 'Poszya Special']);
-        $brandArtisan = Brand::firstOrCreate(['slug' => 'artisan-roastery'], ['name' => 'Artisan Roastery']);
+        $brandUmkm = Brand::firstOrCreate(['slug' => 'umkm-kaltim-pilihan'], ['name' => 'UMKM Kaltim Pilihan']);
+        $brandKriya = Brand::firstOrCreate(['slug' => 'kriya-nusantara-kaltim'], ['name' => 'Kriya Nusantara Kaltim']);
+        $brandKafe = Brand::firstOrCreate(['slug' => 'etham-roastery-kafe'], ['name' => 'Etham Roastery & Kafe']);
 
-        $catCoffee = Category::firstOrCreate(['slug' => 'coffee-beverages'], ['name' => 'Coffee & Beverages', 'icon' => 'fa-coffee']);
-        $catFood = Category::firstOrCreate(['slug' => 'meals-food'], ['name' => 'Meals & Food', 'icon' => 'fa-utensils']);
-        $catPastry = Category::firstOrCreate(['slug' => 'bakery-pastry'], ['name' => 'Bakery & Pastry', 'icon' => 'fa-bread-slice']);
-        $catSnack = Category::firstOrCreate(['slug' => 'snacks-bites'], ['name' => 'Snacks & Bites', 'icon' => 'fa-cookie']);
+        $catOleh = Category::firstOrCreate(['slug' => 'oleh-oleh-camilan'], ['name' => 'Oleh-Oleh & Camilan', 'icon' => 'fa-cookie-bite']);
+        $catKriya = Category::firstOrCreate(['slug' => 'kriya-anyaman-dayak'], ['name' => 'Kriya & Anyaman Dayak', 'icon' => 'fa-basket-shopping']);
+        $catBatik = Category::firstOrCreate(['slug' => 'batik-tenun-kaltim'], ['name' => 'Batik & Tenun Kaltim', 'icon' => 'fa-shirt']);
+        $catKafe = Category::firstOrCreate(['slug' => 'kopi-minuman-kafe'], ['name' => 'Kopi & Minuman Kafe', 'icon' => 'fa-mug-hot']);
 
         $productsData = [
             [
-                'name' => 'Caffe Latte Art',
-                'category_id' => $catCoffee->id,
-                'brand_id' => $brandArtisan->id,
-                'unit_id' => $unitCup->id,
-                'sku' => 'BEV-LAT-001',
-                'barcode' => '8991001001',
-                'cogs' => 12000,
-                'selling_price' => 32000,
+                'name' => 'Amplang Tenggiri Samarinda',
+                'category_id' => $catOleh->id,
+                'brand_id' => $brandUmkm->id,
+                'unit_id' => $unitPack->id,
+                'sku' => 'OLH-AMP-001',
+                'barcode' => '8995001001',
+                'cogs' => 16000,
+                'selling_price' => 25000,
                 'has_variant' => true,
                 'variants' => [
-                    ['name' => 'Hot Reguler', 'sku' => 'BEV-LAT-001-HOT', 'barcode' => '89910010011', 'additional_price' => 0, 'cogs' => 12000],
-                    ['name' => 'Iced Large', 'sku' => 'BEV-LAT-001-ICE', 'barcode' => '89910010012', 'additional_price' => 4000, 'cogs' => 14000],
+                    ['name' => 'Kemasan 100g', 'sku' => 'OLH-AMP-001-100G', 'barcode' => '89950010011', 'additional_price' => 0, 'cogs' => 16000],
+                    ['name' => 'Kemasan 250g', 'sku' => 'OLH-AMP-001-250G', 'barcode' => '89950010012', 'additional_price' => 20000, 'cogs' => 30000],
                 ],
-                'stock' => 150,
+                'stock' => 160,
             ],
             [
-                'name' => 'Caramel Macchiato',
-                'category_id' => $catCoffee->id,
-                'brand_id' => $brandArtisan->id,
-                'unit_id' => $unitCup->id,
-                'sku' => 'BEV-MAC-002',
-                'barcode' => '8991001002',
-                'cogs' => 14000,
-                'selling_price' => 38000,
+                'name' => 'Kerupuk Kuku Macan Asli',
+                'category_id' => $catOleh->id,
+                'brand_id' => $brandUmkm->id,
+                'unit_id' => $unitPack->id,
+                'sku' => 'OLH-KKM-002',
+                'barcode' => '8995001002',
+                'cogs' => 18000,
+                'selling_price' => 28000,
                 'has_variant' => false,
                 'stock' => 120,
             ],
             [
-                'name' => 'Espresso Single Shot',
-                'category_id' => $catCoffee->id,
-                'brand_id' => $brandArtisan->id,
-                'unit_id' => $unitCup->id,
-                'sku' => 'BEV-ESP-003',
-                'barcode' => '8991001003',
-                'cogs' => 6000,
-                'selling_price' => 18000,
+                'name' => 'Lempok Durian Asli Kaltim',
+                'category_id' => $catOleh->id,
+                'brand_id' => $brandUmkm->id,
+                'unit_id' => $unitPack->id,
+                'sku' => 'OLH-LMP-003',
+                'barcode' => '8995001003',
+                'cogs' => 30000,
+                'selling_price' => 45000,
                 'has_variant' => false,
-                'stock' => 200,
+                'stock' => 80,
             ],
             [
-                'name' => 'Matcha Green Tea Latte',
-                'category_id' => $catCoffee->id,
-                'brand_id' => $brandPoszya->id,
-                'unit_id' => $unitCup->id,
-                'sku' => 'BEV-MTC-004',
-                'barcode' => '8991001004',
-                'cogs' => 15000,
-                'selling_price' => 35000,
+                'name' => 'Keminting Khas Samarinda',
+                'category_id' => $catOleh->id,
+                'brand_id' => $brandUmkm->id,
+                'unit_id' => $unitPack->id,
+                'sku' => 'OLH-KMT-004',
+                'barcode' => '8995001004',
+                'cogs' => 14000,
+                'selling_price' => 22000,
                 'has_variant' => false,
-                'stock' => 90,
+                'stock' => 95,
             ],
             [
-                'name' => 'Nasi Goreng Wagyu Spesial',
-                'category_id' => $catFood->id,
-                'brand_id' => $brandPoszya->id,
-                'unit_id' => $unitPorsi->id,
-                'sku' => 'FOD-NGW-001',
-                'barcode' => '8992002001',
-                'cogs' => 28000,
-                'selling_price' => 58000,
-                'has_variant' => false,
-                'stock' => 75,
-            ],
-            [
-                'name' => 'Spaghetti Aglio Olio Smoked Beef',
-                'category_id' => $catFood->id,
-                'brand_id' => $brandPoszya->id,
-                'unit_id' => $unitPorsi->id,
-                'sku' => 'FOD-SPG-002',
-                'barcode' => '8992002002',
-                'cogs' => 22000,
-                'selling_price' => 48000,
-                'has_variant' => false,
-                'stock' => 60,
-            ],
-            [
-                'name' => 'Butter Croissant Premium',
-                'category_id' => $catPastry->id,
-                'brand_id' => $brandPoszya->id,
+                'name' => 'Sarung Tenun Samarinda',
+                'category_id' => $catBatik->id,
+                'brand_id' => $brandKriya->id,
                 'unit_id' => $unitPcs->id,
-                'sku' => 'PAS-CRS-001',
-                'barcode' => '8993003001',
-                'cogs' => 11000,
-                'selling_price' => 26000,
-                'has_variant' => false,
-                'stock' => 45,
+                'sku' => 'BTK-SRG-001',
+                'barcode' => '8996002001',
+                'cogs' => 120000,
+                'selling_price' => 175000,
+                'has_variant' => true,
+                'variants' => [
+                    ['name' => 'Motif Klasik', 'sku' => 'BTK-SRG-001-KLS', 'barcode' => '89960020011', 'additional_price' => 0, 'cogs' => 120000],
+                    ['name' => 'Motif Sutera Premium', 'sku' => 'BTK-SRG-001-STR', 'barcode' => '89960020012', 'additional_price' => 75000, 'cogs' => 175000],
+                ],
+                'stock' => 40,
             ],
             [
-                'name' => 'Pain Au Chocolat',
-                'category_id' => $catPastry->id,
-                'brand_id' => $brandPoszya->id,
+                'name' => 'Batik Kaltim Motif Enggang',
+                'category_id' => $catBatik->id,
+                'brand_id' => $brandKriya->id,
                 'unit_id' => $unitPcs->id,
-                'sku' => 'PAS-PAC-002',
-                'barcode' => '8993003002',
-                'cogs' => 13000,
-                'selling_price' => 29000,
+                'sku' => 'BTK-ENG-002',
+                'barcode' => '8996002002',
+                'cogs' => 135000,
+                'selling_price' => 195000,
                 'has_variant' => false,
                 'stock' => 35,
             ],
             [
-                'name' => 'Truffle Fries with Aioli Dip',
-                'category_id' => $catSnack->id,
-                'brand_id' => $brandPoszya->id,
-                'unit_id' => $unitPorsi->id,
-                'sku' => 'SNK-FRS-001',
-                'barcode' => '8994004001',
-                'cogs' => 14000,
-                'selling_price' => 32000,
+                'name' => 'Tas Anyaman Rotan Dayak',
+                'category_id' => $catKriya->id,
+                'brand_id' => $brandKriya->id,
+                'unit_id' => $unitPcs->id,
+                'sku' => 'KRY-TAS-001',
+                'barcode' => '8997003001',
+                'cogs' => 95000,
+                'selling_price' => 145000,
                 'has_variant' => false,
-                'stock' => 85,
+                'stock' => 30,
+            ],
+            [
+                'name' => 'Gelang Manik-Manik Dayak',
+                'category_id' => $catKriya->id,
+                'brand_id' => $brandKriya->id,
+                'unit_id' => $unitPcs->id,
+                'sku' => 'KRY-GLG-002',
+                'barcode' => '8997003002',
+                'cogs' => 20000,
+                'selling_price' => 35000,
+                'has_variant' => false,
+                'stock' => 70,
+            ],
+            [
+                'name' => 'Kopi Liberika Kaltim',
+                'category_id' => $catKafe->id,
+                'brand_id' => $brandKafe->id,
+                'unit_id' => $unitCup->id,
+                'sku' => 'KFE-LIB-001',
+                'barcode' => '8998004001',
+                'cogs' => 10000,
+                'selling_price' => 24000,
+                'has_variant' => true,
+                'variants' => [
+                    ['name' => 'Hot', 'sku' => 'KFE-LIB-001-HOT', 'barcode' => '89980040011', 'additional_price' => 0, 'cogs' => 10000],
+                    ['name' => 'Iced', 'sku' => 'KFE-LIB-001-ICE', 'barcode' => '89980040012', 'additional_price' => 4000, 'cogs' => 12000],
+                ],
+                'stock' => 140,
+            ],
+            [
+                'name' => 'Es Lemon Cui Segar',
+                'category_id' => $catKafe->id,
+                'brand_id' => $brandKafe->id,
+                'unit_id' => $unitCup->id,
+                'sku' => 'KFE-LMC-002',
+                'barcode' => '8998004002',
+                'cogs' => 7000,
+                'selling_price' => 18000,
+                'has_variant' => false,
+                'stock' => 110,
             ],
         ];
 
         $seededProducts = [];
         $outlets = [
-            ['outlet' => $outletPusat, 'ratio' => 1.0],
-            ['outlet' => $outletBandung, 'ratio' => 0.5],
+            ['outlet' => $outletSamarinda, 'ratio' => 1.0],
+            ['outlet' => $outletBalikpapan, 'ratio' => 0.5],
         ];
 
         foreach ($productsData as $data) {
@@ -350,7 +371,7 @@ class DatabaseSeeder extends Seeder
                 'quantity' => $qty,
                 'stock_before' => 0,
                 'stock_after' => $qty,
-                'notes' => 'Initial stock seeded',
+                'notes' => 'Stok awal Galeri Etham Nusantara',
             ]);
         }
     }
@@ -365,7 +386,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Budi Santoso',
                 'email' => 'budi@example.com',
-                'address' => 'Menteng, Jakarta Pusat',
+                'address' => 'Samarinda Ulu, Kalimantan Timur',
                 'tier' => 'Platinum',
                 'loyalty_points' => 350,
                 'credit_limit' => 2000000,
@@ -378,7 +399,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Citra Lestari',
                 'email' => 'citra@example.com',
-                'address' => 'Kemang, Jakarta Selatan',
+                'address' => 'Sungai Kunjang, Samarinda',
                 'tier' => 'Gold',
                 'loyalty_points' => 180,
                 'credit_limit' => 1000000,
@@ -391,7 +412,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Agus Pratama',
                 'email' => 'agus@example.com',
-                'address' => 'Tebet, Jakarta Selatan',
+                'address' => 'Samarinda Seberang, Kalimantan Timur',
                 'tier' => 'Silver',
                 'loyalty_points' => 50,
                 'credit_limit' => 500000,
@@ -400,14 +421,14 @@ class DatabaseSeeder extends Seeder
         );
 
         Promotion::firstOrCreate(
-            ['code' => 'DISKON10'],
+            ['code' => 'ETHAM10'],
             [
                 'outlet_id' => null,
-                'name' => 'Diskon Pembukaan 10%',
+                'name' => 'Diskon Oleh-Oleh Kaltim 10%',
                 'type' => 'discount_percent',
                 'min_purchase' => 50000,
                 'discount_value' => 10,
-                'max_discount' => 20000,
+                'max_discount' => 25000,
                 'is_active' => true,
             ]
         );
@@ -434,22 +455,22 @@ class DatabaseSeeder extends Seeder
     private function seedSuppliers(): array
     {
         $sup1 = Supplier::firstOrCreate(
-            ['email' => 'sales@kopinusantara.co.id'],
+            ['email' => 'sentra.amplang@umkmkaltim.id'],
             [
-                'name' => 'PT Kopi Nusantara Specialty',
+                'name' => 'Sentra UMKM Amplang Samarinda',
                 'contact_person' => 'Hendra',
-                'phone' => '021-88991122',
-                'address' => 'Kawasan Industri Pulogadung, Jakarta',
+                'phone' => '0541-778899',
+                'address' => 'Jl. Slamet Riyadi, Samarinda, Kalimantan Timur',
             ]
         );
 
         $sup2 = Supplier::firstOrCreate(
-            ['email' => 'order@sumberdairy.com'],
+            ['email' => 'kriya@tenunkaltim.id'],
             [
-                'name' => 'CV Sumber Dairy & Bakery',
+                'name' => 'Koperasi Pengrajin Tenun & Kriya Kaltim',
                 'contact_person' => 'Irene',
-                'phone' => '021-77884433',
-                'address' => 'Daan Mogot, Jakarta Barat',
+                'phone' => '0541-665544',
+                'address' => 'Kampung Tenun Samarinda Seberang, Kaltim',
             ]
         );
 
@@ -460,7 +481,7 @@ class DatabaseSeeder extends Seeder
      * @param  array<int, Product>  $products
      */
     private function seedOperationalSamples(
-        Outlet $outletPusat,
+        Outlet $outletSamarinda,
         User $kasir,
         User $gudang,
         Customer $customer,
@@ -474,12 +495,12 @@ class DatabaseSeeder extends Seeder
         // 1. Sample closed shift with cash transactions
         $shift = Shift::create([
             'user_id' => $kasir->id,
-            'outlet_id' => $outletPusat->id,
+            'outlet_id' => $outletSamarinda->id,
             'start_cash' => 500000,
-            'end_cash_system' => 634320,
-            'end_cash_actual' => 634320,
+            'end_cash_system' => 537160,
+            'end_cash_actual' => 537160,
             'variance' => 0,
-            'notes' => 'Shift pagi berjalan lancar',
+            'notes' => 'Shift pagi Galeri Etham berjalan lancar',
             'opened_at' => Carbon::yesterday()->setTime(8, 0),
             'closed_at' => Carbon::yesterday()->setTime(16, 0),
             'status' => 'closed',
@@ -490,27 +511,26 @@ class DatabaseSeeder extends Seeder
             'user_id' => $kasir->id,
             'type' => 'paid_out',
             'amount' => 25000,
-            'reason' => 'Beli es batu darurat',
+            'reason' => 'Beli kantong belanja oleh-oleh tambahan',
         ]);
 
         // 2. Sample completed order
-        $sampleProduct = $products[1]; // Caramel Macchiato
+        $sampleProduct = $products[1]; // Kerupuk Kuku Macan Asli
         $subtotal = (float) $sampleProduct->selling_price * 2;
-        $serviceCharge = round($subtotal * 0.05, 2);
-        $tax = round(($subtotal + $serviceCharge) * 0.11, 2);
-        $total = $subtotal + $serviceCharge + $tax;
+        $tax = round($subtotal * 0.11, 2);
+        $total = $subtotal + $tax;
 
         $order = Order::create([
             'uuid' => (string) Str::uuid(),
-            'invoice_number' => 'INV-JKT-SEED001',
-            'outlet_id' => $outletPusat->id,
+            'invoice_number' => 'INV-SMR-SEED001',
+            'outlet_id' => $outletSamarinda->id,
             'user_id' => $kasir->id,
             'customer_id' => $customer->id,
             'shift_id' => $shift->id,
             'subtotal' => $subtotal,
             'discount_amount' => 0,
             'tax_amount' => $tax,
-            'service_charge_amount' => $serviceCharge,
+            'service_charge_amount' => 0,
             'total' => $total,
             'paid_amount' => 100000,
             'change_amount' => 100000 - $total,
@@ -536,13 +556,13 @@ class DatabaseSeeder extends Seeder
 
         // 3. Sample received Purchase Order
         $po = PurchaseOrder::create([
-            'po_number' => 'PO-SEED-0001',
+            'po_number' => 'PO-SMR-0001',
             'supplier_id' => $supplier->id,
-            'outlet_id' => $outletPusat->id,
+            'outlet_id' => $outletSamarinda->id,
             'user_id' => $gudang->id,
-            'total_amount' => 1400000,
+            'total_amount' => 1800000,
             'status' => 'received',
-            'notes' => 'Restock mingguan biji kopi',
+            'notes' => 'Restock mingguan oleh-oleh khas Samarinda',
             'ordered_at' => Carbon::yesterday()->subDays(2),
             'received_at' => Carbon::yesterday(),
         ]);
@@ -552,8 +572,8 @@ class DatabaseSeeder extends Seeder
             'product_id' => $sampleProduct->id,
             'qty_ordered' => 100,
             'qty_received' => 100,
-            'unit_cost' => 14000,
-            'total_cost' => 1400000,
+            'unit_cost' => 18000,
+            'total_cost' => 1800000,
             'batch_number' => 'PO-BATCH-001',
             'expired_date' => Carbon::now()->addMonths(6)->toDateString(),
         ]);
@@ -561,7 +581,7 @@ class DatabaseSeeder extends Seeder
         // 4. Sample attendance
         Attendance::create([
             'user_id' => $kasir->id,
-            'outlet_id' => $outletPusat->id,
+            'outlet_id' => $outletSamarinda->id,
             'date' => Carbon::yesterday()->toDateString(),
             'clock_in_time' => '07:55:00',
             'clock_out_time' => '16:05:00',

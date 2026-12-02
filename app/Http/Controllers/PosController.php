@@ -46,46 +46,7 @@ class PosController extends Controller
         $categories = Category::where('is_active', true)->orderBy('name')->get();
 
         // Get products with stocks for current outlet
-        $products = Product::where('is_active', true)
-            ->with([
-                'category',
-                'variants',
-                'stocks' => function ($q) use ($outletId) {
-                    $q->where('outlet_id', $outletId);
-                },
-            ])
-            ->get()
-            ->map(function ($product) {
-                $stock = $product->stocks->whereNull('variant_id')->first()?->stock ?? 0;
-                $variants = $product->variants->map(function ($v) use ($product) {
-                    $variantStock = $product->stocks->where('variant_id', $v->id)->first()?->stock ?? 0;
-
-                    return [
-                        'id' => $v->id,
-                        'name' => $v->name,
-                        'sku' => $v->sku,
-                        'barcode' => $v->barcode,
-                        'additional_price' => (float) $v->additional_price,
-                        'cogs' => (float) $v->cogs,
-                        'final_price' => (float) ($product->selling_price + $v->additional_price),
-                        'stock' => $variantStock,
-                    ];
-                });
-
-                return [
-                    'id' => $product->id,
-                    'category_id' => $product->category_id,
-                    'name' => $product->name,
-                    'sku' => $product->sku,
-                    'barcode' => $product->barcode,
-                    'cogs' => (float) $product->cogs,
-                    'selling_price' => (float) $product->selling_price,
-                    'has_variant' => (bool) $product->has_variant,
-                    'image' => $product->image ? (str_starts_with($product->image, 'http') ? $product->image : asset($product->image)) : null,
-                    'stock' => $stock,
-                    'variants' => $variants,
-                ];
-            });
+        $products = $this->formatProductsForPos($outletId);
 
         // Customers
         $customers = Customer::orderBy('name')->get();
@@ -105,6 +66,71 @@ class PosController extends Controller
             'promotions',
             'parkedCount'
         ));
+    }
+
+    /**
+     * Fetch latest catalog & outlet stocks for POS synchronization
+     */
+    public function getProducts(Request $request): JsonResponse
+    {
+        $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
+
+        return response()->json([
+            'success' => true,
+            'products' => $this->formatProductsForPos($outletId),
+        ]);
+    }
+
+    private function formatProductsForPos(int $outletId)
+    {
+        return Product::where('is_active', true)
+            ->with([
+                'category',
+                'unit',
+                'variants',
+                'stocks' => function ($q) use ($outletId) {
+                    $q->where('outlet_id', $outletId);
+                },
+            ])
+            ->orderBy('name')
+            ->get()
+            ->map(function ($product) {
+                $stock = (int) ($product->stocks->whereNull('variant_id')->first()?->stock ?? 0);
+                $variants = $product->variants->map(function ($v) use ($product) {
+                    $variantStock = (int) ($product->stocks->where('variant_id', $v->id)->first()?->stock ?? 0);
+
+                    return [
+                        'id' => $v->id,
+                        'name' => $v->name,
+                        'sku' => $v->sku,
+                        'barcode' => $v->barcode,
+                        'additional_price' => (float) $v->additional_price,
+                        'cogs' => (float) $v->cogs,
+                        'final_price' => (float) ($product->selling_price + $v->additional_price),
+                        'stock' => $variantStock,
+                    ];
+                });
+
+                $totalStock = $product->has_variant
+                    ? (int) $variants->sum('stock')
+                    : $stock;
+
+                return [
+                    'id' => $product->id,
+                    'category_id' => $product->category_id,
+                    'name' => $product->name,
+                    'sku' => $product->sku,
+                    'barcode' => $product->barcode,
+                    'unit_symbol' => $product->unit?->symbol ?? 'pcs',
+                    'cogs' => (float) $product->cogs,
+                    'selling_price' => (float) $product->selling_price,
+                    'has_variant' => (bool) $product->has_variant,
+                    'image' => $product->image ? (str_starts_with($product->image, 'http') ? $product->image : asset($product->image)) : null,
+                    'stock' => $stock,
+                    'total_stock' => $totalStock,
+                    'variants' => $variants,
+                ];
+            });
     }
 
     /**

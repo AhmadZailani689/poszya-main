@@ -33,6 +33,7 @@ Route::middleware(['auth'])->group(function () {
     // POS Terminal
     Route::middleware('permission:access pos')->prefix('pos')->name('pos.')->group(function () {
         Route::get('/', [PosController::class, 'index'])->name('terminal');
+        Route::get('/products', [PosController::class, 'getProducts'])->name('products');
         Route::post('/checkout', [PosController::class, 'checkout'])->name('checkout');
         Route::post('/start-shift', [PosController::class, 'startShift'])->name('start-shift');
         Route::post('/close-shift', [PosController::class, 'closeShift'])->name('close-shift');

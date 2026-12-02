@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\InventoryMovement;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\ProductBatch;
@@ -15,6 +16,7 @@ use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -96,77 +98,111 @@ class ProductController extends Controller
             unset($validated['image']);
         }
 
-        $product = Product::create($validated);
-        $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
+        $product = DB::transaction(function () use ($request, $validated, $hasVariant) {
+            $product = Product::create($validated);
+            $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
 
-        if ($hasVariant && ! empty($request->variants)) {
-            foreach ($request->variants as $v) {
-                $variant = ProductVariant::create([
-                    'product_id' => $product->id,
-                    'name' => $v['name'],
-                    'sku' => $v['sku'],
-                    'barcode' => $v['barcode'] ?? null,
-                    'additional_price' => $v['additional_price'] ?? 0,
-                    'cogs' => $v['cogs'] ?? $product->cogs,
-                ]);
+            if ($hasVariant && ! empty($request->variants)) {
+                foreach ($request->variants as $v) {
+                    $variant = ProductVariant::create([
+                        'product_id' => $product->id,
+                        'name' => $v['name'],
+                        'sku' => $v['sku'],
+                        'barcode' => $v['barcode'] ?? null,
+                        'additional_price' => $v['additional_price'] ?? 0,
+                        'cogs' => $v['cogs'] ?? $product->cogs,
+                    ]);
 
-                $varStock = (int) ($v['stock'] ?? 0);
-                ProductStock::create([
-                    'product_id' => $product->id,
-                    'variant_id' => $variant->id,
-                    'outlet_id' => $outletId,
-                    'stock' => $varStock,
-                    'min_stock' => 5,
-                ]);
-
-                if ($varStock > 0) {
-                    ProductBatch::create([
+                    $varStock = (int) ($v['stock'] ?? 0);
+                    ProductStock::create([
                         'product_id' => $product->id,
                         'variant_id' => $variant->id,
                         'outlet_id' => $outletId,
-                        'batch_number' => 'INIT-'.strtoupper(Str::random(5)),
-                        'expired_date' => Carbon::now()->addYear()->toDateString(),
-                        'qty_received' => $varStock,
-                        'qty_remaining' => $varStock,
-                        'buy_price' => $variant->cogs,
+                        'stock' => $varStock,
+                        'min_stock' => 5,
                     ]);
-                }
-            }
-        } else {
-            $stock = (int) ($request->initial_stock ?? 0);
-            ProductStock::create([
-                'product_id' => $product->id,
-                'variant_id' => null,
-                'outlet_id' => $outletId,
-                'stock' => $stock,
-                'min_stock' => 5,
-            ]);
 
-            if ($stock > 0) {
-                ProductBatch::create([
+                    if ($varStock > 0) {
+                        ProductBatch::create([
+                            'product_id' => $product->id,
+                            'variant_id' => $variant->id,
+                            'outlet_id' => $outletId,
+                            'batch_number' => 'INIT-'.strtoupper(Str::random(5)),
+                            'expired_date' => Carbon::now()->addYear()->toDateString(),
+                            'qty_received' => $varStock,
+                            'qty_remaining' => $varStock,
+                            'buy_price' => $variant->cogs,
+                        ]);
+
+                        InventoryMovement::create([
+                            'product_id' => $product->id,
+                            'variant_id' => $variant->id,
+                            'outlet_id' => $outletId,
+                            'user_id' => $request->user()->id,
+                            'type' => 'in_purchase',
+                            'reference_number' => 'INIT-'.$variant->sku,
+                            'quantity' => $varStock,
+                            'stock_before' => 0,
+                            'stock_after' => $varStock,
+                            'notes' => 'Stok awal produk baru dari Katalog',
+                        ]);
+                    }
+                }
+            } else {
+                $stock = (int) ($request->initial_stock ?? 0);
+                ProductStock::create([
                     'product_id' => $product->id,
                     'variant_id' => null,
                     'outlet_id' => $outletId,
-                    'batch_number' => 'INIT-'.strtoupper(Str::random(5)),
-                    'expired_date' => Carbon::now()->addYear()->toDateString(),
-                    'qty_received' => $stock,
-                    'qty_remaining' => $stock,
-                    'buy_price' => $product->cogs,
+                    'stock' => $stock,
+                    'min_stock' => 5,
                 ]);
+
+                if ($stock > 0) {
+                    ProductBatch::create([
+                        'product_id' => $product->id,
+                        'variant_id' => null,
+                        'outlet_id' => $outletId,
+                        'batch_number' => 'INIT-'.strtoupper(Str::random(5)),
+                        'expired_date' => Carbon::now()->addYear()->toDateString(),
+                        'qty_received' => $stock,
+                        'qty_remaining' => $stock,
+                        'buy_price' => $product->cogs,
+                    ]);
+
+                    InventoryMovement::create([
+                        'product_id' => $product->id,
+                        'variant_id' => null,
+                        'outlet_id' => $outletId,
+                        'user_id' => $request->user()->id,
+                        'type' => 'in_purchase',
+                        'reference_number' => 'INIT-'.$product->sku,
+                        'quantity' => $stock,
+                        'stock_before' => 0,
+                        'stock_after' => $stock,
+                        'notes' => 'Stok awal produk baru dari Katalog',
+                    ]);
+                }
             }
-        }
+
+            return $product;
+        });
 
         AuditLog::log('product.created', Product::class, $product->id, null, $product->toArray());
 
         return redirect()->route('products.index')->with('success', "Produk '{$product->name}' berhasil ditambahkan.");
     }
 
-    public function edit(Product $product): View
+    public function edit(Request $request, Product $product): View
     {
+        $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
         $categories = Category::orderBy('name')->get();
         $brands = Brand::orderBy('name')->get();
         $units = Unit::orderBy('name')->get();
-        $product->load(['variants', 'stocks']);
+        $product->load([
+            'variants',
+            'stocks' => fn ($q) => $q->where('outlet_id', $outletId),
+        ]);
 
         return view('products.edit', compact('product', 'categories', 'brands', 'units'));
     }
@@ -185,6 +221,11 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'is_active' => 'boolean',
+            'variants' => 'nullable|array',
+            'variants.*.id' => 'required|integer|exists:product_variants,id',
+            'variants.*.name' => 'required|string|max:255',
+            'variants.*.additional_price' => 'required|numeric|min:0',
+            'variants.*.cogs' => 'nullable|numeric|min:0',
         ]);
 
         $validated['slug'] = Str::slug($validated['name']);
@@ -199,10 +240,27 @@ class ProductController extends Controller
             unset($validated['image']);
         }
 
-        $oldData = $product->toArray();
-        $product->update($validated);
+        unset($validated['variants']);
 
-        AuditLog::log('product.updated', Product::class, $product->id, $oldData, $product->toArray());
+        $oldData = $product->toArray();
+
+        DB::transaction(function () use ($request, $product, $validated) {
+            $product->update($validated);
+
+            if ($product->has_variant && ! empty($request->variants)) {
+                foreach ($request->variants as $variantData) {
+                    ProductVariant::where('product_id', $product->id)
+                        ->where('id', $variantData['id'])
+                        ->update([
+                            'name' => $variantData['name'],
+                            'additional_price' => $variantData['additional_price'] ?? 0,
+                            'cogs' => $variantData['cogs'] ?? $product->cogs,
+                        ]);
+                }
+            }
+        });
+
+        AuditLog::log('product.updated', Product::class, $product->id, $oldData, $product->fresh()->toArray());
 
         return redirect()->route('products.index')->with('success', "Produk '{$product->name}' berhasil diperbarui.");
     }

@@ -358,4 +358,42 @@ class PosEnterpriseTest extends TestCase
         $this->assertNull($product->fresh()->image);
         $this->assertFalse(File::exists(public_path($oldImagePath)));
     }
+
+    public function test_pos_products_endpoint_syncs_with_catalog_and_stock_updates(): void
+    {
+        $category = Category::first();
+
+        $this->actingAs($this->admin)->post('/products', [
+            'name' => 'Amplang Sync Test',
+            'category_id' => $category->id,
+            'sku' => 'SYNC-TEST-001',
+            'cogs' => 15000,
+            'selling_price' => 30000,
+            'initial_stock' => 25,
+        ])->assertRedirect(route('products.index'));
+
+        $product = Product::where('sku', 'SYNC-TEST-001')->firstOrFail();
+
+        $posRes = $this->actingAs($this->cashier)->getJson('/pos/products');
+        $posRes->assertStatus(200);
+        $item = collect($posRes->json('products'))->firstWhere('sku', 'SYNC-TEST-001');
+
+        $this->assertNotNull($item);
+        $this->assertEquals(25, $item['total_stock']);
+        $this->assertEquals(30000, $item['selling_price']);
+
+        $this->actingAs($this->admin)->put('/products/'.$product->id, [
+            'name' => 'Amplang Sync Updated',
+            'category_id' => $category->id,
+            'sku' => 'SYNC-TEST-001',
+            'cogs' => 15000,
+            'selling_price' => 35000,
+            'is_active' => 1,
+        ])->assertRedirect(route('products.index'));
+
+        $posRes2 = $this->actingAs($this->cashier)->getJson('/pos/products');
+        $item2 = collect($posRes2->json('products'))->firstWhere('sku', 'SYNC-TEST-001');
+        $this->assertEquals('Amplang Sync Updated', $item2['name']);
+        $this->assertEquals(35000, $item2['selling_price']);
+    }
 }

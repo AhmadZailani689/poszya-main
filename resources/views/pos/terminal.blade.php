@@ -82,7 +82,12 @@
                     <h3 class="font-extrabold text-slate-900 text-xs tracking-tight flex items-center gap-1.5">
                         <i class="fa-solid fa-list text-pastel-mint-600"></i> Pilihan Kategori
                     </h3>
-                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Katalog</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" @click="refreshProducts()" title="Sinkronkan Katalog & Stok" class="text-[10px] text-slate-400 hover:text-[#3B683A] font-bold transition">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                        </button>
+                        <a href="{{ route('products.index') }}" class="text-[9px] font-bold text-slate-400 hover:text-slate-700 uppercase tracking-wider">Katalog</a>
+                    </div>
                 </div>
 
                 <div class="space-y-1.5 flex-1">
@@ -199,7 +204,7 @@
                             <div
                                 @click="handleProductClick(product)"
                                 class="cute-card-interactive p-4 flex flex-col justify-between cursor-pointer group relative select-none active:scale-95"
-                                :class="{'opacity-50 grayscale cursor-not-allowed': product.stock <= 0 && !product.has_variant}"
+                                :class="{'opacity-50 grayscale cursor-not-allowed': product.total_stock <= 0}"
                             >
                                 <div>
                                     <!-- Thumbnail Box with FontAwesome Icon or Custom Image -->
@@ -212,18 +217,16 @@
                                         </template>
 
                                         <!-- Top-right stock/variant badge -->
-                                        <div class="absolute top-2 right-2">
+                                        <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
+                                            <span
+                                                :class="product.total_stock > 5 ? 'bg-pastel-mint-100 text-pastel-mint-900 border-pastel-mint-200' : (product.total_stock > 0 ? 'bg-pastel-peach-100 text-pastel-peach-900 border-pastel-peach-200' : 'bg-pastel-coral-100 text-pastel-coral-900 border-pastel-coral-200')"
+                                                class="cute-pill text-[9px] border shadow-xs font-bold"
+                                            >
+                                                • <span x-text="product.total_stock"></span> <span x-text="product.unit_symbol || 'pcs'"></span>
+                                            </span>
                                             <template x-if="product.has_variant">
-                                                <span class="cute-pill bg-pastel-lavender-100 text-pastel-lavender-900 border border-pastel-lavender-200 text-[9px] shadow-xs font-bold">
-                                                    Varian
-                                                </span>
-                                            </template>
-                                            <template x-if="!product.has_variant">
-                                                <span
-                                                    :class="product.stock > 5 ? 'bg-pastel-mint-100 text-pastel-mint-900 border-pastel-mint-200' : (product.stock > 0 ? 'bg-pastel-peach-100 text-pastel-peach-900 border-pastel-peach-200' : 'bg-pastel-coral-100 text-pastel-coral-900 border-pastel-coral-200')"
-                                                    class="cute-pill text-[9px] border shadow-xs font-bold"
-                                                >
-                                                    • <span x-text="product.stock"></span> pcs
+                                                <span class="cute-pill bg-pastel-lavender-100 text-pastel-lavender-900 border border-pastel-lavender-200 text-[8px] shadow-xs font-bold">
+                                                    <span x-text="product.variants.length"></span> Varian
                                                 </span>
                                             </template>
                                         </div>
@@ -569,13 +572,16 @@
                 <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
                     <template x-for="variant in selectedProductForVariant?.variants" :key="variant.id">
                         <div
-                            @click="selectVariant(variant)"
-                            class="p-3.5 border border-slate-100 rounded-2xl flex items-center justify-between hover:border-pastel-mint-400 hover:bg-pastel-mint-50/50 cursor-pointer transition shadow-xs active:scale-95"
+                            @click="variant.stock > 0 ? selectVariant(variant) : null"
+                            :class="variant.stock > 0 ? 'hover:border-pastel-mint-400 hover:bg-pastel-mint-50/50 cursor-pointer active:scale-95' : 'opacity-50 grayscale cursor-not-allowed bg-slate-50'"
+                            class="p-3.5 border border-slate-100 rounded-2xl flex items-center justify-between transition shadow-xs"
                         >
                             <div>
                                 <div class="font-extrabold text-xs text-slate-900" x-text="variant.name"></div>
                                 <div class="text-[10px] text-slate-400 font-mono" x-text="variant.sku"></div>
-                                <div class="text-[10px] text-pastel-mint-700 font-bold mt-0.5">Sisa Stok: <span x-text="variant.stock"></span></div>
+                                <div class="text-[10px] font-bold mt-0.5" :class="variant.stock > 0 ? 'text-pastel-mint-700' : 'text-rose-600'">
+                                    Sisa Stok: <span x-text="variant.stock"></span>
+                                </div>
                             </div>
                             <div class="text-xs font-black text-slate-900" x-text="formatCurrency(variant.final_price)"></div>
                         </div>
@@ -990,6 +996,17 @@
 
                 init() {
                     this.fetchParkedOrders();
+                    window.addEventListener('focus', () => this.refreshProducts());
+                },
+
+                async refreshProducts() {
+                    try {
+                        const res = await fetch('/pos/products', { headers: { 'Accept': 'application/json' } });
+                        const data = await res.json();
+                        if (res.ok && data.products) {
+                            this.products = data.products;
+                        }
+                    } catch (e) {}
                 },
 
                 // Immersive Web Audio API Synth FX (Zero External Assets Needed!)
@@ -1126,6 +1143,12 @@
                     if (!this.shift) {
                         this.playAudioFx('warn');
                         this.modals.openShift = true;
+                        return;
+                    }
+
+                    if (Number(product.total_stock) <= 0) {
+                        this.playAudioFx('warn');
+                        alert('Stok untuk ' + product.name + ' sedang habis!');
                         return;
                     }
 
@@ -1368,6 +1391,7 @@
                         this.modals.payment = false;
                         this.modals.receipt = true;
                         this.clearCart();
+                        this.refreshProducts();
                     } catch (e) {
                         this.playAudioFx('warn');
                         alert(e.message);
@@ -1559,6 +1583,7 @@
 
                         this.playAudioFx('warn');
                         this.modals.voidConfirm = false;
+                        this.refreshProducts();
                         alert(data.message);
                     } catch (e) {
                         this.playAudioFx('warn');

@@ -13,6 +13,10 @@
                 <p class="text-xs text-slate-400 mt-0.5">Kelola seluruh produk, varian rasa/ukuran, modal HPP produk, dan cetak label barcode siap tempel.</p>
             </div>
             <div class="flex items-center gap-2">
+                <a href="{{ route('pos.terminal') }}" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-full text-xs font-black shadow-xs transition flex items-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-cash-register text-[#3B683A] text-xs"></i>
+                    <span>Buka Meja Kasir</span>
+                </a>
                 <a href="{{ route('products.create') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
                     <i class="fa-solid fa-plus text-xs"></i>
                     <span>+ Tambah Menu Baru</span>
@@ -108,6 +112,18 @@
                                     <span class="cute-pill {{ $stock > 5 ? 'bg-pastel-mint-100 text-pastel-mint-900 border-pastel-mint-200' : ($stock > 0 ? 'bg-pastel-peach-100 text-pastel-peach-900 border-pastel-peach-200' : 'bg-pastel-coral-100 text-pastel-coral-900 border-pastel-coral-200') }} border text-[10px] font-bold">
                                         • {{ $stock }} {{ $p->unit?->symbol ?? 'pcs' }}
                                     </span>
+                                    @if ($p->has_variant && $p->variants->isNotEmpty())
+                                        <div class="mt-1.5 flex flex-wrap justify-center gap-1">
+                                            @foreach ($p->variants as $v)
+                                                @php
+                                                    $vStock = $p->stocks->where('variant_id', $v->id)->first()?->stock ?? 0;
+                                                @endphp
+                                                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
+                                                    {{ $v->name }}: <strong class="{{ $vStock > 0 ? 'text-slate-900' : 'text-rose-600' }}">{{ $vStock }}</strong>
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </td>
                                 <td class="py-3.5 px-4 text-center">
                                     @if ($p->is_active)
@@ -118,6 +134,9 @@
                                 </td>
                                 <td class="py-3.5 px-5 text-right">
                                     <div class="flex items-center justify-end gap-1.5">
+                                        <a href="{{ route('inventory.movements', ['product_id' => $p->id]) }}" title="Kartu Stok" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-sky-100 text-slate-600 hover:text-pastel-sky-800 flex items-center justify-center transition shadow-xs active:scale-90">
+                                            <i class="fa-solid fa-clock-rotate-left text-xs"></i>
+                                        </a>
                                         <a href="{{ route('products.barcode', $p->id) }}" target="_blank" title="Cetak Barcode Label" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-peach-100 text-slate-600 hover:text-pastel-peach-800 flex items-center justify-center transition shadow-xs active:scale-90">
                                             <i class="fa-solid fa-barcode text-xs"></i>
                                         </a>

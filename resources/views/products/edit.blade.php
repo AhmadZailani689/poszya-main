@@ -135,6 +135,49 @@
                 </div>
             </div>
 
+            @if ($product->has_variant && $product->variants->isNotEmpty())
+                <div class="space-y-3 pt-2">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Varian Menu & Harga Tambahan</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Perubahan harga & nama varian langsung tersinkron ke Meja Kasir.</p>
+                        </div>
+                        <a href="{{ route('inventory.adjustment') }}" class="text-[11px] font-bold text-[#3B683A] hover:underline">
+                            Atur Stok Varian →
+                        </a>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        @foreach ($product->variants as $idx => $variant)
+                            @php
+                                $vStock = $product->stocks->where('variant_id', $variant->id)->first()?->stock ?? 0;
+                            @endphp
+                            <div class="p-3.5 bg-slate-50/70 border border-slate-200/80 rounded-2xl grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                                <input type="hidden" name="variants[{{ $idx }}][id]" value="{{ $variant->id }}">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Nama Varian *</label>
+                                    <input type="text" name="variants[{{ $idx }}][name]" value="{{ old("variants.{$idx}.name", $variant->name) }}" required class="cute-input py-1.5 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Modal HPP</label>
+                                    <input type="number" name="variants[{{ $idx }}][cogs]" value="{{ old("variants.{$idx}.cogs", $variant->cogs) }}" min="0" class="cute-input py-1.5 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Harga Tambahan (+)</label>
+                                    <input type="number" name="variants[{{ $idx }}][additional_price]" value="{{ old("variants.{$idx}.additional_price", $variant->additional_price) }}" min="0" required class="cute-input py-1.5 text-xs">
+                                </div>
+                                <div class="flex items-center justify-between sm:justify-end gap-2 pb-1">
+                                    <span class="text-[10px] font-mono text-slate-400">{{ $variant->sku }}</span>
+                                    <span class="cute-pill {{ $vStock > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700' }} text-[10px] font-bold">
+                                        Stok: {{ $vStock }}
+                                    </span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             <!-- Description -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi / Catatan Menu</label>

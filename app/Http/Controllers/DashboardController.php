@@ -50,8 +50,12 @@ class DashboardController extends Controller
             ->where('payment_status', 'paid');
         $monthRevenue = (float) $monthOrders->sum('total');
 
-        // Low stock count
+        // Low stock count (exclude ghost parent rows for variant products)
         $lowStockCount = ProductStock::where('outlet_id', $outletId)
+            ->where(function ($q) {
+                $q->whereNotNull('variant_id')
+                    ->orWhereHas('product', fn ($p) => $p->where('has_variant', false));
+            })
             ->whereRaw('stock <= min_stock')
             ->count();
 

@@ -66,7 +66,9 @@
                     <tbody class="divide-y divide-slate-100 font-medium">
                         @forelse ($products as $p)
                             @php
-                                $stock = $p->stocks->first()?->stock ?? 0;
+                                $stock = $p->has_variant
+                                    ? $p->stocks->whereNotNull('variant_id')->sum('stock')
+                                    : ($p->stocks->whereNull('variant_id')->first()?->stock ?? 0);
                             @endphp
                             <tr class="hover:bg-slate-50/50 transition">
                                 <td class="py-3.5 px-5">
@@ -99,13 +101,9 @@
                                     Rp {{ number_format($p->selling_price, 0, ',', '.') }}
                                 </td>
                                 <td class="py-3.5 px-4 text-center">
-                                    @if ($p->has_variant)
-                                        <span class="cute-pill bg-slate-100 text-slate-700 text-[10px] font-bold">Cek Varian</span>
-                                    @else
-                                        <span class="cute-pill {{ $stock > 5 ? 'bg-pastel-mint-100 text-pastel-mint-900 border-pastel-mint-200' : ($stock > 0 ? 'bg-pastel-peach-100 text-pastel-peach-900 border-pastel-peach-200' : 'bg-pastel-coral-100 text-pastel-coral-900 border-pastel-coral-200') }} border text-[10px] font-bold">
-                                            • {{ $stock }} {{ $p->unit?->symbol ?? 'pcs' }}
-                                        </span>
-                                    @endif
+                                    <span class="cute-pill {{ $stock > 5 ? 'bg-pastel-mint-100 text-pastel-mint-900 border-pastel-mint-200' : ($stock > 0 ? 'bg-pastel-peach-100 text-pastel-peach-900 border-pastel-peach-200' : 'bg-pastel-coral-100 text-pastel-coral-900 border-pastel-coral-200') }} border text-[10px] font-bold">
+                                        • {{ $stock }} {{ $p->unit?->symbol ?? 'pcs' }}
+                                    </span>
                                 </td>
                                 <td class="py-3.5 px-4 text-center">
                                     @if ($p->is_active)

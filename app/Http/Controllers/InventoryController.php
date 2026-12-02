@@ -24,7 +24,13 @@ class InventoryController extends Controller
     {
         $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
 
+        $validStockScope = function ($q) {
+            $q->whereNotNull('variant_id')
+                ->orWhereHas('product', fn ($p) => $p->where('has_variant', false));
+        };
+
         $stocks = ProductStock::where('outlet_id', $outletId)
+            ->where($validStockScope)
             ->with(['product.category', 'variant'])
             ->when($request->filled('low_stock'), function ($q) {
                 $q->whereRaw('stock <= min_stock');
@@ -39,6 +45,7 @@ class InventoryController extends Controller
 
         // Low stock count
         $lowStockTotal = ProductStock::where('outlet_id', $outletId)
+            ->where($validStockScope)
             ->whereRaw('stock <= min_stock')
             ->count();
 
@@ -142,6 +149,13 @@ class InventoryController extends Controller
             $variantId = $request->filled('variant_id') ? (int) $request->variant_id : null;
             $qty = (int) $request->quantity;
             $isAdd = ($request->type === 'adjustment_add');
+
+            $product = Product::findOrFail($productId);
+            if ($product->has_variant && is_null($variantId)) {
+                throw ValidationException::withMessages([
+                    'product_id' => 'Produk ini memiliki varian. Silakan pilih varian produk terlebih dahulu.',
+                ]);
+            }
 
             $stock = ProductStock::where('product_id', $productId)
                 ->where('variant_id', $variantId)

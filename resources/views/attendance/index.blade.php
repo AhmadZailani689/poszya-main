@@ -131,12 +131,81 @@
                     </div>
 
                     @if ($todayAttendance)
-                        <div class="text-left sm:text-right text-xs">
-                            <div class="text-slate-500">Jam Masuk: <strong class="text-slate-900">{{ $todayAttendance->clock_in_time }}</strong></div>
-                            <div class="text-slate-500 mt-0.5">Jam Pulang: <strong class="text-slate-900">{{ $todayAttendance->clock_out_time ?? '-' }}</strong></div>
+                        <div class="flex items-center gap-4">
+                            @if ($todayAttendance->clock_in_selfie || $todayAttendance->clock_out_selfie)
+                                <div class="flex -space-x-2">
+                                    @if ($todayAttendance->clock_in_selfie)
+                                        @php $inSrc = str_starts_with($todayAttendance->clock_in_selfie, 'data:') ? $todayAttendance->clock_in_selfie : asset($todayAttendance->clock_in_selfie); @endphp
+                                        <button type="button" @click="previewPhoto = @js($inSrc)" title="Lihat Selfie Masuk" class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-emerald-500 shadow-xs hover:scale-105 transition">
+                                            <img src="{{ $inSrc }}" alt="Selfie Masuk" class="w-full h-full object-cover">
+                                        </button>
+                                    @endif
+                                    @if ($todayAttendance->clock_out_selfie)
+                                        @php $outSrc = str_starts_with($todayAttendance->clock_out_selfie, 'data:') ? $todayAttendance->clock_out_selfie : asset($todayAttendance->clock_out_selfie); @endphp
+                                        <button type="button" @click="previewPhoto = @js($outSrc)" title="Lihat Selfie Pulang" class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-rose-400 shadow-xs hover:scale-105 transition">
+                                            <img src="{{ $outSrc }}" alt="Selfie Pulang" class="w-full h-full object-cover">
+                                        </button>
+                                    @endif
+                                </div>
+                            @endif
+                            <div class="text-left sm:text-right text-xs">
+                                <div class="text-slate-500">Jam Masuk: <strong class="text-slate-900">{{ $todayAttendance->clock_in_time }}</strong></div>
+                                <div class="text-slate-500 mt-0.5">Jam Pulang: <strong class="text-slate-900">{{ $todayAttendance->clock_out_time ?? '-' }}</strong></div>
+                            </div>
                         </div>
                     @endif
                 </div>
+
+                @if ($canViewTeam && $scope === 'team')
+                    <!-- Today's Member Selfie Status Grid (Admin, Supervisor, Kasir) -->
+                    <div class="cute-card p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">
+                                Status Absen Selfie Hari Ini (Admin, Supervisor & Kasir)
+                            </h4>
+                            <span class="text-[11px] font-bold text-slate-400">{{ $now->format('d/m/Y') }}</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            @foreach ($outletUsers->filter(fn ($u) => $u->hasAnyRole(['admin', 'supervisor', 'cashier'])) as $member)
+                                @php
+                                    $memberAtt = $todayTeamAttendances->get($member->id);
+                                    $memberRole = $member->roles->pluck('name')->first() ?? 'staff';
+                                    $memberInSrc = $memberAtt?->clock_in_selfie
+                                        ? (str_starts_with($memberAtt->clock_in_selfie, 'data:') ? $memberAtt->clock_in_selfie : asset($memberAtt->clock_in_selfie))
+                                        : null;
+                                @endphp
+                                <div class="p-3 rounded-2xl border {{ $memberAtt ? 'bg-emerald-50/50 border-emerald-200/80' : 'bg-slate-50/70 border-slate-200/70' }} flex items-center justify-between gap-2.5">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        @if ($memberInSrc)
+                                            <button type="button" @click="previewPhoto = @js($memberInSrc)" class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-emerald-500 shrink-0 hover:scale-105 transition">
+                                                <img src="{{ $memberInSrc }}" alt="{{ $member->name }}" class="w-full h-full object-cover">
+                                            </button>
+                                        @else
+                                            <div class="w-10 h-10 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs shrink-0">
+                                                {{ strtoupper(substr($member->name, 0, 1)) }}
+                                            </div>
+                                        @endif
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-extrabold text-slate-900 truncate">{{ $member->name }}</div>
+                                            <div class="text-[10px] font-bold uppercase text-slate-400">{{ $memberRole }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        @if ($memberAtt)
+                                            <span class="cute-pill bg-emerald-100 text-emerald-800 text-[9px] font-black">
+                                                <i class="fa-solid fa-camera mr-1"></i>
+                                                {{ $memberAtt->clock_in_selfie ? 'Selfie OK' : 'Sudah Absen' }}
+                                            </span>
+                                            <div class="text-[10px] font-mono font-bold text-slate-600 mt-0.5">{{ $memberAtt->clock_in_time }}</div>
+                                        @else
+                                            <span class="cute-pill bg-amber-100 text-amber-800 text-[9px] font-black">Belum Absen</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
 
                 <!-- Attendance Log Table Card -->
                 <div class="cute-card overflow-hidden">
@@ -184,12 +253,21 @@
                                     <th class="py-3.5 px-4">Karyawan</th>
                                     <th class="py-3.5 px-4">Clock-In</th>
                                     <th class="py-3.5 px-4">Clock-Out</th>
+                                    <th class="py-3.5 px-4 text-center">Selfie</th>
                                     <th class="py-3.5 px-4 text-center">Status</th>
                                     <th class="py-3.5 px-5">Catatan</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 font-medium">
                                 @forelse ($attendances as $att)
+                                    @php
+                                        $inSelfie = $att->clock_in_selfie
+                                            ? (str_starts_with($att->clock_in_selfie, 'data:') ? $att->clock_in_selfie : asset($att->clock_in_selfie))
+                                            : null;
+                                        $outSelfie = $att->clock_out_selfie
+                                            ? (str_starts_with($att->clock_out_selfie, 'data:') ? $att->clock_out_selfie : asset($att->clock_out_selfie))
+                                            : null;
+                                    @endphp
                                     <tr class="hover:bg-slate-50/50 transition">
                                         <td class="py-3.5 px-5">{{ $att->date->format('d/m/Y') }}</td>
                                         <td class="py-3.5 px-4">
@@ -197,11 +275,32 @@
                                                 <div class="w-7 h-7 rounded-full bg-pastel-peach-200 text-slate-800 flex items-center justify-center font-bold text-xs shadow-xs">
                                                     {{ strtoupper(substr($att->user->name, 0, 1)) }}
                                                 </div>
-                                                <span class="font-extrabold text-slate-900">{{ $att->user->name }}</span>
+                                                <div>
+                                                    <span class="font-extrabold text-slate-900 block">{{ $att->user->name }}</span>
+                                                    <span class="text-[9px] uppercase font-bold text-slate-400">{{ $att->user->roles->pluck('name')->first() ?? 'Staff' }}</span>
+                                                </div>
                                             </div>
                                         </td>
                                         <td class="py-3.5 px-4 font-mono font-bold text-pastel-mint-800">{{ $att->clock_in_time }}</td>
                                         <td class="py-3.5 px-4 font-mono font-bold text-pastel-coral-800">{{ $att->clock_out_time ?? '-' }}</td>
+                                        <td class="py-3.5 px-4 text-center">
+                                            @if ($inSelfie || $outSelfie)
+                                                <div class="inline-flex items-center gap-1.5">
+                                                    @if ($inSelfie)
+                                                        <button type="button" @click="previewPhoto = @js($inSelfie)" title="Selfie Masuk" class="w-8 h-8 rounded-full overflow-hidden ring-2 ring-emerald-400 hover:scale-110 transition">
+                                                            <img src="{{ $inSelfie }}" alt="Selfie Masuk" class="w-full h-full object-cover">
+                                                        </button>
+                                                    @endif
+                                                    @if ($outSelfie)
+                                                        <button type="button" @click="previewPhoto = @js($outSelfie)" title="Selfie Pulang" class="w-8 h-8 rounded-full overflow-hidden ring-2 ring-rose-300 hover:scale-110 transition">
+                                                            <img src="{{ $outSelfie }}" alt="Selfie Pulang" class="w-full h-full object-cover">
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            @else
+                                                <span class="text-[10px] text-slate-400">-</span>
+                                            @endif
+                                        </td>
                                         <td class="py-3.5 px-4 text-center">
                                             <span class="cute-pill text-[10px] uppercase {{ $att->status === 'present' ? 'bg-pastel-mint-100 text-pastel-mint-800' : 'bg-pastel-peach-100 text-pastel-peach-800' }}">
                                                 {{ $att->status === 'present' ? 'Tepat Waktu' : 'Terlambat' }}
@@ -211,7 +310,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="py-8 text-center text-slate-400">
+                                        <td colspan="7" class="py-8 text-center text-slate-400">
                                             <div class="w-12 h-12 rounded-full bg-pastel-mint-100 text-pastel-mint-700 flex items-center justify-center text-xl mx-auto mb-2">
                                                 <i class="fa-solid fa-camera"></i>
                                             </div>
@@ -234,6 +333,19 @@
 
         </div>
 
+        <!-- Selfie Lightbox Modal -->
+        <div x-show="previewPhoto" x-cloak @click="previewPhoto = null" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+            <div @click.stop class="bg-white rounded-3xl p-4 max-w-md w-full shadow-cute-lg space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-black text-slate-800">Bukti Foto Selfie Presensi</span>
+                    <button type="button" @click="previewPhoto = null" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+                <img :src="previewPhoto" alt="Foto Selfie Presensi" class="w-full rounded-2xl object-cover">
+            </div>
+        </div>
+
     </div>
 
     <!-- Alpine Camera & Geolocation Script -->
@@ -244,6 +356,7 @@
                 isStreaming: false,
                 photoCaptured: false,
                 photoData: '',
+                previewPhoto: null,
                 lat: null,
                 lng: null,
 
@@ -296,6 +409,11 @@
                 },
 
                 captureBeforeSubmit(e) {
+                    const form = e.target;
+                    const selfieInput = form.querySelector('input[name="selfie_image"]');
+                    const latInput = form.querySelector('input[name="latitude"]');
+                    const lngInput = form.querySelector('input[name="longitude"]');
+
                     if (this.isStreaming) {
                         const video = this.$refs.video;
                         const canvas = this.$refs.canvas;
@@ -305,7 +423,10 @@
                         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
                         this.photoData = canvas.toDataURL('image/jpeg', 0.8);
                         this.photoCaptured = true;
+                        if (selfieInput) selfieInput.value = this.photoData;
                     }
+                    if (latInput) latInput.value = this.lat ?? '';
+                    if (lngInput) lngInput.value = this.lng ?? '';
                 }
             };
         }

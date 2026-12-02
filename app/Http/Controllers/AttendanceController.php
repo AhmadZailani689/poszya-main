@@ -9,6 +9,8 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AttendanceController extends Controller
@@ -45,7 +47,14 @@ class AttendanceController extends Controller
 
         $attendances = $query->paginate(15)->withQueryString();
         $outletUsers = $canViewTeam
-            ? User::where('outlet_id', $outletId)->where('is_active', true)->orderBy('name')->get()
+            ? User::where('outlet_id', $outletId)->where('is_active', true)->with('roles')->orderBy('name')->get()
+            : collect();
+
+        $todayTeamAttendances = $canViewTeam
+            ? Attendance::where('outlet_id', $outletId)
+                ->whereDate('date', $today)
+                ->get()
+                ->keyBy('user_id')
             : collect();
 
         return view('attendance.index', compact(
@@ -56,7 +65,8 @@ class AttendanceController extends Controller
             'canViewTeam',
             'scope',
             'outletUsers',
-            'selectedUserId'
+            'selectedUserId',
+            'todayTeamAttendances'
         ));
     }
 
@@ -95,7 +105,7 @@ class AttendanceController extends Controller
             'outlet_id' => $outletId,
             'date' => $today,
             'clock_in_time' => $now->format('H:i:s'),
-            'clock_in_selfie' => $request->selfie_image,
+            'clock_in_selfie' => $this->saveSelfieImage($request->selfie_image),
             'clock_in_lat' => $request->latitude,
             'clock_in_lng' => $request->longitude,
             'status' => $status,
@@ -140,7 +150,7 @@ class AttendanceController extends Controller
 
         $attendance->update([
             'clock_out_time' => $now->format('H:i:s'),
-            'clock_out_selfie' => $request->selfie_image,
+            'clock_out_selfie' => $this->saveSelfieImage($request->selfie_image),
             'clock_out_lat' => $request->latitude,
             'clock_out_lng' => $request->longitude,
             'notes' => $attendance->notes.($request->notes ? " | Out: {$request->notes}" : ''),
@@ -149,5 +159,30 @@ class AttendanceController extends Controller
         AuditLog::log('attendance.clock_out', Attendance::class, $attendance->id);
 
         return back()->with('success', 'Presensi Pulang (Clock-Out) berhasil dicatat pada '.$now->format('H:i:s').'.');
+    }
+
+    private function saveSelfieImage(?string $dataUri): ?string
+    {
+        if (! $dataUri || ! str_starts_with($dataUri, 'data:image/')) {
+            return null;
+        }
+
+        if (! preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/', $dataUri, $matches)) {
+            return null;
+        }
+
+        $binary = base64_decode($matches[2], true);
+        if ($binary === false || $binary === '') {
+            return null;
+        }
+
+        $dir = public_path('uploads/attendances');
+        File::ensureDirectoryExists($dir);
+
+        $ext = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
+        $filename = Str::uuid().'.'.$ext;
+        File::put($dir.DIRECTORY_SEPARATOR.$filename, $binary);
+
+        return 'uploads/attendances/'.$filename;
     }
 }

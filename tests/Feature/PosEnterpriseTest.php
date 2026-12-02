@@ -442,4 +442,27 @@ class PosEnterpriseTest extends TestCase
         $teamRes->assertSee($this->admin->name);
         $teamRes->assertSee($this->cashier->name);
     }
+
+    public function test_attendance_saves_and_displays_selfie_for_admin_supervisor_and_cashier(): void
+    {
+        $pngBase64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+        foreach ([$this->admin, $this->supervisor, $this->cashier] as $member) {
+            $this->actingAs($member)->post('/attendance/clock-in', [
+                'selfie_image' => $pngBase64,
+                'latitude' => -0.5022,
+                'longitude' => 117.1536,
+            ])->assertRedirect();
+
+            $att = Attendance::where('user_id', $member->id)->latest('id')->firstOrFail();
+            $this->assertNotNull($att->clock_in_selfie);
+            $this->assertFileExists(public_path($att->clock_in_selfie));
+
+            File::delete(public_path($att->clock_in_selfie));
+        }
+
+        $teamRes = $this->actingAs($this->admin)->get('/attendance?scope=team');
+        $teamRes->assertStatus(200);
+        $teamRes->assertSee('Selfie OK');
+    }
 }

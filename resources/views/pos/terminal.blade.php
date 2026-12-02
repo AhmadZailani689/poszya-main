@@ -352,11 +352,19 @@
                                     <span class="font-black text-slate-900 ml-1.5" x-text="'= ' + formatCurrency(item.unit_price * item.qty)"></span>
                                 </div>
 
-                                <!-- Cute Rounded Stepper -->
+                                <!-- Cute Rounded Stepper with Manual Input -->
                                 <div class="flex items-center bg-slate-50 border border-slate-200/80 rounded-full p-0.5 shadow-xs">
-                                    <button @click="decreaseQty(index)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-white rounded-full text-xs font-bold transition active:scale-90">-</button>
-                                    <span class="w-7 text-center text-xs font-black text-slate-800" x-text="item.qty"></span>
-                                    <button @click="increaseQty(index)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-white rounded-full text-xs font-bold transition active:scale-90">+</button>
+                                    <button type="button" @click="decreaseQty(index)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-white rounded-full text-xs font-bold transition active:scale-90">-</button>
+                                    <input
+                                        type="number"
+                                        min="1"
+                                        :max="getMaxStock(item)"
+                                        x-model.number="item.qty"
+                                        @change="sanitizeQty(index)"
+                                        @focus="$event.target.select()"
+                                        class="w-11 text-center text-xs font-black text-slate-800 bg-transparent border-0 p-0 focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                    >
+                                    <button type="button" @click="increaseQty(index)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-white rounded-full text-xs font-bold transition active:scale-90">+</button>
                                 </div>
                             </div>
                         </div>
@@ -1199,9 +1207,37 @@
                     }
                 },
 
+                getMaxStock(item) {
+                    const prod = this.products.find(p => p.id === item.product_id);
+                    if (!prod) return null;
+                    if (item.variant_id && prod.variants) {
+                        const v = prod.variants.find(vr => vr.id === item.variant_id);
+                        return v ? Number(v.stock) : null;
+                    }
+                    return Number(prod.stock);
+                },
+
+                sanitizeQty(idx) {
+                    let qty = parseInt(this.cart[idx].qty, 10);
+                    if (isNaN(qty) || qty < 1) {
+                        qty = 1;
+                    }
+                    const max = this.getMaxStock(this.cart[idx]);
+                    if (max !== null && max > 0 && qty > max) {
+                        qty = max;
+                        this.playAudioFx('warn');
+                    }
+                    this.cart[idx].qty = qty;
+                },
+
                 increaseQty(idx) {
+                    const max = this.getMaxStock(this.cart[idx]);
+                    if (max !== null && this.cart[idx].qty >= max) {
+                        this.playAudioFx('warn');
+                        return;
+                    }
                     this.playAudioFx('pop');
-                    this.cart[idx].qty += 1;
+                    this.cart[idx].qty = Number(this.cart[idx].qty) + 1;
                 },
 
                 decreaseQty(idx) {

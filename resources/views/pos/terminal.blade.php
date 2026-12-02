@@ -65,13 +65,6 @@
                     </div>
                 </template>
 
-                <!-- Parked Orders Button -->
-                <button @click="openParkedList()" class="relative px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 rounded-full text-xs font-bold transition border border-slate-200/80 shadow-xs flex items-center gap-1.5 active:scale-95">
-                    <i class="fa-solid fa-pause text-pastel-peach-600"></i>
-                    <span>Antrean Hold (F7)</span>
-                    <span x-show="parkedCount > 0" x-text="parkedCount" class="ml-1 px-1.5 py-0.2 bg-pastel-peach-500 text-white rounded-full text-[10px] font-bold"></span>
-                </button>
-
                 <!-- Recent Orders / Void Button -->
                 <button @click="openRecentOrders()" class="px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 rounded-full text-xs font-bold transition border border-slate-200/80 shadow-xs flex items-center gap-1.5 active:scale-95">
                     <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>

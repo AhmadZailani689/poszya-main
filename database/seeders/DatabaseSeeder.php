@@ -45,21 +45,33 @@ class DatabaseSeeder extends Seeder
 
     private function seedRolesAndPermissions(): void
     {
+        $adminPermissions = [
+            'manage outlets',
+            'manage users',
+            'manage products',
+            'manage inventory',
+            'manage promotions',
+            'manage purchase orders',
+            'access pos',
+            'void order',
+            'view reports',
+            'manage shifts',
+        ];
+
         $roles = [
-            'admin' => ['manage outlets', 'manage users', 'manage products', 'manage inventory', 'manage promotions', 'manage purchase orders', 'access pos', 'void order', 'view reports', 'manage shifts'],
-            'supervisor' => ['manage products', 'manage inventory', 'access pos', 'void order', 'view reports', 'manage shifts'],
+            'admin' => $adminPermissions,
+            'supervisor' => $adminPermissions,
             'cashier' => ['access pos', 'manage shifts'],
             'warehouse' => ['manage inventory', 'manage purchase orders'],
         ];
 
         foreach ($roles as $roleName => $perms) {
             $role = Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
+            $permModels = [];
             foreach ($perms as $permName) {
-                $perm = Permission::firstOrCreate(['name' => $permName, 'guard_name' => 'web']);
-                if (! $role->hasPermissionTo($perm)) {
-                    $role->givePermissionTo($perm);
-                }
+                $permModels[] = Permission::firstOrCreate(['name' => $permName, 'guard_name' => 'web']);
             }
+            $role->syncPermissions($permModels);
         }
     }
 

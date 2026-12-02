@@ -114,12 +114,17 @@
                 <!-- Today's Attendance Badge Card -->
                 <div class="cute-card p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Status Presensi Anda ({{ $now->copy()->locale('id')->translatedFormat('l, d F Y') }})</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Status Presensi Anda ({{ $now->copy()->locale('id')->translatedFormat('l, d F Y') }})</span>
+                            <span class="cute-pill bg-slate-100 text-slate-700 text-[10px] font-bold">
+                                <i class="fa-regular fa-clock mr-1 text-[#3B683A]"></i> Masuk ≤ 08:00 • Pulang 16:30
+                            </span>
+                        </div>
                         <h3 class="font-black text-slate-900 text-lg mt-1">
                             @if ($todayAttendance)
-                                <span class="text-pastel-mint-800 flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-pastel-mint-500"></span>
-                                    Sudah Presensi ({{ ucfirst($todayAttendance->status) }})
+                                <span class="{{ $todayAttendance->status === 'present' ? 'text-pastel-mint-800' : 'text-pastel-peach-800' }} flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full {{ $todayAttendance->status === 'present' ? 'bg-pastel-mint-500' : 'bg-pastel-peach-500' }}"></span>
+                                    Sudah Presensi ({{ $todayAttendance->status === 'present' ? 'Tepat Waktu' : 'Terlambat' }})
                                 </span>
                             @else
                                 <span class="text-pastel-peach-800 flex items-center gap-2">
@@ -282,7 +287,16 @@
                                             </div>
                                         </td>
                                         <td class="py-3.5 px-4 font-mono font-bold text-pastel-mint-800">{{ $att->clock_in_time }}</td>
-                                        <td class="py-3.5 px-4 font-mono font-bold text-pastel-coral-800">{{ $att->clock_out_time ?? '-' }}</td>
+                                        <td class="py-3.5 px-4 font-mono font-bold text-pastel-coral-800">
+                                            @if ($att->clock_out_time)
+                                                <span>{{ $att->clock_out_time }}</span>
+                                                <span class="block font-sans text-[9px] font-bold {{ substr($att->clock_out_time, 0, 5) < '16:30' ? 'text-amber-600' : 'text-emerald-700' }}">
+                                                    {{ substr($att->clock_out_time, 0, 5) < '16:30' ? 'Pulang Awal (< 16:30)' : 'Sesuai Jadwal' }}
+                                                </span>
+                                            @else
+                                                -
+                                            @endif
+                                        </td>
                                         <td class="py-3.5 px-4 text-center">
                                             @if ($inSelfie || $outSelfie)
                                                 <div class="inline-flex items-center gap-1.5">

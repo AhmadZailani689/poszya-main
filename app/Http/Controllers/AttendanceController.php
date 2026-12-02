@@ -97,8 +97,9 @@ class AttendanceController extends Controller
             return back()->with('error', 'Anda sudah melakukan clock-in hari ini.');
         }
 
-        // Determine late status (e.g. after 08:30)
-        $status = ($now->hour > 8 || ($now->hour == 8 && $now->minute > 30)) ? 'late' : 'present';
+        // Tepat waktu <= 08:00, lewat jam 08:00 (08:01+) dihitung terlambat
+        $isLate = $now->hour > 8 || ($now->hour === 8 && $now->minute > 0);
+        $status = $isLate ? 'late' : 'present';
 
         $attendance = Attendance::create([
             'user_id' => $user->id,
@@ -114,7 +115,9 @@ class AttendanceController extends Controller
 
         AuditLog::log('attendance.clock_in', Attendance::class, $attendance->id);
 
-        return back()->with('success', 'Presensi Masuk (Clock-In) berhasil dicatat pada '.$now->format('H:i:s').'.');
+        $statusLabel = $isLate ? 'Terlambat (lewat 08:00)' : 'Tepat Waktu';
+
+        return back()->with('success', "Presensi Masuk ({$statusLabel}) dicatat pada ".$now->format('H:i:s').'.');
     }
 
     /**
@@ -148,17 +151,24 @@ class AttendanceController extends Controller
             return back()->with('error', 'Anda sudah melakukan clock-out hari ini.');
         }
 
+        $scheduledEnd = $now->copy()->setTime(16, 30, 0);
+        $isEarlyLeave = $now->lt($scheduledEnd);
+        $outNote = $request->notes ?: ($isEarlyLeave ? 'Pulang sebelum jam 16:30' : 'Pulang sesuai jadwal (16:30)');
+        $combinedNotes = trim(($attendance->notes ? $attendance->notes.' | ' : '').'Out: '.$outNote);
+
         $attendance->update([
             'clock_out_time' => $now->format('H:i:s'),
             'clock_out_selfie' => $this->saveSelfieImage($request->selfie_image),
             'clock_out_lat' => $request->latitude,
             'clock_out_lng' => $request->longitude,
-            'notes' => $attendance->notes.($request->notes ? " | Out: {$request->notes}" : ''),
+            'notes' => $combinedNotes,
         ]);
 
         AuditLog::log('attendance.clock_out', Attendance::class, $attendance->id);
 
-        return back()->with('success', 'Presensi Pulang (Clock-Out) berhasil dicatat pada '.$now->format('H:i:s').'.');
+        $outLabel = $isEarlyLeave ? 'Pulang lebih awal (jadwal 16:30)' : 'Sesuai jadwal (16:30)';
+
+        return back()->with('success', "Presensi Pulang ({$outLabel}) dicatat pada ".$now->format('H:i:s').'.');
     }
 
     private function saveSelfieImage(?string $dataUri): ?string

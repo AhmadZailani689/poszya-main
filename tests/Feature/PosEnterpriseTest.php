@@ -465,4 +465,36 @@ class PosEnterpriseTest extends TestCase
         $teamRes->assertStatus(200);
         $teamRes->assertSee('Selfie OK');
     }
+
+    public function test_attendance_marks_present_at_0800_and_late_after_0800_with_1630_checkout(): void
+    {
+        $tz = $this->outlet->timezone ?? 'Asia/Makassar';
+
+        // Exactly 08:00:00 -> Tepat Waktu (present)
+        Carbon::setTestNow(Carbon::create(2026, 12, 3, 8, 0, 0, $tz));
+        $this->actingAs($this->cashier)->post('/attendance/clock-in')->assertRedirect();
+
+        $cashierAtt = Attendance::where('user_id', $this->cashier->id)
+            ->whereDate('date', '2026-12-03')
+            ->firstOrFail();
+        $this->assertEquals('present', $cashierAtt->status);
+        $this->assertEquals('08:00:00', $cashierAtt->clock_in_time);
+
+        // 08:01:00 -> Terlambat (late)
+        Carbon::setTestNow(Carbon::create(2026, 12, 3, 8, 1, 0, $tz));
+        $this->actingAs($this->supervisor)->post('/attendance/clock-in')->assertRedirect();
+
+        $supAtt = Attendance::where('user_id', $this->supervisor->id)
+            ->whereDate('date', '2026-12-03')
+            ->firstOrFail();
+        $this->assertEquals('late', $supAtt->status);
+        $this->assertEquals('08:01:00', $supAtt->clock_in_time);
+
+        // 16:30:00 -> Clock-out sesuai jadwal
+        Carbon::setTestNow(Carbon::create(2026, 12, 3, 16, 30, 0, $tz));
+        $this->actingAs($this->cashier)->post('/attendance/clock-out')->assertRedirect();
+        $this->assertEquals('16:30:00', $cashierAtt->fresh()->clock_out_time);
+
+        Carbon::setTestNow();
+    }
 }

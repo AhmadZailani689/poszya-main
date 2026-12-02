@@ -114,7 +114,7 @@
                 <!-- Today's Attendance Badge Card -->
                 <div class="cute-card p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Status Presensi Anda ({{ now()->translatedFormat('l, d F Y') }})</span>
+                        <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Status Presensi Anda ({{ $now->copy()->locale('id')->translatedFormat('l, d F Y') }})</span>
                         <h3 class="font-black text-slate-900 text-lg mt-1">
                             @if ($todayAttendance)
                                 <span class="text-pastel-mint-800 flex items-center gap-2">
@@ -223,7 +223,15 @@
 
                 updateTime() {
                     const now = new Date();
-                    this.currentTime = now.toLocaleTimeString('id-ID');
+                    const timeStr = now.toLocaleTimeString('en-GB', {
+                        timeZone: @js($timezone ?? 'Asia/Makassar'),
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: false
+                    });
+                    const tzLabel = @js(($timezone ?? 'Asia/Makassar') === 'Asia/Makassar' ? 'WITA' : (($timezone ?? '') === 'Asia/Jakarta' ? 'WIB' : 'WIT'));
+                    this.currentTime = timeStr + ' ' + tzLabel;
                 },
 
                 detectLocation() {
@@ -234,13 +242,13 @@
                                 this.lng = pos.coords.longitude;
                             },
                             err => {
-                                this.lat = -6.2088;
-                                this.lng = 106.8456;
+                                this.lat = -0.5022;
+                                this.lng = 117.1536;
                             }
                         );
                     } else {
-                        this.lat = -6.2088;
-                        this.lng = 106.8456;
+                        this.lat = -0.5022;
+                        this.lng = 117.1536;
                     }
                 },
 

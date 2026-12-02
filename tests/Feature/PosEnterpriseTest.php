@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Attendance;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Outlet;
@@ -9,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductStock;
 use App\Models\Shift;
 use App\Models\User;
+use Carbon\Carbon;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -395,5 +397,25 @@ class PosEnterpriseTest extends TestCase
         $item2 = collect($posRes2->json('products'))->firstWhere('sku', 'SYNC-TEST-001');
         $this->assertEquals('Amplang Sync Updated', $item2['name']);
         $this->assertEquals(35000, $item2['selling_price']);
+    }
+
+    public function test_attendance_clock_in_and_clock_out_use_outlet_real_timezone(): void
+    {
+        $now = Carbon::now($this->outlet->timezone ?? 'Asia/Makassar');
+
+        $this->actingAs($this->cashier)->post('/attendance/clock-in')->assertRedirect();
+
+        $attendance = Attendance::where('user_id', $this->cashier->id)
+            ->whereDate('date', $now->toDateString())
+            ->first();
+
+        $this->assertNotNull($attendance);
+        $this->assertEquals($now->toDateString(), $attendance->date->toDateString());
+        $this->assertEquals($now->format('H:i'), substr($attendance->clock_in_time, 0, 5));
+
+        $this->actingAs($this->cashier)->post('/attendance/clock-out')->assertRedirect();
+        $attendance->refresh();
+        $this->assertNotNull($attendance->clock_out_time);
+        $this->assertEquals($now->format('H:i'), substr($attendance->clock_out_time, 0, 5));
     }
 }

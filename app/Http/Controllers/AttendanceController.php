@@ -16,8 +16,11 @@ class AttendanceController extends Controller
     {
         $user = $request->user();
         $outletId = $user->outlet_id ?? Outlet::first()?->id ?? 1;
+        $outlet = Outlet::find($outletId);
+        $timezone = $outlet?->timezone ?? config('app.timezone', 'Asia/Makassar');
+        $now = Carbon::now($timezone);
+        $today = $now->toDateString();
 
-        $today = Carbon::today();
         $todayAttendance = Attendance::where('user_id', $user->id)
             ->whereDate('date', $today)
             ->first();
@@ -26,9 +29,10 @@ class AttendanceController extends Controller
         $attendances = Attendance::where('outlet_id', $outletId)
             ->with('user')
             ->latest('date')
+            ->latest('clock_in_time')
             ->paginate(15);
 
-        return view('attendance.index', compact('todayAttendance', 'attendances'));
+        return view('attendance.index', compact('todayAttendance', 'attendances', 'now', 'timezone'));
     }
 
     /**
@@ -45,7 +49,10 @@ class AttendanceController extends Controller
 
         $user = $request->user();
         $outletId = $user->outlet_id ?? Outlet::first()?->id ?? 1;
-        $today = Carbon::today();
+        $outlet = Outlet::find($outletId);
+        $timezone = $outlet?->timezone ?? config('app.timezone', 'Asia/Makassar');
+        $now = Carbon::now($timezone);
+        $today = $now->toDateString();
 
         $existing = Attendance::where('user_id', $user->id)
             ->whereDate('date', $today)
@@ -56,7 +63,6 @@ class AttendanceController extends Controller
         }
 
         // Determine late status (e.g. after 08:30)
-        $now = Carbon::now();
         $status = ($now->hour > 8 || ($now->hour == 8 && $now->minute > 30)) ? 'late' : 'present';
 
         $attendance = Attendance::create([
@@ -73,7 +79,7 @@ class AttendanceController extends Controller
 
         AuditLog::log('attendance.clock_in', Attendance::class, $attendance->id);
 
-        return back()->with('success', 'Presensi Masuk (Clock-In) berhasil dicatat.');
+        return back()->with('success', 'Presensi Masuk (Clock-In) berhasil dicatat pada '.$now->format('H:i:s').'.');
     }
 
     /**
@@ -89,13 +95,17 @@ class AttendanceController extends Controller
         ]);
 
         $user = $request->user();
-        $today = Carbon::today();
+        $outletId = $user->outlet_id ?? Outlet::first()?->id ?? 1;
+        $outlet = Outlet::find($outletId);
+        $timezone = $outlet?->timezone ?? config('app.timezone', 'Asia/Makassar');
+        $now = Carbon::now($timezone);
+        $today = $now->toDateString();
 
         $attendance = Attendance::where('user_id', $user->id)
             ->whereDate('date', $today)
             ->first();
 
-        if (!$attendance) {
+        if (! $attendance) {
             return back()->with('error', 'Belum ada catatan clock-in hari ini.');
         }
 
@@ -103,17 +113,16 @@ class AttendanceController extends Controller
             return back()->with('error', 'Anda sudah melakukan clock-out hari ini.');
         }
 
-        $now = Carbon::now();
         $attendance->update([
             'clock_out_time' => $now->format('H:i:s'),
             'clock_out_selfie' => $request->selfie_image,
             'clock_out_lat' => $request->latitude,
             'clock_out_lng' => $request->longitude,
-            'notes' => $attendance->notes . ($request->notes ? " | Out: {$request->notes}" : ''),
+            'notes' => $attendance->notes.($request->notes ? " | Out: {$request->notes}" : ''),
         ]);
 
         AuditLog::log('attendance.clock_out', Attendance::class, $attendance->id);
 
-        return back()->with('success', 'Presensi Pulang (Clock-Out) berhasil dicatat.');
+        return back()->with('success', 'Presensi Pulang (Clock-Out) berhasil dicatat pada '.$now->format('H:i:s').'.');
     }
 }

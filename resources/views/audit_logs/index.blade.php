@@ -64,13 +64,67 @@
                                 <td class="py-3.5 px-4 text-slate-500">{{ $log->outlet?->name ?? '-' }}</td>
                                 <td class="py-3.5 px-4 font-mono text-slate-400 text-[11px]">{{ $log->ip_address ?? '-' }}</td>
                                 @php
-                                    $payload = json_encode(array_filter([
-                                        'old' => $log->old_values,
-                                        'new' => $log->new_values,
-                                    ], fn ($v) => !is_null($v)));
+                                    $old = is_array($log->old_values) ? $log->old_values : [];
+                                    $new = is_array($log->new_values) ? $log->new_values : [];
+                                    $typeLabels = [
+                                        'adjustment_add' => 'Tambah Stok',
+                                        'adjustment_sub' => 'Kurangi Stok',
+                                        'write_off_expired' => 'Write-Off Expired',
+                                        'write_off_damaged' => 'Write-Off Rusak',
+                                    ];
                                 @endphp
-                                <td class="py-3.5 px-5 font-mono text-[10px] text-slate-600 max-w-xs truncate" title="{{ $payload }}">
-                                    {{ $payload ?: '-' }}
+                                <td class="py-3.5 px-5 text-[11px] text-slate-700 max-w-sm">
+                                    @if ($log->action === 'inventory.adjustment')
+                                        <div class="font-bold text-slate-900">
+                                            {{ $typeLabels[$new['type'] ?? ''] ?? 'Koreksi Stok' }}:
+                                            <span class="text-slate-500">{{ $old['stock_before'] ?? 0 }}</span>
+                                            <i class="fa-solid fa-arrow-right text-[9px] mx-1 text-slate-400"></i>
+                                            <span class="text-emerald-700">{{ $new['stock_after'] ?? 0 }}</span>
+                                        </div>
+                                        @if (! empty($new['reason']))
+                                            <div class="text-[10px] text-slate-500 mt-0.5">Alasan: {{ $new['reason'] }}</div>
+                                        @endif
+                                    @elseif ($log->action === 'shift.opened')
+                                        <div class="font-bold text-slate-800">
+                                            Buka Shift — Modal Awal: Rp {{ number_format((float) ($new['start_cash'] ?? 0), 0, ',', '.') }}
+                                        </div>
+                                    @elseif ($log->action === 'shift.closed')
+                                        <div class="font-bold text-slate-800">
+                                            Tutup Shift — Kas Sistem: Rp {{ number_format((float) ($new['expected_cash'] ?? 0), 0, ',', '.') }} |
+                                            Aktual: Rp {{ number_format((float) ($new['actual_cash'] ?? 0), 0, ',', '.') }}
+                                        </div>
+                                        <div class="text-[10px] text-slate-500 mt-0.5">
+                                            Selisih: Rp {{ number_format((float) ($new['variance'] ?? 0), 0, ',', '.') }}
+                                        </div>
+                                    @elseif ($log->action === 'order.created')
+                                        <div class="font-bold text-slate-800">
+                                            Struk {{ $new['invoice_number'] ?? '-' }} — Rp {{ number_format((float) ($new['total'] ?? 0), 0, ',', '.') }}
+                                            <span class="uppercase text-[10px] text-slate-500">({{ $new['payment_method'] ?? 'cash' }})</span>
+                                        </div>
+                                    @elseif ($log->action === 'order.void')
+                                        <div class="font-bold text-rose-700">Transaksi Dibatalkan (Void)</div>
+                                        @if (! empty($new['reason']))
+                                            <div class="text-[10px] text-slate-500 mt-0.5">Alasan: {{ $new['reason'] }}</div>
+                                        @endif
+                                    @elseif (str_starts_with($log->action, 'attendance.'))
+                                        <div class="font-semibold text-slate-600">
+                                            {{ $log->action === 'attendance.clock_in' ? 'Absen masuk berhasil dicatat' : 'Absen pulang berhasil dicatat' }}
+                                        </div>
+                                    @elseif ($log->action === 'product.deleted')
+                                        <div class="font-bold text-rose-700">
+                                            Produk dihapus: {{ $old['name'] ?? '-' }}
+                                        </div>
+                                    @elseif (! empty($new) || ! empty($old))
+                                        <div class="space-y-0.5">
+                                            @foreach ($new as $k => $v)
+                                                @if (! is_array($v))
+                                                    <div><span class="font-bold text-slate-500">{{ ucfirst(str_replace('_', ' ', $k)) }}:</span> {{ $v }}</div>
+                                                @endif
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <span class="text-slate-400">Aktivitas tercatat</span>
+                                    @endif
                                 </td>
                             </tr>
                         @empty

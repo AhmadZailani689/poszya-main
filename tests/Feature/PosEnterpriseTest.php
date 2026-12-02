@@ -258,4 +258,33 @@ class PosEnterpriseTest extends TestCase
         $response->assertRedirect(route('products.index'));
         $response->assertSessionHas('error');
     }
+
+    public function test_inventory_write_off_cannot_exceed_available_stock(): void
+    {
+        $admin = User::where('email', 'admin@poszya.com')->first();
+        $stockRow = ProductStock::where('product_id', $this->product->id)
+            ->where('outlet_id', $this->outlet->id)
+            ->whereNull('variant_id')
+            ->firstOrFail();
+
+        $available = $stockRow->stock;
+
+        $failRes = $this->actingAs($admin)->post('/inventory/adjustment', [
+            'product_id' => $this->product->id,
+            'type' => 'write_off_expired',
+            'quantity' => $available + 10,
+            'reason' => 'Tes melebihi stok',
+        ]);
+        $failRes->assertSessionHasErrors('quantity');
+        $this->assertEquals($available, $stockRow->fresh()->stock);
+
+        $okRes = $this->actingAs($admin)->post('/inventory/adjustment', [
+            'product_id' => $this->product->id,
+            'type' => 'write_off_expired',
+            'quantity' => 2,
+            'reason' => 'Barang expired sesuai stok',
+        ]);
+        $okRes->assertRedirect(route('inventory.index'));
+        $this->assertEquals($available - 2, $stockRow->fresh()->stock);
+    }
 }

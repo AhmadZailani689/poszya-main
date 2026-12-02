@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class InventoryController extends Controller
@@ -80,11 +81,44 @@ class InventoryController extends Controller
     /**
      * Show Stock Adjustment / Write-Off Form
      */
-    public function createAdjustment(): View
+    public function createAdjustment(Request $request): View
     {
-        $products = Product::where('is_active', true)->with('variants')->orderBy('name')->get();
+        $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
 
-        return view('inventory.adjustment', compact('products'));
+        $products = Product::where('is_active', true)
+            ->with([
+                'variants',
+                'stocks' => fn ($q) => $q->where('outlet_id', $outletId),
+            ])
+            ->orderBy('name')
+            ->get();
+
+        $stockItems = [];
+        foreach ($products as $product) {
+            if ($product->has_variant && $product->variants->isNotEmpty()) {
+                foreach ($product->variants as $variant) {
+                    $qty = (int) ($product->stocks->where('variant_id', $variant->id)->first()?->stock ?? 0);
+                    $stockItems[] = [
+                        'key' => $product->id.'-'.$variant->id,
+                        'product_id' => $product->id,
+                        'variant_id' => $variant->id,
+                        'label' => "{$product->name} ({$variant->name}) — SKU: {$variant->sku}",
+                        'stock' => $qty,
+                    ];
+                }
+            } else {
+                $qty = (int) ($product->stocks->whereNull('variant_id')->first()?->stock ?? 0);
+                $stockItems[] = [
+                    'key' => $product->id.'-0',
+                    'product_id' => $product->id,
+                    'variant_id' => null,
+                    'label' => "{$product->name} — SKU: {$product->sku}",
+                    'stock' => $qty,
+                ];
+            }
+        }
+
+        return view('inventory.adjustment', compact('products', 'stockItems'));
     }
 
     /**
@@ -104,24 +138,48 @@ class InventoryController extends Controller
         $user = $request->user();
 
         DB::transaction(function () use ($request, $outletId, $user) {
-            $productId = $request->product_id;
-            $variantId = $request->variant_id;
+            $productId = (int) $request->product_id;
+            $variantId = $request->filled('variant_id') ? (int) $request->variant_id : null;
             $qty = (int) $request->quantity;
+            $isAdd = ($request->type === 'adjustment_add');
 
-            $stock = ProductStock::firstOrCreate(
-                ['product_id' => $productId, 'variant_id' => $variantId, 'outlet_id' => $outletId],
-                ['stock' => 0, 'min_stock' => 5]
-            );
+            $stock = ProductStock::where('product_id', $productId)
+                ->where('variant_id', $variantId)
+                ->where('outlet_id', $outletId)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $isAdd) {
+                $available = $stock ? (int) $stock->stock : 0;
+                if ($available <= 0) {
+                    throw ValidationException::withMessages([
+                        'quantity' => 'Stok barang saat ini 0, tidak dapat dilakukan penarikan atau write-off.',
+                    ]);
+                }
+                if ($qty > $available) {
+                    throw ValidationException::withMessages([
+                        'quantity' => "Jumlah penarikan/write-off ({$qty}) melebihi stok tersedia ({$available}).",
+                    ]);
+                }
+            }
+
+            if (! $stock) {
+                $stock = ProductStock::create([
+                    'product_id' => $productId,
+                    'variant_id' => $variantId,
+                    'outlet_id' => $outletId,
+                    'stock' => 0,
+                    'min_stock' => 5,
+                ]);
+            }
 
             $stockBefore = $stock->stock;
-            $isAdd = ($request->type === 'adjustment_add');
 
             if ($isAdd) {
                 $stock->increment('stock', $qty);
                 $movementType = 'adjustment';
             } else {
-                $deductTotal = min($stock->stock, $qty);
-                $stock->decrement('stock', $deductTotal);
+                $stock->decrement('stock', $qty);
 
                 $batches = ProductBatch::where('product_id', $productId)
                     ->where('variant_id', $variantId)
@@ -131,7 +189,7 @@ class InventoryController extends Controller
                     ->lockForUpdate()
                     ->get();
 
-                $remaining = $deductTotal;
+                $remaining = $qty;
                 foreach ($batches as $batch) {
                     if ($remaining <= 0) {
                         break;

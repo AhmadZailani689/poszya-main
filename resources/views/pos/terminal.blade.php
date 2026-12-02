@@ -283,40 +283,6 @@
                             Kosongin
                         </button>
                     </div>
-
-                    <!-- Customer Dropdown Pill -->
-                    <div class="relative">
-                        <select
-                            x-model="selectedCustomerId"
-                            @change="handleCustomerChange()"
-                            class="w-full text-xs font-bold py-2.5 pl-9 pr-8 bg-white border border-slate-200 rounded-full focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 transition shadow-xs"
-                        >
-                            <option value="">-- Customer Biasa (Bukan Member) --</option>
-                            <template x-for="cust in customers" :key="cust.id">
-                                <option :value="cust.id" x-text="`${cust.name} (${cust.tier} - Poin: ${cust.loyalty_points})`"></option>
-                            </template>
-                        </select>
-                        <i class="fa-solid fa-user-tag absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    </div>
-
-                    <!-- Selected Customer Info Pill -->
-                    <template x-if="selectedCustomer">
-                        <div class="mt-2.5 p-2.5 bg-pastel-peach-50 rounded-2xl text-xs flex items-center justify-between border border-pastel-peach-200">
-                            <div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="font-extrabold text-slate-900" x-text="selectedCustomer.name"></span>
-                                    <span class="px-2 py-0.2 bg-pastel-peach-200 text-pastel-peach-900 rounded-full font-black text-[9px] uppercase" x-text="selectedCustomer.tier"></span>
-                                </div>
-                                <div class="text-[10px] text-pastel-peach-900 font-semibold mt-1">
-                                    Poin: <strong x-text="selectedCustomer.loyalty_points"></strong> |
-                                    Sisa Limit Kasbon: <strong x-text="formatCurrency(Math.max(0, selectedCustomer.credit_limit - selectedCustomer.current_credit))"></strong>
-                                </div>
-                            </div>
-                            <button @click="selectedCustomerId = ''; selectedCustomer = null;" class="text-slate-400 hover:text-slate-600 w-6 h-6 rounded-full hover:bg-white flex items-center justify-center transition">
-                                <i class="fa-solid fa-xmark text-xs"></i>
-                            </button>
-                        </div>
-                    </template>
                 </div>
 
                 <!-- Cart Items List (Scrollable) -->
@@ -1184,14 +1150,27 @@
                 },
 
                 addToCart(product, variant = null) {
-                    this.playAudioFx('pop');
+                    const available = variant ? Number(variant.stock) : Number(product.stock);
+                    if (available <= 0) {
+                        this.playAudioFx('warn');
+                        alert('Stok untuk ' + product.name + (variant ? ' (' + variant.name + ')' : '') + ' sedang habis!');
+                        return;
+                    }
+
                     const existingIndex = this.cart.findIndex(i =>
                         i.product_id === product.id && i.variant_id === (variant ? variant.id : null)
                     );
 
                     if (existingIndex > -1) {
-                        this.cart[existingIndex].qty += 1;
+                        if (Number(this.cart[existingIndex].qty) >= available) {
+                            this.playAudioFx('warn');
+                            alert('Jumlah melebihi stok tersedia (' + available + ')!');
+                            return;
+                        }
+                        this.playAudioFx('pop');
+                        this.cart[existingIndex].qty = Number(this.cart[existingIndex].qty) + 1;
                     } else {
+                        this.playAudioFx('pop');
                         const unitPrice = variant ? variant.final_price : product.selling_price;
                         this.cart.push({
                             product_id: product.id,
@@ -1223,17 +1202,25 @@
                         qty = 1;
                     }
                     const max = this.getMaxStock(this.cart[idx]);
-                    if (max !== null && max > 0 && qty > max) {
+                    if (max !== null && max <= 0) {
+                        this.playAudioFx('warn');
+                        alert('Stok untuk ' + this.cart[idx].name + ' sedang habis!');
+                        this.removeFromCart(idx);
+                        return;
+                    }
+                    if (max !== null && qty > max) {
                         qty = max;
                         this.playAudioFx('warn');
+                        alert('Jumlah ' + this.cart[idx].name + ' dibatasi sesuai stok tersedia (' + max + ')!');
                     }
                     this.cart[idx].qty = qty;
                 },
 
                 increaseQty(idx) {
                     const max = this.getMaxStock(this.cart[idx]);
-                    if (max !== null && this.cart[idx].qty >= max) {
+                    if (max !== null && Number(this.cart[idx].qty) >= max) {
                         this.playAudioFx('warn');
+                        alert('Jumlah melebihi stok tersedia (' + max + ')!');
                         return;
                     }
                     this.playAudioFx('pop');
@@ -1339,6 +1326,16 @@
                 },
 
                 openPaymentModal() {
+                    for (let i = 0; i < this.cart.length; i++) {
+                        const item = this.cart[i];
+                        const max = this.getMaxStock(item);
+                        if (max !== null && (max <= 0 || Number(item.qty) > max)) {
+                            this.playAudioFx('warn');
+                            alert('Stok ' + item.name + ' tidak mencukupi (Tersedia: ' + Math.max(0, max) + ').');
+                            this.sanitizeQty(i);
+                            return;
+                        }
+                    }
                     this.paymentForm.paid_amount = this.calculateGrandTotal();
                     this.modals.payment = true;
                 },

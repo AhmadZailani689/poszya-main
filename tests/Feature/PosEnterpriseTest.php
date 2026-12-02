@@ -290,4 +290,30 @@ class PosEnterpriseTest extends TestCase
         $okRes->assertRedirect(route('inventory.index'));
         $this->assertEquals($available - 2, $stockRow->fresh()->stock);
     }
+
+    public function test_cashier_cannot_checkout_exceeding_available_stock(): void
+    {
+        $this->actingAs($this->cashier)->postJson('/pos/start-shift', [
+            'start_cash' => 200000,
+        ])->assertStatus(200);
+
+        $stockRow = ProductStock::where('product_id', $this->product->id)
+            ->where('outlet_id', $this->outlet->id)
+            ->whereNull('variant_id')
+            ->firstOrFail();
+
+        $available = $stockRow->stock;
+
+        $response = $this->actingAs($this->cashier)->postJson('/pos/checkout', [
+            'items' => [
+                ['product_id' => $this->product->id, 'qty' => $available + 5],
+            ],
+            'payment_method' => 'cash',
+            'paid_amount' => 99999999,
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJson(['success' => false]);
+        $this->assertEquals($available, $stockRow->fresh()->stock);
+    }
 }

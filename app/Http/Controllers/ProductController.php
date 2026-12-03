@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
-use App\Models\Brand;
 use App\Models\Category;
 use App\Models\InventoryMovement;
 use App\Models\Outlet;
@@ -11,11 +10,11 @@ use App\Models\Product;
 use App\Models\ProductBatch;
 use App\Models\ProductStock;
 use App\Models\ProductVariant;
-use App\Models\Unit;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -30,8 +29,6 @@ class ProductController extends Controller
 
         $query = Product::with([
             'category',
-            'brand',
-            'unit',
             'variants',
             'stocks' => function ($q) use ($outletId) {
                 $q->where('outlet_id', $outletId);
@@ -59,8 +56,8 @@ class ProductController extends Controller
     public function create(): View
     {
         $categories = Category::orderBy('name')->get();
-        $brands = Brand::orderBy('name')->get();
-        $units = Unit::orderBy('name')->get();
+        $brands = $this->getAvailableBrands();
+        $units = $this->getAvailableUnits();
         $outlets = Outlet::where('is_active', true)->get();
 
         return view('products.create', compact('categories', 'brands', 'units', 'outlets'));
@@ -71,8 +68,8 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
-            'brand_id' => 'nullable|exists:brands,id',
-            'unit_id' => 'nullable|exists:units,id',
+            'brand' => 'nullable|string|max:100',
+            'unit' => 'nullable|string|max:30',
             'sku' => 'required|string|unique:products,sku',
             'barcode' => 'nullable|string|unique:products,barcode',
             'cogs' => 'required|numeric|min:0',
@@ -90,6 +87,8 @@ class ProductController extends Controller
         ]);
 
         $validated['slug'] = Str::slug($validated['name']);
+        $validated['brand'] = filled($validated['brand'] ?? null) ? trim($validated['brand']) : null;
+        $validated['unit'] = filled($validated['unit'] ?? null) ? trim($validated['unit']) : 'pcs';
         $hasVariant = $request->boolean('has_variant');
         $validated['has_variant'] = $hasVariant;
         if ($request->hasFile('image')) {
@@ -197,8 +196,8 @@ class ProductController extends Controller
     {
         $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
         $categories = Category::orderBy('name')->get();
-        $brands = Brand::orderBy('name')->get();
-        $units = Unit::orderBy('name')->get();
+        $brands = $this->getAvailableBrands();
+        $units = $this->getAvailableUnits();
         $product->load([
             'variants',
             'stocks' => fn ($q) => $q->where('outlet_id', $outletId),
@@ -212,8 +211,8 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
-            'brand_id' => 'nullable|exists:brands,id',
-            'unit_id' => 'nullable|exists:units,id',
+            'brand' => 'nullable|string|max:100',
+            'unit' => 'nullable|string|max:30',
             'sku' => "required|string|unique:products,sku,{$product->id}",
             'barcode' => "nullable|string|unique:products,barcode,{$product->id}",
             'cogs' => 'required|numeric|min:0',
@@ -229,6 +228,8 @@ class ProductController extends Controller
         ]);
 
         $validated['slug'] = Str::slug($validated['name']);
+        $validated['brand'] = filled($validated['brand'] ?? null) ? trim($validated['brand']) : null;
+        $validated['unit'] = filled($validated['unit'] ?? null) ? trim($validated['unit']) : 'pcs';
         $validated['is_active'] = $request->boolean('is_active');
 
         if ($request->hasFile('image')) {
@@ -313,5 +314,42 @@ class ProductController extends Controller
         $product->load('variants');
 
         return view('products.barcode', compact('product'));
+    }
+
+    /**
+     * @return Collection<int, string>
+     */
+    private function getAvailableBrands()
+    {
+        $defaults = collect([
+            'UMKM Kaltim Pilihan',
+            'Kriya Nusantara Kaltim',
+            'Etham Roastery & Kafe',
+        ]);
+
+        return Product::whereNotNull('brand')
+            ->where('brand', '!=', '')
+            ->distinct()
+            ->pluck('brand')
+            ->merge($defaults)
+            ->unique()
+            ->sort()
+            ->values();
+    }
+
+    /**
+     * @return Collection<int, string>
+     */
+    private function getAvailableUnits()
+    {
+        $defaults = collect(['Pcs', 'Pack', 'Cup', 'Box', 'Botol', 'Porsi', 'Kg']);
+
+        return Product::whereNotNull('unit')
+            ->where('unit', '!=', '')
+            ->distinct()
+            ->pluck('unit')
+            ->merge($defaults)
+            ->unique()
+            ->values();
     }
 }

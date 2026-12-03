@@ -73,16 +73,16 @@
                 <span>Mutasi Kas Laci Kasir (Paid-In / Paid-Out)</span>
             </div>
             <div class="divide-y divide-slate-100 text-xs font-medium">
-                @forelse ($shift->cashTransactions as $ctx)
+                @forelse ($shift->getCashTransactionsList() as $ctx)
                     <div class="p-3.5 flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
-                            <span class="cute-pill text-[10px] font-bold uppercase {{ $ctx->type === 'paid_in' ? 'bg-pastel-mint-100 text-pastel-mint-800' : 'bg-pastel-coral-100 text-pastel-coral-800' }}">
-                                {{ $ctx->type === 'paid_in' ? 'Kas Masuk' : 'Kas Keluar' }}
+                            <span class="cute-pill text-[10px] font-bold uppercase {{ $ctx['type'] === 'paid_in' ? 'bg-pastel-mint-100 text-pastel-mint-800' : 'bg-pastel-coral-100 text-pastel-coral-800' }}">
+                                {{ $ctx['type'] === 'paid_in' ? 'Kas Masuk' : 'Kas Keluar' }}
                             </span>
-                            <span class="text-slate-800 font-bold">{{ $ctx->reason }}</span>
+                            <span class="text-slate-800 font-bold">{{ $ctx['reason'] }}</span>
                         </div>
-                        <div class="font-black {{ $ctx->type === 'paid_in' ? 'text-pastel-mint-800' : 'text-pastel-coral-800' }}">
-                            {{ $ctx->type === 'paid_in' ? '+' : '-' }}Rp {{ number_format($ctx->amount, 0, ',', '.') }}
+                        <div class="font-black {{ $ctx['type'] === 'paid_in' ? 'text-pastel-mint-800' : 'text-pastel-coral-800' }}">
+                            {{ $ctx['type'] === 'paid_in' ? '+' : '-' }}Rp {{ number_format($ctx['amount'], 0, ',', '.') }}
                         </div>
                     </div>
                 @empty

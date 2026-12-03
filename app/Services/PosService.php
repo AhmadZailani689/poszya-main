@@ -7,7 +7,6 @@ use App\Models\Customer;
 use App\Models\InventoryMovement;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\OrderPayment;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\ProductBatch;
@@ -247,8 +246,21 @@ class PosService
             $paymentMethod = $data['payment_method'] ?? 'cash';
             $paidAmount = (float) ($data['paid_amount'] ?? $grandTotal);
             $changeAmount = 0;
+            $splitPaymentsData = null;
 
-            if ($paymentMethod === 'cash') {
+            if ($paymentMethod === 'split') {
+                $splitPayments = $data['split_payments'] ?? [];
+                $splitTotal = collect($splitPayments)->sum(fn ($s) => (float) ($s['amount'] ?? 0));
+                if (empty($splitPayments) || $splitTotal < $grandTotal) {
+                    throw new Exception('Total pembayaran split kurang dari grand total.');
+                }
+                $splitPaymentsData = collect($splitPayments)->map(fn ($split): array => [
+                    'method' => $split['method'],
+                    'amount' => (float) $split['amount'],
+                    'reference' => $split['reference'] ?? null,
+                ])->values()->all();
+                $paidAmount = $splitTotal;
+            } elseif ($paymentMethod === 'cash') {
                 if ($paidAmount < $grandTotal) {
                     throw new Exception('Nominal uang tunai yang dibayarkan kurang.');
                 }
@@ -271,6 +283,7 @@ class PosService
             // 7. Generate Invoice Number
             $datePrefix = date('Ymd');
             $countToday = Order::where('outlet_id', $outletId)
+                ->where('payment_status', '!=', 'parked')
                 ->whereDate('created_at', Carbon::today())
                 ->count() + 1;
             $invoiceNumber = sprintf('%s-%s-%04d', $outlet->invoice_prefix, $datePrefix, $countToday);
@@ -295,6 +308,8 @@ class PosService
                 'change_amount' => $changeAmount,
                 'payment_method' => $paymentMethod,
                 'payment_status' => 'paid',
+                'payment_reference' => $data['payment_reference'] ?? null,
+                'split_payments' => $splitPaymentsData,
                 'notes' => $data['notes'] ?? null,
             ]);
 
@@ -326,31 +341,7 @@ class PosService
                 ]);
             }
 
-            // 10. Record Order Payments (supports split payments)
-            if ($paymentMethod === 'split') {
-                $splitPayments = $data['split_payments'] ?? [];
-                $splitTotal = collect($splitPayments)->sum(fn ($s) => (float) ($s['amount'] ?? 0));
-                if (empty($splitPayments) || $splitTotal < $grandTotal) {
-                    throw new Exception('Total pembayaran split kurang dari grand total.');
-                }
-                foreach ($splitPayments as $split) {
-                    OrderPayment::create([
-                        'order_id' => $order->id,
-                        'payment_method' => $split['method'],
-                        'amount' => $split['amount'],
-                        'reference_number' => $split['reference'] ?? null,
-                    ]);
-                }
-            } else {
-                OrderPayment::create([
-                    'order_id' => $order->id,
-                    'payment_method' => $paymentMethod,
-                    'amount' => $grandTotal,
-                    'reference_number' => $data['payment_reference'] ?? null,
-                ]);
-            }
-
-            // 11. Award Loyalty Points (1 point per Rp 10.000)
+            // 10. Award Loyalty Points (1 point per Rp 10.000)
             if ($customer && $grandTotal >= 10000) {
                 $earnedPoints = intdiv((int) $grandTotal, 10000);
                 $customer->increment('loyalty_points', $earnedPoints);
@@ -379,12 +370,11 @@ class PosService
             }
 
             // Find supervisors for this outlet or global admin
-            $supervisors = User::whereHas('roles', function ($q) {
-                $q->whereIn('name', ['admin', 'supervisor']);
-            })->where(function ($q) use ($order) {
-                $q->where('outlet_id', $order->outlet_id)
-                    ->orWhereHas('roles', fn ($r) => $r->where('name', 'admin'));
-            })->get();
+            $supervisors = User::whereIn('role', ['admin', 'supervisor'])
+                ->where(function ($q) use ($order) {
+                    $q->where('outlet_id', $order->outlet_id)
+                        ->orWhere('role', 'admin');
+                })->get();
 
             $authorizedSupervisor = null;
             foreach ($supervisors as $supervisor) {

@@ -9,20 +9,21 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
-use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
     public function index(): View
     {
-        $users = User::with(['roles', 'outlet'])->latest()->paginate(15);
+        $users = User::with('outlet')->latest()->paginate(15);
+
         return view('users.index', compact('users'));
     }
 
     public function create(): View
     {
         $outlets = Outlet::where('is_active', true)->get();
-        $roles = Role::all();
+        $roles = User::ROLES;
+
         return view('users.create', compact('outlets', 'roles'));
     }
 
@@ -33,7 +34,7 @@ class UserController extends Controller
             'email' => 'required|email|unique:users,email|max:255',
             'password' => 'required|string|min:8|confirmed',
             'outlet_id' => 'nullable|exists:outlets,id',
-            'role' => 'required|exists:roles,name',
+            'role' => 'required|in:'.implode(',', User::ROLES),
             'pin_code' => 'nullable|string|digits:6',
             'phone' => 'nullable|string|max:20',
         ]);
@@ -43,12 +44,11 @@ class UserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'outlet_id' => $request->outlet_id,
+            'role' => $request->role,
             'pin_code' => $request->pin_code ? Hash::make($request->pin_code) : null,
             'phone' => $request->phone,
             'is_active' => true,
         ]);
-
-        $user->assignRole($request->role);
 
         AuditLog::log('user.created', User::class, $user->id, null, [
             'name' => $user->name,
@@ -62,7 +62,8 @@ class UserController extends Controller
     public function edit(User $user): View
     {
         $outlets = Outlet::where('is_active', true)->get();
-        $roles = Role::all();
+        $roles = User::ROLES;
+
         return view('users.edit', compact('user', 'outlets', 'roles'));
     }
 
@@ -73,7 +74,7 @@ class UserController extends Controller
             'email' => "required|email|max:255|unique:users,email,{$user->id}",
             'password' => 'nullable|string|min:8|confirmed',
             'outlet_id' => 'nullable|exists:outlets,id',
-            'role' => 'required|exists:roles,name',
+            'role' => 'required|in:'.implode(',', User::ROLES),
             'pin_code' => 'nullable|string|digits:6',
             'phone' => 'nullable|string|max:20',
             'is_active' => 'boolean',
@@ -83,6 +84,7 @@ class UserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'outlet_id' => $request->outlet_id,
+            'role' => $request->role,
             'phone' => $request->phone,
             'is_active' => $request->boolean('is_active'),
         ];
@@ -96,7 +98,6 @@ class UserController extends Controller
         }
 
         $user->update($data);
-        $user->syncRoles([$request->role]);
 
         AuditLog::log('user.updated', User::class, $user->id, null, [
             'name' => $user->name,

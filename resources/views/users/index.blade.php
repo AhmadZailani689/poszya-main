@@ -52,19 +52,18 @@
                                 </td>
                                 <td class="py-3.5 px-4 font-mono text-slate-500">{{ $u->email }}</td>
                                 <td class="py-3.5 px-4">
-                                    @foreach ($u->roles as $r)
-                                        @php
-                                            $roleColor = match($r->name) {
-                                                'admin' => 'bg-pastel-coral-100 text-pastel-coral-800 border-pastel-coral-200',
-                                                'supervisor' => 'bg-pastel-lavender-100 text-pastel-lavender-800 border-pastel-lavender-200',
-                                                'cashier' => 'bg-pastel-mint-100 text-pastel-mint-800 border-pastel-mint-200',
-                                                default => 'bg-pastel-sky-100 text-pastel-sky-800 border-pastel-sky-200',
-                                            };
-                                        @endphp
-                                        <span class="cute-pill {{ $roleColor }} border text-[9px] uppercase font-bold">
-                                            {{ $r->name }}
-                                        </span>
-                                    @endforeach
+                                    @php
+                                        $roleName = $u->role ?? 'staff';
+                                        $roleColor = match($roleName) {
+                                            'admin' => 'bg-pastel-coral-100 text-pastel-coral-800 border-pastel-coral-200',
+                                            'supervisor' => 'bg-pastel-lavender-100 text-pastel-lavender-800 border-pastel-lavender-200',
+                                            'cashier' => 'bg-pastel-mint-100 text-pastel-mint-800 border-pastel-mint-200',
+                                            default => 'bg-pastel-sky-100 text-pastel-sky-800 border-pastel-sky-200',
+                                        };
+                                    @endphp
+                                    <span class="cute-pill {{ $roleColor }} border text-[9px] uppercase font-bold">
+                                        {{ $roleName }}
+                                    </span>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <span class="font-bold text-slate-700">{{ $u->outlet?->name ?? 'Semua Cabang (Global)' }}</span>

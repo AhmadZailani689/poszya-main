@@ -14,7 +14,7 @@ class PublicInvoiceController extends Controller
     public function show(string $uuid): View
     {
         $order = Order::where('uuid', $uuid)
-            ->with(['outlet', 'customer', 'user', 'items.product', 'items.variant', 'payments'])
+            ->with(['outlet', 'customer', 'user', 'items.product', 'items.variant'])
             ->firstOrFail();
 
         return view('invoices.public_receipt', compact('order'));
@@ -26,7 +26,7 @@ class PublicInvoiceController extends Controller
     public function printThermal(string $uuid): View
     {
         $order = Order::where('uuid', $uuid)
-            ->with(['outlet', 'customer', 'user', 'items.product', 'items.variant', 'payments'])
+            ->with(['outlet', 'customer', 'user', 'items.product', 'items.variant'])
             ->firstOrFail();
 
         return view('invoices.thermal_print', compact('order'));
@@ -50,20 +50,20 @@ class PublicInvoiceController extends Controller
             $lines[] = ['align' => 'center', 'text' => $outlet->address];
         }
         if ($outlet->phone) {
-            $lines[] = ['align' => 'center', 'text' => 'Telp: ' . $outlet->phone];
+            $lines[] = ['align' => 'center', 'text' => 'Telp: '.$outlet->phone];
         }
         $lines[] = ['align' => 'center', 'text' => str_repeat('-', $width)];
 
-        $lines[] = ['align' => 'left', 'text' => 'No: ' . $order->invoice_number];
-        $lines[] = ['align' => 'left', 'text' => 'Tgl: ' . $order->created_at->format('d/m/Y H:i')];
-        $lines[] = ['align' => 'left', 'text' => 'Kasir: ' . $order->user->name];
+        $lines[] = ['align' => 'left', 'text' => 'No: '.$order->invoice_number];
+        $lines[] = ['align' => 'left', 'text' => 'Tgl: '.$order->created_at->format('d/m/Y H:i')];
+        $lines[] = ['align' => 'left', 'text' => 'Kasir: '.$order->user->name];
         if ($order->customer) {
-            $lines[] = ['align' => 'left', 'text' => 'Pelanggan: ' . $order->customer->name];
+            $lines[] = ['align' => 'left', 'text' => 'Pelanggan: '.$order->customer->name];
         }
         $lines[] = ['align' => 'center', 'text' => str_repeat('-', $width)];
 
         foreach ($order->items as $item) {
-            $name = $item->product->name . ($item->variant ? ' (' . $item->variant->name . ')' : '');
+            $name = $item->product->name.($item->variant ? ' ('.$item->variant->name.')' : '');
             $lines[] = ['align' => 'left', 'text' => $name];
             $detail = sprintf('%d x %s', $item->qty, number_format($item->unit_price, 0, ',', '.'));
             $sub = number_format($item->total_price, 0, ',', '.');
@@ -71,20 +71,20 @@ class PublicInvoiceController extends Controller
         }
 
         $lines[] = ['align' => 'center', 'text' => str_repeat('-', $width)];
-        $lines[] = ['align' => 'right', 'text' => 'Subtotal: Rp ' . number_format($order->subtotal, 0, ',', '.')];
+        $lines[] = ['align' => 'right', 'text' => 'Subtotal: Rp '.number_format($order->subtotal, 0, ',', '.')];
         if ($order->discount_amount > 0) {
-            $lines[] = ['align' => 'right', 'text' => 'Diskon: -Rp ' . number_format($order->discount_amount, 0, ',', '.')];
+            $lines[] = ['align' => 'right', 'text' => 'Diskon: -Rp '.number_format($order->discount_amount, 0, ',', '.')];
         }
         if ($order->tax_amount > 0) {
-            $lines[] = ['align' => 'right', 'text' => 'PPN: Rp ' . number_format($order->tax_amount, 0, ',', '.')];
+            $lines[] = ['align' => 'right', 'text' => 'PPN: Rp '.number_format($order->tax_amount, 0, ',', '.')];
         }
         if ($order->service_charge_amount > 0) {
-            $lines[] = ['align' => 'right', 'text' => 'Layanan: Rp ' . number_format($order->service_charge_amount, 0, ',', '.')];
+            $lines[] = ['align' => 'right', 'text' => 'Layanan: Rp '.number_format($order->service_charge_amount, 0, ',', '.')];
         }
-        $lines[] = ['align' => 'right', 'text' => 'TOTAL: Rp ' . number_format($order->total, 0, ',', '.'), 'bold' => true];
-        $lines[] = ['align' => 'right', 'text' => 'Bayar (' . strtoupper($order->payment_method) . '): Rp ' . number_format($order->paid_amount, 0, ',', '.')];
+        $lines[] = ['align' => 'right', 'text' => 'TOTAL: Rp '.number_format($order->total, 0, ',', '.'), 'bold' => true];
+        $lines[] = ['align' => 'right', 'text' => 'Bayar ('.strtoupper($order->payment_method).'): Rp '.number_format($order->paid_amount, 0, ',', '.')];
         if ($order->change_amount > 0) {
-            $lines[] = ['align' => 'right', 'text' => 'Kembali: Rp ' . number_format($order->change_amount, 0, ',', '.')];
+            $lines[] = ['align' => 'right', 'text' => 'Kembali: Rp '.number_format($order->change_amount, 0, ',', '.')];
         }
 
         $lines[] = ['align' => 'center', 'text' => str_repeat('=', $width)];

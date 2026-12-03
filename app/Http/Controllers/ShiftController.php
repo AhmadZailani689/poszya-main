@@ -23,7 +23,7 @@ class ShiftController extends Controller
 
     public function show(Shift $shift): View
     {
-        $shift->load(['user', 'outlet', 'orders.items', 'cashTransactions.user']);
+        $shift->load(['user', 'outlet', 'orders.items']);
         $expectedCash = $shift->calculateExpectedCash();
 
         return view('shifts.show', compact('shift', 'expectedCash'));
@@ -34,7 +34,7 @@ class ShiftController extends Controller
      */
     public function printZReport(Shift $shift): View
     {
-        $shift->load(['user', 'outlet', 'orders', 'cashTransactions']);
+        $shift->load(['user', 'outlet', 'orders']);
         $expectedCash = $shift->calculateExpectedCash();
 
         return view('shifts.z_report', compact('shift', 'expectedCash'));

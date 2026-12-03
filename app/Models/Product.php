@@ -11,8 +11,8 @@ class Product extends Model
 
     protected $fillable = [
         'category_id',
-        'brand_id',
-        'unit_id',
+        'brand',
+        'unit',
         'name',
         'slug',
         'sku',
@@ -37,16 +37,6 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public function brand()
-    {
-        return $this->belongsTo(Brand::class);
-    }
-
-    public function unit()
-    {
-        return $this->belongsTo(Unit::class);
-    }
-
     public function variants()
     {
         return $this->hasMany(ProductVariant::class);
@@ -68,6 +58,7 @@ class Product extends Model
         if ($variantId) {
             $query->where('variant_id', $variantId);
         }
+
         return (int) $query->sum('stock');
     }
 }

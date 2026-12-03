@@ -72,7 +72,7 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Peran / Role *</label>
                     <select name="role" required class="cute-input">
                         @foreach ($roles as $r)
-                            <option value="{{ $r->name }}" {{ $user->hasRole($r->name) ? 'selected' : '' }}>{{ strtoupper($r->name) }}</option>
+                            <option value="{{ $r }}" {{ $user->hasRole($r) ? 'selected' : '' }}>{{ strtoupper($r) }}</option>
                         @endforeach
                     </select>
                 </div>

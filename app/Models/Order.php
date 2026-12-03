@@ -29,9 +29,13 @@ class Order extends Model
         'change_amount',
         'payment_method',
         'payment_status',
+        'payment_reference',
+        'split_payments',
         'void_reason',
         'void_by_user_id',
         'notes',
+        'reference_name',
+        'cart_data',
     ];
 
     protected $casts = [
@@ -43,6 +47,8 @@ class Order extends Model
         'total' => 'decimal:2',
         'paid_amount' => 'decimal:2',
         'change_amount' => 'decimal:2',
+        'split_payments' => 'array',
+        'cart_data' => 'array',
     ];
 
     protected static function booted()
@@ -77,11 +83,6 @@ class Order extends Model
     public function items()
     {
         return $this->hasMany(OrderItem::class);
-    }
-
-    public function payments()
-    {
-        return $this->hasMany(OrderPayment::class);
     }
 
     public function voidedBy()

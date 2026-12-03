@@ -52,19 +52,19 @@
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">Brand / Merk</label>
-                        <select name="brand_id" class="cute-input">
-                            <option value="">-- Tanpa Brand --</option>
+                        <input type="text" name="brand" list="brand-options" value="{{ old('brand', $product->brand) }}" placeholder="-- Tanpa Brand --" class="cute-input">
+                        <datalist id="brand-options">
                             @foreach ($brands as $b)
-                                <option value="{{ $b->id }}" {{ old('brand_id', $product->brand_id) == $b->id ? 'selected' : '' }}>{{ $b->name }}</option>
+                                <option value="{{ $b }}"></option>
                             @endforeach
-                        </select>
+                        </datalist>
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">Satuan (UoM)</label>
-                        <select name="unit_id" class="cute-input">
+                        <select name="unit" class="cute-input">
                             @foreach ($units as $u)
-                                <option value="{{ $u->id }}" {{ old('unit_id', $product->unit_id) == $u->id ? 'selected' : '' }}>{{ $u->name }} ({{ $u->symbol }})</option>
+                                <option value="{{ $u }}" {{ old('unit', $product->unit ?? 'Pcs') == $u ? 'selected' : '' }}>{{ $u }}</option>
                             @endforeach
                         </select>
                     </div>

@@ -3,13 +3,11 @@
 namespace Database\Seeders;
 
 use App\Models\Attendance;
-use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\InventoryMovement;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\OrderPayment;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\ProductBatch;
@@ -19,60 +17,23 @@ use App\Models\Promotion;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\Shift;
-use App\Models\ShiftCashTransaction;
 use App\Models\Supplier;
-use App\Models\Unit;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->seedRolesAndPermissions();
         [$outletSamarinda, $outletBalikpapan] = $this->seedOutlets();
         [$admin, $supervisor, $kasir, $gudang] = $this->seedUsers($outletSamarinda, $outletBalikpapan);
         $products = $this->seedCatalogAndInventory($outletSamarinda, $outletBalikpapan, $admin);
         $customers = $this->seedCustomersAndPromotions();
         $suppliers = $this->seedSuppliers();
         $this->seedOperationalSamples($outletSamarinda, $kasir, $gudang, $customers[0], $suppliers[0], $products);
-    }
-
-    private function seedRolesAndPermissions(): void
-    {
-        $adminPermissions = [
-            'manage outlets',
-            'manage users',
-            'manage products',
-            'manage inventory',
-            'manage promotions',
-            'manage purchase orders',
-            'access pos',
-            'void order',
-            'view reports',
-            'manage shifts',
-        ];
-
-        $roles = [
-            'admin' => $adminPermissions,
-            'supervisor' => $adminPermissions,
-            'cashier' => ['access pos', 'manage shifts'],
-            'warehouse' => ['manage inventory', 'manage purchase orders'],
-        ];
-
-        foreach ($roles as $roleName => $perms) {
-            $role = Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
-            $permModels = [];
-            foreach ($perms as $permName) {
-                $permModels[] = Permission::firstOrCreate(['name' => $permName, 'guard_name' => 'web']);
-            }
-            $role->syncPermissions($permModels);
-        }
     }
 
     /**
@@ -138,10 +99,11 @@ class DatabaseSeeder extends Seeder
 
         $users = [];
         foreach ($accounts as $acc) {
-            $user = User::firstOrCreate(
+            $user = User::updateOrCreate(
                 ['email' => $acc['email']],
                 [
                     'outlet_id' => $acc['outlet_id'],
+                    'role' => $acc['role'],
                     'name' => $acc['name'],
                     'password' => Hash::make('password'),
                     'pin_code' => Hash::make($acc['pin']),
@@ -149,7 +111,6 @@ class DatabaseSeeder extends Seeder
                     'is_active' => true,
                 ]
             );
-            $user->syncRoles([$acc['role']]);
             $users[] = $user;
         }
 
@@ -161,14 +122,9 @@ class DatabaseSeeder extends Seeder
      */
     private function seedCatalogAndInventory(Outlet $outletSamarinda, Outlet $outletBalikpapan, User $admin): array
     {
-        $unitPcs = Unit::firstOrCreate(['symbol' => 'Pcs'], ['name' => 'Piece']);
-        $unitPack = Unit::firstOrCreate(['symbol' => 'Pack'], ['name' => 'Pack']);
-        $unitCup = Unit::firstOrCreate(['symbol' => 'Cup'], ['name' => 'Cup']);
-        Unit::firstOrCreate(['symbol' => 'Box'], ['name' => 'Box']);
-
-        $brandUmkm = Brand::firstOrCreate(['slug' => 'umkm-kaltim-pilihan'], ['name' => 'UMKM Kaltim Pilihan']);
-        $brandKriya = Brand::firstOrCreate(['slug' => 'kriya-nusantara-kaltim'], ['name' => 'Kriya Nusantara Kaltim']);
-        $brandKafe = Brand::firstOrCreate(['slug' => 'etham-roastery-kafe'], ['name' => 'Etham Roastery & Kafe']);
+        $brandUmkm = 'UMKM Kaltim Pilihan';
+        $brandKriya = 'Kriya Nusantara Kaltim';
+        $brandKafe = 'Etham Roastery & Kafe';
 
         $catOleh = Category::firstOrCreate(['slug' => 'oleh-oleh-camilan'], ['name' => 'Oleh-Oleh & Camilan', 'icon' => 'fa-cookie-bite']);
         $catKriya = Category::firstOrCreate(['slug' => 'kriya-anyaman-dayak'], ['name' => 'Kriya & Anyaman Dayak', 'icon' => 'fa-basket-shopping']);
@@ -179,8 +135,8 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Amplang Tenggiri Samarinda',
                 'category_id' => $catOleh->id,
-                'brand_id' => $brandUmkm->id,
-                'unit_id' => $unitPack->id,
+                'brand' => $brandUmkm,
+                'unit' => 'Pack',
                 'sku' => 'OLH-AMP-001',
                 'barcode' => '8995001001',
                 'cogs' => 16000,
@@ -195,8 +151,8 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Kerupuk Kuku Macan Asli',
                 'category_id' => $catOleh->id,
-                'brand_id' => $brandUmkm->id,
-                'unit_id' => $unitPack->id,
+                'brand' => $brandUmkm,
+                'unit' => 'Pack',
                 'sku' => 'OLH-KKM-002',
                 'barcode' => '8995001002',
                 'cogs' => 18000,
@@ -207,8 +163,8 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Lempok Durian Asli Kaltim',
                 'category_id' => $catOleh->id,
-                'brand_id' => $brandUmkm->id,
-                'unit_id' => $unitPack->id,
+                'brand' => $brandUmkm,
+                'unit' => 'Pack',
                 'sku' => 'OLH-LMP-003',
                 'barcode' => '8995001003',
                 'cogs' => 30000,
@@ -219,8 +175,8 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Keminting Khas Samarinda',
                 'category_id' => $catOleh->id,
-                'brand_id' => $brandUmkm->id,
-                'unit_id' => $unitPack->id,
+                'brand' => $brandUmkm,
+                'unit' => 'Pack',
                 'sku' => 'OLH-KMT-004',
                 'barcode' => '8995001004',
                 'cogs' => 14000,
@@ -231,8 +187,8 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Sarung Tenun Samarinda',
                 'category_id' => $catBatik->id,
-                'brand_id' => $brandKriya->id,
-                'unit_id' => $unitPcs->id,
+                'brand' => $brandKriya,
+                'unit' => 'Pcs',
                 'sku' => 'BTK-SRG-001',
                 'barcode' => '8996002001',
                 'cogs' => 120000,
@@ -247,8 +203,8 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Batik Kaltim Motif Enggang',
                 'category_id' => $catBatik->id,
-                'brand_id' => $brandKriya->id,
-                'unit_id' => $unitPcs->id,
+                'brand' => $brandKriya,
+                'unit' => 'Pcs',
                 'sku' => 'BTK-ENG-002',
                 'barcode' => '8996002002',
                 'cogs' => 135000,
@@ -259,8 +215,8 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Tas Anyaman Rotan Dayak',
                 'category_id' => $catKriya->id,
-                'brand_id' => $brandKriya->id,
-                'unit_id' => $unitPcs->id,
+                'brand' => $brandKriya,
+                'unit' => 'Pcs',
                 'sku' => 'KRY-TAS-001',
                 'barcode' => '8997003001',
                 'cogs' => 95000,
@@ -271,8 +227,8 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Gelang Manik-Manik Dayak',
                 'category_id' => $catKriya->id,
-                'brand_id' => $brandKriya->id,
-                'unit_id' => $unitPcs->id,
+                'brand' => $brandKriya,
+                'unit' => 'Pcs',
                 'sku' => 'KRY-GLG-002',
                 'barcode' => '8997003002',
                 'cogs' => 20000,
@@ -283,8 +239,8 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Kopi Liberika Kaltim',
                 'category_id' => $catKafe->id,
-                'brand_id' => $brandKafe->id,
-                'unit_id' => $unitCup->id,
+                'brand' => $brandKafe,
+                'unit' => 'Cup',
                 'sku' => 'KFE-LIB-001',
                 'barcode' => '8998004001',
                 'cogs' => 10000,
@@ -299,8 +255,8 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Es Lemon Cui Segar',
                 'category_id' => $catKafe->id,
-                'brand_id' => $brandKafe->id,
-                'unit_id' => $unitCup->id,
+                'brand' => $brandKafe,
+                'unit' => 'Cup',
                 'sku' => 'KFE-LMC-002',
                 'barcode' => '8998004002',
                 'cogs' => 7000,
@@ -513,17 +469,20 @@ class DatabaseSeeder extends Seeder
             'end_cash_actual' => 537160,
             'variance' => 0,
             'notes' => 'Shift pagi Galeri Etham berjalan lancar',
+            'cash_transactions' => [
+                [
+                    'id' => 'seed-trx-1',
+                    'user_id' => $kasir->id,
+                    'user_name' => $kasir->name,
+                    'type' => 'paid_out',
+                    'amount' => 25000,
+                    'reason' => 'Beli kantong belanja oleh-oleh tambahan',
+                    'created_at' => Carbon::yesterday()->setTime(11, 0)->toDateTimeString(),
+                ],
+            ],
             'opened_at' => Carbon::yesterday()->setTime(8, 0),
             'closed_at' => Carbon::yesterday()->setTime(16, 0),
             'status' => 'closed',
-        ]);
-
-        ShiftCashTransaction::create([
-            'shift_id' => $shift->id,
-            'user_id' => $kasir->id,
-            'type' => 'paid_out',
-            'amount' => 25000,
-            'reason' => 'Beli kantong belanja oleh-oleh tambahan',
         ]);
 
         // 2. Sample completed order
@@ -558,12 +517,6 @@ class DatabaseSeeder extends Seeder
             'unit_price' => $sampleProduct->selling_price,
             'discount_amount' => 0,
             'total_price' => $subtotal,
-        ]);
-
-        OrderPayment::create([
-            'order_id' => $order->id,
-            'payment_method' => 'cash',
-            'amount' => $total,
         ]);
 
         // 3. Sample received Purchase Order

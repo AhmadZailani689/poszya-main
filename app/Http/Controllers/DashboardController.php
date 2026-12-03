@@ -104,6 +104,7 @@ class DashboardController extends Controller
 
         // Recent Orders
         $recentOrders = Order::where('outlet_id', $outletId)
+            ->where('payment_status', '!=', 'parked')
             ->with(['customer', 'user'])
             ->latest()
             ->take(8)

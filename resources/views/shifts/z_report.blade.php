@@ -61,8 +61,8 @@
 
     @php
         $cashSales = (float) $shift->orders->where('payment_status', 'paid')->where('payment_method', 'cash')->sum('total');
-        $paidIn = (float) $shift->cashTransactions->where('type', 'paid_in')->sum('amount');
-        $paidOut = (float) $shift->cashTransactions->where('type', 'paid_out')->sum('amount');
+        $paidIn = $shift->totalCashByType('paid_in');
+        $paidOut = $shift->totalCashByType('paid_out');
     @endphp
 
     <div class="flex small">

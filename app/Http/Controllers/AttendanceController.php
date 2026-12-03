@@ -32,7 +32,7 @@ class AttendanceController extends Controller
         $scope = ($canViewTeam && $request->get('scope') === 'team') ? 'team' : 'self';
         $selectedUserId = $canViewTeam && $scope === 'team' ? $request->integer('user_id') : null;
 
-        $query = Attendance::with('user.roles')
+        $query = Attendance::with('user')
             ->latest('date')
             ->latest('clock_in_time');
 
@@ -47,7 +47,7 @@ class AttendanceController extends Controller
 
         $attendances = $query->paginate(15)->withQueryString();
         $outletUsers = $canViewTeam
-            ? User::where('outlet_id', $outletId)->where('is_active', true)->with('roles')->orderBy('name')->get()
+            ? User::where('outlet_id', $outletId)->where('is_active', true)->orderBy('name')->get()
             : collect();
 
         $todayTeamAttendances = $canViewTeam

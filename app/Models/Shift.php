@@ -17,6 +17,7 @@ class Shift extends Model
         'end_cash_actual',
         'variance',
         'notes',
+        'cash_transactions',
         'opened_at',
         'closed_at',
         'status',
@@ -27,6 +28,7 @@ class Shift extends Model
         'end_cash_system' => 'decimal:2',
         'end_cash_actual' => 'decimal:2',
         'variance' => 'decimal:2',
+        'cash_transactions' => 'array',
         'opened_at' => 'datetime',
         'closed_at' => 'datetime',
     ];
@@ -46,9 +48,42 @@ class Shift extends Model
         return $this->hasMany(Order::class);
     }
 
-    public function cashTransactions()
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getCashTransactionsList(): array
     {
-        return $this->hasMany(ShiftCashTransaction::class);
+        return is_array($this->cash_transactions) ? $this->cash_transactions : [];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function recordCashTransaction(int $userId, string $userName, string $type, float $amount, string $reason): array
+    {
+        $list = $this->getCashTransactionsList();
+        $entry = [
+            'id' => uniqid('trx_', true),
+            'user_id' => $userId,
+            'user_name' => $userName,
+            'type' => $type,
+            'amount' => $amount,
+            'reason' => $reason,
+            'created_at' => now()->toDateTimeString(),
+        ];
+
+        $list[] = $entry;
+        $this->cash_transactions = $list;
+        $this->save();
+
+        return $entry;
+    }
+
+    public function totalCashByType(string $type): float
+    {
+        return (float) collect($this->getCashTransactionsList())
+            ->where('type', $type)
+            ->sum('amount');
     }
 
     public function calculateExpectedCash(): float
@@ -61,8 +96,8 @@ class Shift extends Model
             ->where('payment_method', 'cash')
             ->sum('change_amount');
 
-        $paidIn = (float) $this->cashTransactions()->where('type', 'paid_in')->sum('amount');
-        $paidOut = (float) $this->cashTransactions()->where('type', 'paid_out')->sum('amount');
+        $paidIn = $this->totalCashByType('paid_in');
+        $paidOut = $this->totalCashByType('paid_out');
 
         return (float) $this->start_cash + $cashSales + $paidIn - $paidOut;
     }

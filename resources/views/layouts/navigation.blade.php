@@ -179,7 +179,7 @@
                     <div class="text-xs font-black text-slate-900 truncate">{{ Auth::user()->name }}</div>
                     <span class="inline-flex items-center gap-1 text-[10px] font-bold text-[#2F552E]">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#3B683A]"></span>
-                        {{ Auth::user()->roles->pluck('name')->first() ?? 'Staff' }}
+                        {{ Auth::user()->role ?? 'Staff' }}
                     </span>
                 </div>
             </div>
@@ -296,7 +296,7 @@
                             </div>
                             <div>
                                 <div class="font-black text-xs text-slate-900">{{ Auth::user()->name }}</div>
-                                <div class="text-[10px] text-[#3B683A] font-bold">{{ Auth::user()->roles->pluck('name')->first() ?? 'Staff' }}</div>
+                                <div class="text-[10px] text-[#3B683A] font-bold">{{ Auth::user()->role ?? 'Staff' }}</div>
                             </div>
                         </div>
                     </div>

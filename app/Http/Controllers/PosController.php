@@ -7,17 +7,16 @@ use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Outlet;
-use App\Models\ParkedOrder;
 use App\Models\Product;
 use App\Models\Promotion;
 use App\Models\Shift;
-use App\Models\ShiftCashTransaction;
 use App\Services\PosService;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PosController extends Controller
@@ -56,7 +55,9 @@ class PosController extends Controller
         $promotions = $this->getValidPromotionsForOutlet($outletId);
 
         // Parked orders count
-        $parkedCount = ParkedOrder::where('outlet_id', $outletId)->count();
+        $parkedCount = Order::where('outlet_id', $outletId)
+            ->where('payment_status', 'parked')
+            ->count();
 
         return view('pos.terminal', compact(
             'outlet',
@@ -141,7 +142,6 @@ class PosController extends Controller
         return Product::where('is_active', true)
             ->with([
                 'category',
-                'unit',
                 'variants',
                 'stocks' => function ($q) use ($outletId) {
                     $q->where('outlet_id', $outletId);
@@ -176,7 +176,7 @@ class PosController extends Controller
                     'name' => $product->name,
                     'sku' => $product->sku,
                     'barcode' => $product->barcode,
-                    'unit_symbol' => $product->unit?->symbol ?? 'pcs',
+                    'unit_symbol' => $product->unit ?? 'pcs',
                     'cogs' => (float) $product->cogs,
                     'selling_price' => (float) $product->selling_price,
                     'has_variant' => (bool) $product->has_variant,
@@ -334,8 +334,8 @@ class PosController extends Controller
                 'total_orders' => $shift->orders()->where('payment_status', 'paid')->count(),
                 'cash_sales' => (float) $shift->orders()->where('payment_status', 'paid')->where('payment_method', 'cash')->sum('total'),
                 'non_cash_sales' => (float) $shift->orders()->where('payment_status', 'paid')->where('payment_method', '!=', 'cash')->sum('total'),
-                'paid_in' => (float) $shift->cashTransactions()->where('type', 'paid_in')->sum('amount'),
-                'paid_out' => (float) $shift->cashTransactions()->where('type', 'paid_out')->sum('amount'),
+                'paid_in' => $shift->totalCashByType('paid_in'),
+                'paid_out' => $shift->totalCashByType('paid_out'),
                 'expected_cash' => $expectedCash,
                 'actual_cash' => $actualCash,
                 'variance' => $variance,
@@ -370,13 +370,13 @@ class PosController extends Controller
             ], 422);
         }
 
-        $trx = ShiftCashTransaction::create([
-            'shift_id' => $shift->id,
-            'user_id' => $user->id,
-            'type' => $request->type,
-            'amount' => $request->amount,
-            'reason' => $request->reason,
-        ]);
+        $trx = $shift->recordCashTransaction(
+            $user->id,
+            $user->name,
+            $request->type,
+            (float) $request->amount,
+            $request->reason
+        );
 
         return response()->json([
             'success' => true,
@@ -400,10 +400,14 @@ class PosController extends Controller
         $user = $request->user();
         $outletId = $user->outlet_id ?? Outlet::first()?->id ?? 1;
 
-        $parked = ParkedOrder::create([
+        $parked = Order::create([
+            'uuid' => (string) Str::uuid(),
+            'invoice_number' => 'HOLD-'.Str::upper(Str::random(8)),
             'outlet_id' => $outletId,
             'user_id' => $user->id,
             'customer_id' => $request->customer_id,
+            'payment_method' => 'parked',
+            'payment_status' => 'parked',
             'reference_name' => $request->reference_name,
             'cart_data' => $request->cart_data,
         ]);
@@ -423,7 +427,8 @@ class PosController extends Controller
         $user = $request->user();
         $outletId = $user->outlet_id ?? Outlet::first()?->id ?? 1;
 
-        $parked = ParkedOrder::where('outlet_id', $outletId)
+        $parked = Order::where('outlet_id', $outletId)
+            ->where('payment_status', 'parked')
             ->with('customer')
             ->latest()
             ->get();
@@ -440,7 +445,9 @@ class PosController extends Controller
     public function deleteParkedOrder(Request $request, int $id): JsonResponse
     {
         $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
-        $parked = ParkedOrder::where('outlet_id', $outletId)->findOrFail($id);
+        $parked = Order::where('outlet_id', $outletId)
+            ->where('payment_status', 'parked')
+            ->findOrFail($id);
         $parked->delete();
 
         return response()->json([
@@ -490,6 +497,7 @@ class PosController extends Controller
         $outletId = $user->outlet_id ?? Outlet::first()?->id ?? 1;
 
         $orders = Order::where('outlet_id', $outletId)
+            ->where('payment_status', '!=', 'parked')
             ->with(['items.product', 'items.variant', 'customer', 'user'])
             ->latest()
             ->take(15)

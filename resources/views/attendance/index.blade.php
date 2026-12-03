@@ -174,7 +174,7 @@
                             @foreach ($outletUsers->filter(fn ($u) => $u->hasAnyRole(['admin', 'supervisor', 'cashier'])) as $member)
                                 @php
                                     $memberAtt = $todayTeamAttendances->get($member->id);
-                                    $memberRole = $member->roles->pluck('name')->first() ?? 'staff';
+                                    $memberRole = $member->role ?? 'staff';
                                     $memberInSrc = $memberAtt?->clock_in_selfie
                                         ? (str_starts_with($memberAtt->clock_in_selfie, 'data:') ? $memberAtt->clock_in_selfie : asset($memberAtt->clock_in_selfie))
                                         : null;
@@ -282,7 +282,7 @@
                                                 </div>
                                                 <div>
                                                     <span class="font-extrabold text-slate-900 block">{{ $att->user->name }}</span>
-                                                    <span class="text-[9px] uppercase font-bold text-slate-400">{{ $att->user->roles->pluck('name')->first() ?? 'Staff' }}</span>
+                                                    <span class="text-[9px] uppercase font-bold text-slate-400">{{ $att->user->role ?? 'Staff' }}</span>
                                                 </div>
                                             </div>
                                         </td>

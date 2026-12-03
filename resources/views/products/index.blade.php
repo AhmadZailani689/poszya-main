@@ -98,7 +98,7 @@
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <div class="text-slate-800 font-bold">{{ $p->category?->name ?? '-' }}</div>
-                                    <div class="text-[10px] text-slate-400">{{ $p->brand?->name ?? 'No Brand' }}</div>
+                                    <div class="text-[10px] text-slate-400">{{ $p->brand ?? 'No Brand' }}</div>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <div class="font-mono text-[11px] font-bold text-slate-700">{{ $p->sku }}</div>
@@ -112,7 +112,7 @@
                                 </td>
                                 <td class="py-3.5 px-4 text-center">
                                     <span class="cute-pill {{ $stock > 5 ? 'bg-pastel-mint-100 text-pastel-mint-900 border-pastel-mint-200' : ($stock > 0 ? 'bg-pastel-peach-100 text-pastel-peach-900 border-pastel-peach-200' : 'bg-pastel-coral-100 text-pastel-coral-900 border-pastel-coral-200') }} border text-[10px] font-bold">
-                                        • {{ $stock }} {{ $p->unit?->symbol ?? 'pcs' }}
+                                        • {{ $stock }} {{ $p->unit ?? 'pcs' }}
                                     </span>
                                     @if ($p->has_variant && $p->variants->isNotEmpty())
                                         <div class="mt-1.5 flex flex-wrap justify-center gap-1">

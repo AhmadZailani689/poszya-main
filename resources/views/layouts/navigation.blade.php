@@ -162,19 +162,6 @@
 
         </div>
 
-        <!-- Brand Status Card -->
-        <div class="p-3 rounded-2xl bg-[#F4F7F4] border border-[#3B683A]/15 shrink-0 my-2">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-[#3B683A] text-white flex items-center justify-center text-xs shrink-0 shadow-xs">
-                    <i class="fa-solid fa-leaf"></i>
-                </div>
-                <div class="min-w-0">
-                    <div class="text-[11px] font-black text-[#1F3A1E] truncate">Galeri Etham Nusantara</div>
-                    <p class="text-[10px] text-slate-500 leading-tight truncate">Pusat Oleh-Oleh Kaltim</p>
-                </div>
-            </div>
-        </div>
-
     </div>
 
     <!-- Bottom Section: User Profile & Quick Logout -->

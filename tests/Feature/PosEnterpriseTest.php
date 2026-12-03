@@ -645,4 +645,94 @@ class PosEnterpriseTest extends TestCase
 
         Carbon::setTestNow();
     }
+
+    public function test_promo_code_normalization_and_checkout_validation_stay_consistent(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 3, 14, 30, 0, config('app.timezone')));
+
+        // 1. Mixed-case code saved via controller is normalized uppercase
+        $this->actingAs($this->supervisor)->post('/promotions', [
+            'name' => 'Tahun Baru',
+            'code' => '  Tahun baru  ',
+            'type' => 'happy_hour',
+            'discount_value' => 10,
+            'max_discount' => 250000,
+            'min_purchase' => 20000,
+            'is_active' => 1,
+        ])->assertRedirect('/promotions');
+
+        $savedPromo = Promotion::where('name', 'Tahun Baru')->firstOrFail();
+        $this->assertEquals('TAHUN BARU', $savedPromo->code);
+
+        // 2. Legacy mixed-case DB code still matches case-insensitively at POS & checkout
+        $legacyPromo = Promotion::create([
+            'outlet_id' => $this->outlet->id,
+            'name' => 'Promo Lama Mixed Case',
+            'code' => 'Campur Kode',
+            'type' => 'discount_fixed',
+            'min_purchase' => 10000,
+            'discount_value' => 5000,
+            'is_active' => true,
+        ]);
+
+        // Open shift & pick a product with enough stock & price
+        $this->actingAs($this->cashier)->postJson('/pos/start-shift', [
+            'start_cash' => 500000,
+        ])->assertStatus(200);
+
+        $unitPrice = (float) $this->product->selling_price;
+        $qty = max(1, (int) ceil(20000 / $unitPrice));
+        $subtotal = $unitPrice * $qty;
+        $taxRate = (float) $this->outlet->tax_percentage;
+        $serviceRate = (float) $this->outlet->service_charge_percentage;
+
+        $expectedDiscount = 5000.0;
+        $taxable = max(0, $subtotal - $expectedDiscount);
+        $service = $serviceRate > 0 ? round(($taxable * $serviceRate) / 100, 2) : 0;
+        $tax = $taxRate > 0 ? round(($taxable * $taxRate) / 100, 2) : 0;
+        $expectedTotal = $this->outlet->is_tax_inclusive
+            ? round($taxable + $service)
+            : round($taxable + $service + $tax);
+
+        // Checkout using uppercase variant of legacy code
+        $checkoutRes = $this->actingAs($this->cashier)->postJson('/pos/checkout', [
+            'items' => [
+                ['product_id' => $this->product->id, 'qty' => $qty],
+            ],
+            'promo_code' => 'CAMPUR KODE',
+            'payment_method' => 'cash',
+            'paid_amount' => $expectedTotal,
+        ]);
+
+        $checkoutRes->assertStatus(200)
+            ->assertJson(['success' => true]);
+        $this->assertEquals($expectedDiscount, (float) $checkoutRes->json('order.discount_amount'));
+        $this->assertEquals($expectedTotal, (float) $checkoutRes->json('order.total'));
+
+        // 3. Submitting an expired / minimum-not-met promo code fails explicitly instead of silently charging full price
+        $highMinPromo = Promotion::create([
+            'outlet_id' => $this->outlet->id,
+            'name' => 'Minimal Besar',
+            'code' => 'BIGMIN',
+            'type' => 'discount_fixed',
+            'min_purchase' => $subtotal + 100000,
+            'discount_value' => 5000,
+            'is_active' => true,
+        ]);
+
+        $failMinRes = $this->actingAs($this->cashier)->postJson('/pos/checkout', [
+            'items' => [
+                ['product_id' => $this->product->id, 'qty' => $qty],
+            ],
+            'promo_code' => $highMinPromo->code,
+            'payment_method' => 'cash',
+            'paid_amount' => $expectedTotal + 50000,
+        ]);
+
+        $failMinRes->assertStatus(422)
+            ->assertJson(['success' => false]);
+
+        $this->assertNotNull($legacyPromo->id);
+        Carbon::setTestNow();
+    }
 }

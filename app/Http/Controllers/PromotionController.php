@@ -14,17 +14,23 @@ class PromotionController extends Controller
     public function index(): View
     {
         $promotions = Promotion::with('outlet')->latest()->paginate(15);
+
         return view('promotions.index', compact('promotions'));
     }
 
     public function create(): View
     {
         $outlets = Outlet::where('is_active', true)->get();
+
         return view('promotions.create', compact('outlets'));
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'code' => filled($request->input('code')) ? strtoupper(trim((string) $request->input('code'))) : null,
+        ]);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'code' => 'nullable|string|unique:promotions,code|max:50',
@@ -51,11 +57,16 @@ class PromotionController extends Controller
     public function edit(Promotion $promotion): View
     {
         $outlets = Outlet::where('is_active', true)->get();
+
         return view('promotions.edit', compact('promotion', 'outlets'));
     }
 
     public function update(Request $request, Promotion $promotion): RedirectResponse
     {
+        $request->merge([
+            'code' => filled($request->input('code')) ? strtoupper(trim((string) $request->input('code'))) : null,
+        ]);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'code' => "nullable|string|max:50|unique:promotions,code,{$promotion->id}",
@@ -82,6 +93,7 @@ class PromotionController extends Controller
     public function destroy(Promotion $promotion): RedirectResponse
     {
         $promotion->delete();
+
         return redirect()->route('promotions.index')->with('success', 'Promosi berhasil dihapus.');
     }
 }

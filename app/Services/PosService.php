@@ -133,13 +133,15 @@ class PosService
             $discountAmount = 0;
             $discountType = null;
 
-            if (! empty($data['promo_code'])) {
+            $promoCodeInput = isset($data['promo_code']) ? strtoupper(trim((string) $data['promo_code'])) : '';
+            $promoIdInput = ! empty($data['promo_id']) ? (int) $data['promo_id'] : null;
+
+            if ($promoIdInput || $promoCodeInput !== '') {
                 $now = Carbon::now();
                 $today = $now->toDateString();
                 $currentTime = $now->format('H:i:s');
 
-                $promo = Promotion::where('code', $data['promo_code'])
-                    ->where('is_active', true)
+                $promoQuery = Promotion::where('is_active', true)
                     ->where(function ($q) use ($outletId) {
                         $q->whereNull('outlet_id')->orWhere('outlet_id', $outletId);
                     })
@@ -148,33 +150,55 @@ class PosService
                     })
                     ->where(function ($q) use ($today) {
                         $q->whereNull('end_date')->orWhereDate('end_date', '>=', $today);
-                    })
-                    ->first();
+                    });
 
-                $withinTimeWindow = $promo && (
-                    (! $promo->start_time || $currentTime >= $promo->start_time)
-                    && (! $promo->end_time || $currentTime <= $promo->end_time)
-                );
+                if ($promoIdInput) {
+                    $promoQuery->where('id', $promoIdInput);
+                } else {
+                    $promoQuery->whereRaw('UPPER(TRIM(code)) = ?', [$promoCodeInput]);
+                }
 
-                if ($promo && $withinTimeWindow && $subtotal >= $promo->min_purchase) {
-                    if ($promo->type === 'discount_percent' || $promo->type === 'happy_hour') {
-                        $discountAmount = ($subtotal * $promo->discount_value) / 100;
-                        if ($promo->max_discount) {
-                            $discountAmount = min($discountAmount, (float) $promo->max_discount);
-                        }
-                    } elseif ($promo->type === 'discount_fixed') {
-                        $discountAmount = min($subtotal, (float) $promo->discount_value);
-                    } elseif ($promo->type === 'buy_x_get_y' && $promo->buy_qty > 0 && $promo->free_qty > 0) {
-                        $totalQty = collect($orderItems)->sum('qty');
-                        if ($totalQty >= ($promo->buy_qty + $promo->free_qty)) {
-                            $cheapestUnitPrice = collect($orderItems)->min('unit_price') ?? 0;
-                            $discountAmount = min($subtotal, $cheapestUnitPrice * $promo->free_qty);
-                        }
+                $promo = $promoQuery->first();
+
+                if (! $promo) {
+                    $label = $promoCodeInput !== '' ? $promoCodeInput : '#'.$promoIdInput;
+                    throw new Exception("Kode promo '{$label}' tidak ditemukan, nonaktif, atau sudah kedaluwarsa.");
+                }
+
+                $withinTimeWindow = (! $promo->start_time || $currentTime >= $promo->start_time)
+                    && (! $promo->end_time || $currentTime <= $promo->end_time);
+
+                if (! $withinTimeWindow) {
+                    throw new Exception("Promo '{$promo->name}' hanya berlaku pada jam {$promo->start_time} - {$promo->end_time}.");
+                }
+
+                if ($subtotal < (float) $promo->min_purchase) {
+                    $minFormatted = number_format((float) $promo->min_purchase, 0, ',', '.');
+                    throw new Exception("Minimal belanja untuk promo '{$promo->name}' adalah Rp {$minFormatted}.");
+                }
+
+                if ($promo->type === 'discount_percent' || $promo->type === 'happy_hour') {
+                    $discountAmount = round(($subtotal * (float) $promo->discount_value) / 100, 2);
+                    if ($promo->max_discount) {
+                        $discountAmount = min($discountAmount, (float) $promo->max_discount);
                     }
-                    if ($discountAmount > 0) {
-                        $discountType = 'Voucher: '.$promo->code;
+                } elseif ($promo->type === 'discount_fixed') {
+                    $discountAmount = min($subtotal, (float) $promo->discount_value);
+                } elseif ($promo->type === 'buy_x_get_y' && $promo->buy_qty > 0 && $promo->free_qty > 0) {
+                    $totalQty = collect($orderItems)->sum('qty');
+                    if ($totalQty >= ($promo->buy_qty + $promo->free_qty)) {
+                        $cheapestUnitPrice = collect($orderItems)->min('unit_price') ?? 0;
+                        $discountAmount = round(min($subtotal, $cheapestUnitPrice * $promo->free_qty), 2);
                     }
                 }
+
+                if ($discountAmount <= 0) {
+                    throw new Exception("Promo '{$promo->name}' belum memenuhi syarat untuk item di keranjang.");
+                }
+
+                $discountType = $promo->code
+                    ? 'Voucher: '.strtoupper(trim($promo->code))
+                    : 'Promo: '.$promo->name;
             } elseif (! empty($data['manual_discount_amount'])) {
                 $discountAmount = min($subtotal, (float) $data['manual_discount_amount']);
                 $discountType = 'Manual Discount';

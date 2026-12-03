@@ -13,10 +13,12 @@
                 <p class="text-xs text-slate-400 mt-0.5">Kelola seluruh produk, varian rasa/ukuran, modal HPP produk, dan cetak label barcode siap tempel.</p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('pos.terminal') }}" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-full text-xs font-black shadow-xs transition flex items-center gap-2 active:scale-95">
-                    <i class="fa-solid fa-cash-register text-[#3B683A] text-xs"></i>
-                    <span>Buka Meja Kasir</span>
-                </a>
+                @role('cashier')
+                    <a href="{{ route('pos.terminal') }}" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-full text-xs font-black shadow-xs transition flex items-center gap-2 active:scale-95">
+                        <i class="fa-solid fa-cash-register text-[#3B683A] text-xs"></i>
+                        <span>Buka Meja Kasir</span>
+                    </a>
+                @endrole
                 <a href="{{ route('products.create') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
                     <i class="fa-solid fa-plus text-xs"></i>
                     <span>+ Tambah Menu Baru</span>

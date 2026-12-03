@@ -20,7 +20,8 @@
             </a>
         </div>
 
-        <!-- Highlighted Terminal POS Primary Button -->
+        <!-- Highlighted Terminal POS Primary Button (Cashier Only) -->
+        @role('cashier')
         <div class="pt-3.5 pb-2 shrink-0">
             <a href="{{ route('pos.terminal') }}" class="w-full p-3 rounded-2xl transition-all duration-200 flex items-center justify-between group active:scale-95 {{ request()->routeIs('pos.*') ? 'bg-[#3B683A] text-white shadow-md shadow-[#3B683A]/25' : 'bg-[#3B683A]/10 hover:bg-[#3B683A]/15 text-[#1F3A1E] border border-[#3B683A]/20' }}">
                 <div class="flex items-center gap-3">
@@ -35,6 +36,7 @@
                 <span class="w-2 h-2 rounded-full {{ request()->routeIs('pos.*') ? 'bg-white' : 'bg-[#3B683A]' }} animate-pulse"></span>
             </a>
         </div>
+        @endrole
 
         <!-- Scrollable Navigation Menu -->
         <div class="flex-1 overflow-y-auto pr-1 space-y-4 py-2 no-scrollbar">
@@ -234,13 +236,15 @@
                         </button>
                     </div>
 
-                    <!-- Terminal Highlight Mobile -->
+                    <!-- Terminal Highlight Mobile (Cashier Only) -->
+                    @role('cashier')
                     <div class="py-3">
                         <a href="{{ route('pos.terminal') }}" class="w-full p-3 rounded-2xl bg-[#3B683A] text-white font-extrabold text-xs shadow-sm flex items-center justify-between">
                             <span class="flex items-center gap-2"><i class="fa-solid fa-cash-register"></i> Meja Kasir Sat-Set</span>
                             <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
                         </a>
                     </div>
+                    @endrole
 
                     <!-- Mobile Navigation Links -->
                     <div class="space-y-1 overflow-y-auto max-h-[60vh] pr-1 py-1">

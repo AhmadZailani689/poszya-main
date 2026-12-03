@@ -18,7 +18,13 @@ use Illuminate\Support\Facades\Route;
 
 // Public Routes
 Route::get('/', function () {
-    return auth()->check() ? redirect()->route('pos.terminal') : redirect()->route('login');
+    if (! auth()->check()) {
+        return redirect()->route('login');
+    }
+
+    return auth()->user()->hasRole('cashier')
+        ? redirect()->route('pos.terminal')
+        : redirect()->route('dashboard');
 });
 
 Route::get('/invoice/{uuid}', [PublicInvoiceController::class, 'show'])->name('invoice.public');
@@ -30,8 +36,8 @@ Route::middleware(['auth'])->group(function () {
     // Dashboard & Analytics
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // POS Terminal
-    Route::middleware('permission:access pos')->prefix('pos')->name('pos.')->group(function () {
+    // POS Terminal (Cashier Only)
+    Route::middleware('role:cashier')->prefix('pos')->name('pos.')->group(function () {
         Route::get('/', [PosController::class, 'index'])->name('terminal');
         Route::get('/products', [PosController::class, 'getProducts'])->name('products');
         Route::post('/checkout', [PosController::class, 'checkout'])->name('checkout');

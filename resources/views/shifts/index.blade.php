@@ -12,12 +12,14 @@
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Pemantauan siklus kasir, opening float, ekspektasi kas sistem, dan selisih (variance).</p>
             </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('pos.terminal') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-bold shadow-cute transition-all hover:-translate-y-0.5 flex items-center gap-2">
-                    <i class="fa-solid fa-desktop text-xs"></i>
-                    <span>Buka Terminal POS</span>
-                </a>
-            </div>
+            @role('cashier')
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('pos.terminal') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-bold shadow-cute transition-all hover:-translate-y-0.5 flex items-center gap-2">
+                        <i class="fa-solid fa-desktop text-xs"></i>
+                        <span>Buka Terminal POS</span>
+                    </a>
+                </div>
+            @endrole
         </div>
     </x-slot>
 

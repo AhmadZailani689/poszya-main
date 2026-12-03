@@ -497,4 +497,21 @@ class PosEnterpriseTest extends TestCase
 
         Carbon::setTestNow();
     }
+
+    public function test_pos_terminal_menu_and_route_are_only_for_cashier(): void
+    {
+        $this->actingAs($this->cashier)->get('/dashboard')
+            ->assertSee('Gas Buka Meja Kasir')
+            ->assertSee('Meja Kasir Sat-Set');
+
+        $this->actingAs($this->supervisor)->get('/dashboard')
+            ->assertDontSee('Gas Buka Meja Kasir')
+            ->assertDontSee('Meja Kasir Sat-Set');
+        $this->actingAs($this->supervisor)->get('/pos')->assertStatus(403);
+
+        $this->actingAs($this->admin)->get('/dashboard')
+            ->assertDontSee('Gas Buka Meja Kasir')
+            ->assertDontSee('Meja Kasir Sat-Set');
+        $this->actingAs($this->admin)->get('/pos')->assertStatus(403);
+    }
 }

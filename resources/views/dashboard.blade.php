@@ -12,12 +12,14 @@
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Cek rekap omzet, laba bersih HPP, dan performa tim kasir secara real-time biar bisnis makin cuan.</p>
             </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('pos.terminal') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
-                    <i class="fa-solid fa-cash-register text-xs"></i>
-                    <span>Gas Buka Meja Kasir</span>
-                </a>
-            </div>
+            @role('cashier')
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('pos.terminal') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
+                        <i class="fa-solid fa-cash-register text-xs"></i>
+                        <span>Gas Buka Meja Kasir</span>
+                    </a>
+                </div>
+            @endrole
         </div>
     </x-slot>
 
@@ -355,9 +357,11 @@
                     <h4 class="font-black text-base text-slate-900">Transaksi Kasir Paling Baru</h4>
                     <p class="text-xs text-slate-400 mt-0.5">8 Pesanan terakhir yang berhasil dibungkus di meja kasir.</p>
                 </div>
-                <a href="{{ route('pos.terminal') }}" class="text-xs font-black text-pastel-mint-700 hover:underline">
-                    Buka Meja Kasir &rarr;
-                </a>
+                @role('cashier')
+                    <a href="{{ route('pos.terminal') }}" class="text-xs font-black text-pastel-mint-700 hover:underline">
+                        Buka Meja Kasir &rarr;
+                    </a>
+                @endrole
             </div>
 
             <div class="overflow-x-auto">

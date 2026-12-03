@@ -17,6 +17,7 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class PosController extends Controller
@@ -51,8 +52,8 @@ class PosController extends Controller
         // Customers
         $customers = Customer::orderBy('name')->get();
 
-        // Active promotions
-        $promotions = Promotion::where('is_active', true)->get();
+        // Active & currently valid promotions for this outlet
+        $promotions = $this->getValidPromotionsForOutlet($outletId);
 
         // Parked orders count
         $parkedCount = ParkedOrder::where('outlet_id', $outletId)->count();
@@ -69,7 +70,7 @@ class PosController extends Controller
     }
 
     /**
-     * Fetch latest catalog & outlet stocks for POS synchronization
+     * Fetch latest catalog, outlet stocks, and valid promotions for POS synchronization
      */
     public function getProducts(Request $request): JsonResponse
     {
@@ -78,7 +79,61 @@ class PosController extends Controller
         return response()->json([
             'success' => true,
             'products' => $this->formatProductsForPos($outletId),
+            'promotions' => $this->getValidPromotionsForOutlet($outletId),
         ]);
+    }
+
+    /**
+     * Fetch active promotions valid for the given outlet, date, and time window.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function getValidPromotionsForOutlet(int $outletId)
+    {
+        $now = Carbon::now();
+        $today = $now->toDateString();
+        $currentTime = $now->format('H:i:s');
+
+        return Promotion::where('is_active', true)
+            ->where(function ($q) use ($outletId) {
+                $q->whereNull('outlet_id')->orWhere('outlet_id', $outletId);
+            })
+            ->where(function ($q) use ($today) {
+                $q->whereNull('start_date')->orWhereDate('start_date', '<=', $today);
+            })
+            ->where(function ($q) use ($today) {
+                $q->whereNull('end_date')->orWhereDate('end_date', '>=', $today);
+            })
+            ->get()
+            ->filter(function (Promotion $promo) use ($currentTime): bool {
+                return (! $promo->start_time || $currentTime >= $promo->start_time)
+                    && (! $promo->end_time || $currentTime <= $promo->end_time);
+            })
+            ->sortBy([
+                ['min_purchase', 'asc'],
+                ['name', 'asc'],
+            ])
+            ->values()
+            ->map(function (Promotion $promo): array {
+                return [
+                    'id' => $promo->id,
+                    'outlet_id' => $promo->outlet_id,
+                    'name' => $promo->name,
+                    'code' => $promo->code,
+                    'type' => $promo->type,
+                    'min_purchase' => (float) $promo->min_purchase,
+                    'discount_value' => (float) $promo->discount_value,
+                    'max_discount' => $promo->max_discount !== null ? (float) $promo->max_discount : null,
+                    'buy_qty' => $promo->buy_qty !== null ? (int) $promo->buy_qty : null,
+                    'free_qty' => $promo->free_qty !== null ? (int) $promo->free_qty : null,
+                    'free_product_id' => $promo->free_product_id,
+                    'start_time' => $promo->start_time,
+                    'end_time' => $promo->end_time,
+                    'start_date' => $promo->start_date?->toDateString(),
+                    'end_date' => $promo->end_date?->toDateString(),
+                    'is_active' => (bool) $promo->is_active,
+                ];
+            });
     }
 
     private function formatProductsForPos(int $outletId)

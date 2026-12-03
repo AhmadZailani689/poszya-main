@@ -526,4 +526,123 @@ class PosEnterpriseTest extends TestCase
             ->assertDontSee('Meja Kasir Sat-Set');
         $this->actingAs($this->admin)->get('/pos')->assertStatus(403);
     }
+
+    public function test_pos_only_loads_currently_valid_promotions_for_outlet(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 12, 3, 14, 30, 0, config('app.timezone')));
+
+        $otherOutlet = $this->outlet->replicate();
+        $otherOutlet->name = 'Outlet Cabang';
+        $otherOutlet->code = 'CAB-02';
+        $otherOutlet->invoice_prefix = 'CAB2';
+        $otherOutlet->save();
+
+        Promotion::create([
+            'outlet_id' => $this->outlet->id,
+            'name' => 'Diskon Valid Outlet',
+            'code' => 'VALID10',
+            'type' => 'discount_percent',
+            'min_purchase' => 50000,
+            'discount_value' => 10,
+            'start_date' => '2026-12-01',
+            'end_date' => '2026-12-31',
+            'is_active' => true,
+        ]);
+
+        Promotion::create([
+            'outlet_id' => null,
+            'name' => 'Happy Hour Siang',
+            'code' => 'HAPPY14',
+            'type' => 'happy_hour',
+            'min_purchase' => 0,
+            'discount_value' => 15,
+            'start_time' => '13:00:00',
+            'end_time' => '16:00:00',
+            'is_active' => true,
+        ]);
+
+        Promotion::create([
+            'outlet_id' => null,
+            'name' => 'Promo Nonaktif',
+            'code' => 'INACTIVE',
+            'type' => 'discount_percent',
+            'min_purchase' => 0,
+            'discount_value' => 20,
+            'is_active' => false,
+        ]);
+
+        Promotion::create([
+            'outlet_id' => null,
+            'name' => 'Promo Kedaluwarsa',
+            'code' => 'EXPIRED',
+            'type' => 'discount_fixed',
+            'min_purchase' => 0,
+            'discount_value' => 10000,
+            'start_date' => '2026-11-01',
+            'end_date' => '2026-12-02',
+            'is_active' => true,
+        ]);
+
+        Promotion::create([
+            'outlet_id' => null,
+            'name' => 'Promo Belum Mulai',
+            'code' => 'FUTURE',
+            'type' => 'discount_fixed',
+            'min_purchase' => 0,
+            'discount_value' => 10000,
+            'start_date' => '2026-12-05',
+            'end_date' => '2026-12-10',
+            'is_active' => true,
+        ]);
+
+        Promotion::create([
+            'outlet_id' => null,
+            'name' => 'Promo Malam Saja',
+            'code' => 'NIGHTONLY',
+            'type' => 'discount_percent',
+            'min_purchase' => 0,
+            'discount_value' => 10,
+            'start_time' => '18:00:00',
+            'end_time' => '22:00:00',
+            'is_active' => true,
+        ]);
+
+        Promotion::create([
+            'outlet_id' => $otherOutlet->id,
+            'name' => 'Promo Outlet Lain',
+            'code' => 'OTHEROUT',
+            'type' => 'discount_percent',
+            'min_purchase' => 0,
+            'discount_value' => 10,
+            'is_active' => true,
+        ]);
+
+        $posResponse = $this->actingAs($this->cashier)->get('/pos');
+        $posResponse->assertStatus(200);
+        $posResponse->assertSee('Filter promo dan diskon berlaku');
+        $posResponse->assertSee('Siap Pakai');
+        $posResponse->assertViewHas('promotions', function ($promotions) {
+            $codes = collect($promotions)->pluck('code')->all();
+
+            return in_array('VALID10', $codes, true)
+                && in_array('HAPPY14', $codes, true)
+                && ! in_array('INACTIVE', $codes, true)
+                && ! in_array('EXPIRED', $codes, true)
+                && ! in_array('FUTURE', $codes, true)
+                && ! in_array('NIGHTONLY', $codes, true)
+                && ! in_array('OTHEROUT', $codes, true);
+        });
+
+        $jsonResponse = $this->actingAs($this->cashier)->getJson('/pos/products');
+        $jsonResponse->assertStatus(200)
+            ->assertJsonFragment(['code' => 'VALID10'])
+            ->assertJsonFragment(['code' => 'HAPPY14'])
+            ->assertJsonMissing(['code' => 'INACTIVE'])
+            ->assertJsonMissing(['code' => 'EXPIRED'])
+            ->assertJsonMissing(['code' => 'FUTURE'])
+            ->assertJsonMissing(['code' => 'NIGHTONLY'])
+            ->assertJsonMissing(['code' => 'OTHEROUT']);
+
+        Carbon::setTestNow();
+    }
 }

@@ -336,18 +336,80 @@
                 <!-- Cart Calculations & Footer Checkout -->
                 <div class="p-4 border-t border-slate-100 bg-[#FAF8F5]/90 shrink-0 space-y-2.5">
 
+                    <!-- Filter Diskon / Promo Sedang Berlaku -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5 text-pastel-mint-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                                Promo Berlaku
+                            </span>
+                            <div class="inline-flex items-center bg-white border border-slate-200 rounded-full p-0.5 text-[10px] font-bold">
+                                <button
+                                    type="button"
+                                    @click="promoFilter = 'all'"
+                                    :class="promoFilter === 'all' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'"
+                                    class="px-2.5 py-0.5 rounded-full transition"
+                                >
+                                    Semua (<span x-text="availablePromotions.length"></span>)
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="promoFilter = 'eligible'"
+                                    :class="promoFilter === 'eligible' ? 'bg-pastel-mint-600 text-white' : 'text-slate-500 hover:text-slate-800'"
+                                    class="px-2.5 py-0.5 rounded-full transition"
+                                >
+                                    Siap Pakai (<span x-text="eligiblePromotionsCount"></span>)
+                                </button>
+                            </div>
+                        </div>
+
+                        <select
+                            :value="matchedPromo ? matchedPromo.code : ''"
+                            @change="selectPromoFromFilter($event.target.value)"
+                            aria-label="Filter promo dan diskon berlaku"
+                            class="w-full text-xs py-2 px-3.5 bg-white border border-slate-200 rounded-full focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs font-semibold text-slate-700"
+                        >
+                            <option value="" x-text="filteredPromotions.length ? '-- Pilih diskon / promo berlaku --' : (promoFilter === 'eligible' && availablePromotions.length ? '-- Belum ada promo siap pakai untuk keranjang ini --' : '-- Tidak ada promo berlaku saat ini --')"></option>
+                            <template x-for="promo in filteredPromotions" :key="promo.id">
+                                <option :value="promo.code" x-text="formatPromoOption(promo)"></option>
+                            </template>
+                        </select>
+                    </div>
+
                     <!-- Promo Code / Voucher Applicator -->
                     <div class="flex items-center space-x-1.5">
-                        <input
-                            type="text"
-                            x-model="promoCode"
-                            placeholder="Punya kode voucher? Ketik sini..."
-                            class="flex-1 text-xs py-2 px-3.5 bg-white border border-slate-200 rounded-full focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs font-medium"
-                        >
-                        <button @click="applyPromo()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-black transition shadow-xs active:scale-95">
+                        <div class="relative flex-1">
+                            <input
+                                type="text"
+                                x-model="promoCode"
+                                @keydown.enter.prevent="applyPromo()"
+                                placeholder="Punya kode voucher? Ketik sini..."
+                                class="w-full text-xs py-2 pl-3.5 pr-8 bg-white border border-slate-200 rounded-full focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs font-medium uppercase placeholder:normal-case"
+                            >
+                            <button
+                                type="button"
+                                x-show="promoCode"
+                                @click="clearPromo()"
+                                title="Hapus promo"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs font-black"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                        <button type="button" @click="applyPromo()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-black transition shadow-xs active:scale-95">
                             Pasang
                         </button>
                     </div>
+
+                    <template x-if="promoCode && matchedPromo">
+                        <div
+                            class="text-[11px] font-semibold px-3 py-1.5 rounded-xl flex items-center justify-between gap-2"
+                            :class="calculateDiscount() > 0 ? 'bg-pastel-mint-50 text-pastel-mint-800 border border-pastel-mint-200' : 'bg-amber-50 text-amber-800 border border-amber-200'"
+                        >
+                            <span x-text="calculateDiscount() > 0 ? ('Promo ' + matchedPromo.code + ' aktif (-' + formatRp(calculateDiscount()) + ')') : ('Promo ' + matchedPromo.code + ': ' + promoRequirementHint(matchedPromo))"></span>
+                            <button type="button" @click="clearPromo()" class="text-[10px] font-black underline shrink-0">Lepas</button>
+                        </div>
+                    </template>
 
                     <!-- Loyalty Redemption Checkbox -->
                     <template x-if="selectedCustomer && selectedCustomer.loyalty_points > 0">
@@ -963,6 +1025,7 @@
 
                 cart: [],
                 promoCode: '',
+                promoFilter: 'all',
                 redeemLoyalty: false,
                 parkedCount: 0,
                 soundEnabled: true,
@@ -1005,6 +1068,9 @@
                         const data = await res.json();
                         if (res.ok && data.products) {
                             this.products = data.products;
+                        }
+                        if (res.ok && Array.isArray(data.promotions)) {
+                            this.promotions = data.promotions;
                         }
                     } catch (e) {}
                 },
@@ -1275,27 +1341,133 @@
                     return this.cart.reduce((sum, item) => sum + (item.unit_price * item.qty), 0);
                 },
 
-                calculateDiscount() {
-                    const subtotal = this.calculateSubtotal();
-                    if (!this.promoCode) return 0;
+                getOutletNowParts() {
+                    const now = new Date();
+                    const today = new Intl.DateTimeFormat('en-CA', {
+                        timeZone: 'Asia/Makassar',
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                    }).format(now);
+                    const time = new Intl.DateTimeFormat('en-GB', {
+                        timeZone: 'Asia/Makassar',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: false,
+                    }).format(now);
+                    return { today, time };
+                },
 
-                    const promo = this.promotions.find(p => p.code && p.code.toUpperCase() === this.promoCode.toUpperCase() && p.is_active);
-                    if (!promo || subtotal < promo.min_purchase) return 0;
+                isPromoCurrentlyValid(promo) {
+                    if (!promo || !promo.is_active || !promo.code) return false;
+                    const { today, time } = this.getOutletNowParts();
+
+                    if (promo.start_date) {
+                        const startDate = String(promo.start_date).slice(0, 10);
+                        if (today < startDate) return false;
+                    }
+                    if (promo.end_date) {
+                        const endDate = String(promo.end_date).slice(0, 10);
+                        if (today > endDate) return false;
+                    }
+                    if (promo.start_time && time < String(promo.start_time)) return false;
+                    if (promo.end_time && time > String(promo.end_time)) return false;
+
+                    return true;
+                },
+
+                get availablePromotions() {
+                    return (this.promotions || []).filter(p => this.isPromoCurrentlyValid(p));
+                },
+
+                get eligiblePromotionsCount() {
+                    return this.availablePromotions.filter(p => this.isPromoEligibleForCart(p)).length;
+                },
+
+                get filteredPromotions() {
+                    if (this.promoFilter === 'eligible') {
+                        return this.availablePromotions.filter(p => this.isPromoEligibleForCart(p));
+                    }
+                    return this.availablePromotions;
+                },
+
+                get matchedPromo() {
+                    const code = (this.promoCode || '').trim().toUpperCase();
+                    if (!code) return null;
+                    return this.availablePromotions.find(p => p.code && p.code.toUpperCase() === code) || null;
+                },
+
+                estimatePromoDiscount(promo) {
+                    const subtotal = this.calculateSubtotal();
+                    if (!promo || !this.isPromoCurrentlyValid(promo)) return 0;
+                    if (subtotal <= 0 || subtotal < Number(promo.min_purchase || 0)) return 0;
 
                     let discount = 0;
                     if (promo.type === 'discount_percent' || promo.type === 'happy_hour') {
-                        discount = (subtotal * promo.discount_value) / 100;
-                        if (promo.max_discount) discount = Math.min(discount, promo.max_discount);
+                        discount = (subtotal * Number(promo.discount_value || 0)) / 100;
+                        if (promo.max_discount) {
+                            discount = Math.min(discount, Number(promo.max_discount));
+                        }
                     } else if (promo.type === 'discount_fixed') {
-                        discount = Math.min(subtotal, promo.discount_value);
-                    } else if (promo.type === 'buy_x_get_y' && promo.buy_qty > 0 && promo.free_qty > 0) {
-                        const totalQty = this.cart.reduce((sum, item) => sum + item.qty, 0);
-                        if (totalQty >= (Number(promo.buy_qty) + Number(promo.free_qty))) {
+                        discount = Math.min(subtotal, Number(promo.discount_value || 0));
+                    } else if (promo.type === 'buy_x_get_y' && Number(promo.buy_qty) > 0 && Number(promo.free_qty) > 0) {
+                        const totalQty = this.cart.reduce((sum, item) => sum + Number(item.qty), 0);
+                        if (totalQty >= (Number(promo.buy_qty) + Number(promo.free_qty)) && this.cart.length > 0) {
                             const cheapestPrice = Math.min(...this.cart.map(item => Number(item.unit_price)));
                             discount = Math.min(subtotal, cheapestPrice * Number(promo.free_qty));
                         }
                     }
                     return discount;
+                },
+
+                isPromoEligibleForCart(promo) {
+                    return this.estimatePromoDiscount(promo) > 0;
+                },
+
+                promoRequirementHint(promo) {
+                    const minPurchase = Number(promo?.min_purchase || 0);
+                    if (this.calculateSubtotal() < minPurchase) {
+                        return 'Min. belanja ' + this.formatRp(minPurchase);
+                    }
+                    if (promo?.type === 'buy_x_get_y') {
+                        const needed = Number(promo.buy_qty || 0) + Number(promo.free_qty || 0);
+                        return 'Minimal ' + needed + ' item di keranjang';
+                    }
+                    return 'Tambahkan item ke keranjang dulu';
+                },
+
+                formatPromoOption(promo) {
+                    let benefit = '';
+                    if (promo.type === 'discount_percent' || promo.type === 'happy_hour') {
+                        benefit = 'Diskon ' + Number(promo.discount_value) + '%';
+                    } else if (promo.type === 'discount_fixed') {
+                        benefit = 'Potongan ' + this.formatRp(promo.discount_value);
+                    } else if (promo.type === 'buy_x_get_y') {
+                        benefit = 'Beli ' + promo.buy_qty + ' Gratis ' + promo.free_qty;
+                    }
+
+                    const minPurchase = Number(promo.min_purchase || 0);
+                    const minText = minPurchase > 0 ? ' · Min. ' + this.formatRp(minPurchase) : '';
+                    const statusText = this.isPromoEligibleForCart(promo) ? ' [Siap Pakai]' : '';
+                    return `${promo.code} — ${promo.name} (${benefit}${minText})${statusText}`;
+                },
+
+                selectPromoFromFilter(code) {
+                    this.promoCode = code ? String(code).trim().toUpperCase() : '';
+                    if (this.promoCode) {
+                        this.playAudioFx('pop');
+                    }
+                },
+
+                clearPromo() {
+                    this.promoCode = '';
+                },
+
+                calculateDiscount() {
+                    const promo = this.matchedPromo;
+                    if (!promo) return 0;
+                    return this.estimatePromoDiscount(promo);
                 },
 
                 calculateLoyaltyDiscount() {
@@ -1331,13 +1503,27 @@
                 },
 
                 applyPromo() {
+                    this.promoCode = (this.promoCode || '').trim().toUpperCase();
+                    if (!this.promoCode) {
+                        this.playAudioFx('warn');
+                        alert('Pilih promo dari daftar atau ketik kode voucher terlebih dahulu.');
+                        return;
+                    }
+
+                    const promo = this.matchedPromo;
+                    if (!promo) {
+                        this.playAudioFx('warn');
+                        alert('Kode voucher tidak ditemukan, sudah berakhir, atau tidak berlaku di jam ini.');
+                        return;
+                    }
+
                     const disc = this.calculateDiscount();
                     if (disc > 0) {
                         this.playAudioFx('pop');
-                        alert('Mantap! Voucher promo berhasil dipasang!');
+                        alert('Mantap! Voucher promo ' + promo.code + ' berhasil dipasang!');
                     } else {
                         this.playAudioFx('warn');
-                        alert('Kode voucher gak valid atau belum capai batas minimum belanja ya.');
+                        alert('Promo ' + promo.code + ' belum bisa digunakan: ' + this.promoRequirementHint(promo));
                     }
                 },
 

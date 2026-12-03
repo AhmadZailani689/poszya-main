@@ -770,4 +770,80 @@ class PosEnterpriseTest extends TestCase
             $this->actingAs($manager)->get('/products/'.$this->product->id.'/edit')->assertStatus(200);
         }
     }
+
+    public function test_monthly_report_and_bookkeeping_is_exclusive_to_admin_and_supervisor(): void
+    {
+        $warehouse = User::where('email', 'gudang@poszya.com')->firstOrFail();
+
+        // Cashier & Warehouse cannot see or access monthly report routes
+        $this->actingAs($this->cashier)->get('/dashboard')->assertDontSee('Laporan & Pembukuan', false);
+        $this->actingAs($this->cashier)->get('/reports/monthly')->assertStatus(403);
+        $this->actingAs($this->cashier)->get('/reports/monthly/export')->assertStatus(403);
+        $this->actingAs($warehouse)->get('/reports/monthly')->assertStatus(403);
+
+        $targetMonth = '2026-12';
+        Carbon::setTestNow(Carbon::create(2026, 12, 3, 15, 0, 0, config('app.timezone')));
+
+        $cashOrder = Order::create([
+            'invoice_number' => 'INV-RPT-CASH-01',
+            'outlet_id' => $this->outlet->id,
+            'user_id' => $this->cashier->id,
+            'subtotal' => 100000,
+            'discount_amount' => 0,
+            'tax_amount' => 11000,
+            'total' => 111000,
+            'paid_amount' => 120000,
+            'change_amount' => 9000,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+        ]);
+
+        $qrisOrder = Order::create([
+            'invoice_number' => 'INV-RPT-QRIS-01',
+            'outlet_id' => $this->outlet->id,
+            'user_id' => $this->cashier->id,
+            'subtotal' => 200000,
+            'discount_amount' => 10000,
+            'discount_type' => 'Voucher: ETHAM10',
+            'tax_amount' => 20900,
+            'total' => 210900,
+            'paid_amount' => 210900,
+            'change_amount' => 0,
+            'payment_method' => 'qris',
+            'payment_status' => 'paid',
+            'payment_reference' => 'QRIS-REF-8899',
+        ]);
+
+        foreach ([$this->supervisor, $this->admin] as $manager) {
+            $this->actingAs($manager)->get('/dashboard')->assertSee('Laporan & Pembukuan', false);
+
+            $this->actingAs($manager)->get("/reports/monthly?month={$targetMonth}")
+                ->assertStatus(200)
+                ->assertSee('Laporan & Pembukuan Bulanan', false)
+                ->assertSee('Tunai (Cash)')
+                ->assertSee('QRIS')
+                ->assertSee($cashOrder->invoice_number)
+                ->assertSee($qrisOrder->invoice_number)
+                ->assertSee('QRIS-REF-8899');
+        }
+
+        // Filter by QRIS only excludes cash invoice from ledger
+        $this->actingAs($this->supervisor)
+            ->get("/reports/monthly?month={$targetMonth}&payment_method=qris")
+            ->assertStatus(200)
+            ->assertSee($qrisOrder->invoice_number)
+            ->assertDontSee($cashOrder->invoice_number);
+
+        // CSV Export succeeds with ledger data
+        $exportRes = $this->actingAs($this->admin)
+            ->get("/reports/monthly/export?month={$targetMonth}");
+        $exportRes->assertStatus(200);
+        $this->assertStringContainsString('text/csv', (string) $exportRes->headers->get('content-type'));
+        $csvContent = $exportRes->streamedContent();
+        $this->assertStringContainsString('INV-RPT-CASH-01', $csvContent);
+        $this->assertStringContainsString('INV-RPT-QRIS-01', $csvContent);
+        $this->assertStringContainsString('QRIS', $csvContent);
+
+        Carbon::setTestNow();
+    }
 }

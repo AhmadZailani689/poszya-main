@@ -12,6 +12,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\PublicInvoiceController;
 use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -113,6 +114,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/audit-logs', [AuditLogController::class, 'index'])
         ->middleware('permission:view reports')
         ->name('audit-logs.index');
+
+    // Monthly Reports & Bookkeeping (Admin & Supervisor Only)
+    Route::middleware('role:admin|supervisor')->prefix('reports')->name('reports.')->group(function () {
+        Route::get('/monthly', [ReportController::class, 'monthly'])->name('monthly');
+        Route::get('/monthly/export', [ReportController::class, 'exportCsv'])->name('monthly.export');
+    });
 
     // Profile (from Breeze)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

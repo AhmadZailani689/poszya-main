@@ -53,6 +53,15 @@
                         </div>
                         <span>Cek Cuan & Omzet</span>
                     </a>
+
+                    @hasanyrole('admin|supervisor')
+                        <a href="{{ route('reports.monthly') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('reports.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('reports.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                                <i class="fa-solid fa-book-open"></i>
+                            </div>
+                            <span>Laporan & Pembukuan</span>
+                        </a>
+                    @endhasanyrole
                 </div>
             </div>
 
@@ -251,6 +260,11 @@
                         <a href="{{ route('dashboard') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('dashboard') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
                             <i class="fa-solid fa-chart-pie mr-2.5 w-4 text-center"></i> Cek Cuan & Omzet
                         </a>
+                        @hasanyrole('admin|supervisor')
+                            <a href="{{ route('reports.monthly') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('reports.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                                <i class="fa-solid fa-book-open mr-2.5 w-4 text-center"></i> Laporan & Pembukuan
+                            </a>
+                        @endhasanyrole
                         <a href="{{ route('products.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('products.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
                             <i class="fa-solid fa-utensils mr-2.5 w-4 text-center"></i> Katalog Menu Jualan
                         </a>

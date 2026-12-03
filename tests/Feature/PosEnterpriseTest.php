@@ -735,4 +735,39 @@ class PosEnterpriseTest extends TestCase
         $this->assertNotNull($legacyPromo->id);
         Carbon::setTestNow();
     }
+
+    public function test_cashier_has_read_only_access_to_product_catalog(): void
+    {
+        // Cashier can view catalog page, without create/edit/delete/barcode controls
+        $this->actingAs($this->cashier)->get('/products')
+            ->assertStatus(200)
+            ->assertSee($this->product->name)
+            ->assertDontSee('+ Tambah Menu Baru')
+            ->assertDontSee('Edit Menu')
+            ->assertDontSee('Cetak Barcode Label');
+
+        // Cashier POS terminal also hides "+ Menu Baru" shortcut
+        $this->actingAs($this->cashier)->get('/pos')
+            ->assertStatus(200)
+            ->assertDontSee('+ Menu Baru')
+            ->assertDontSee('Produk & Varian Baru');
+
+        // Cashier is blocked from mutating catalog routes
+        $this->actingAs($this->cashier)->get('/products/create')->assertStatus(403);
+        $this->actingAs($this->cashier)->post('/products', [])->assertStatus(403);
+        $this->actingAs($this->cashier)->get('/products/'.$this->product->id.'/edit')->assertStatus(403);
+        $this->actingAs($this->cashier)->put('/products/'.$this->product->id, [])->assertStatus(403);
+        $this->actingAs($this->cashier)->delete('/products/'.$this->product->id)->assertStatus(403);
+        $this->actingAs($this->cashier)->get('/products/'.$this->product->id.'/barcode')->assertStatus(403);
+
+        // Supervisor & Admin still have full access to view and modify catalog
+        foreach ([$this->supervisor, $this->admin] as $manager) {
+            $this->actingAs($manager)->get('/products')
+                ->assertStatus(200)
+                ->assertSee('+ Tambah Menu Baru')
+                ->assertSee('Edit Menu');
+            $this->actingAs($manager)->get('/products/create')->assertStatus(200);
+            $this->actingAs($manager)->get('/products/'.$this->product->id.'/edit')->assertStatus(200);
+        }
+    }
 }

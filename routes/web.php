@@ -51,10 +51,13 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/recent-orders', [PosController::class, 'getRecentOrders'])->name('recent-orders');
     });
 
-    // Catalog & Products
+    // Catalog & Products (Cashier read-only; Admin & Supervisor full access)
+    Route::get('/products', [ProductController::class, 'index'])
+        ->middleware('role:admin|supervisor|cashier')
+        ->name('products.index');
     Route::middleware('permission:manage products')->group(function () {
         Route::get('/products/{product}/barcode', [ProductController::class, 'barcode'])->name('products.barcode');
-        Route::resource('products', ProductController::class)->except(['show']);
+        Route::resource('products', ProductController::class)->except(['index', 'show']);
     });
 
     // Inventory & Stock Cards

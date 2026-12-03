@@ -128,13 +128,15 @@
                     </template>
                 </div>
 
-                <!-- Bottom Button: + Tambah Menu Baru -->
-                <div class="pt-4 border-t border-slate-100 mt-2">
-                    <a href="{{ route('products.create') }}" class="w-full py-2.5 px-3 bg-pastel-mint-50 hover:bg-pastel-mint-100 text-pastel-mint-950 border border-pastel-mint-200 rounded-2xl text-xs font-black transition flex items-center justify-center gap-2 shadow-xs active:scale-95">
-                        <i class="fa-solid fa-plus text-xs"></i>
-                        <span>+ Menu Baru</span>
-                    </a>
-                </div>
+                @hasanyrole('admin|supervisor')
+                    <!-- Bottom Button: + Tambah Menu Baru -->
+                    <div class="pt-4 border-t border-slate-100 mt-2">
+                        <a href="{{ route('products.create') }}" class="w-full py-2.5 px-3 bg-pastel-mint-50 hover:bg-pastel-mint-100 text-pastel-mint-950 border border-pastel-mint-200 rounded-2xl text-xs font-black transition flex items-center justify-center gap-2 shadow-xs active:scale-95">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                            <span>+ Menu Baru</span>
+                        </a>
+                    </div>
+                @endhasanyrole
             </aside>
 
             <!-- COLUMN 2: CENTER WORKSPACE (Hero Banner + Search Bar + Cute Product Grid) -->
@@ -190,14 +192,16 @@
                 <div class="flex-1 overflow-y-auto pr-1">
                     <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5">
                         
-                        <!-- 1. "+ Add New Dish" Card -->
-                        <a href="{{ route('products.create') }}" class="rounded-3xl border-2 border-dashed border-pastel-mint-300 hover:border-pastel-mint-500 bg-white/40 hover:bg-pastel-mint-50/40 p-4 flex flex-col items-center justify-center text-center transition group min-h-[190px] active:scale-95">
-                            <div class="w-11 h-11 rounded-2xl bg-pastel-mint-100 text-pastel-mint-700 flex items-center justify-center text-base group-hover:bg-pastel-mint-500 group-hover:text-white transition shadow-xs mb-2">
-                                <i class="fa-solid fa-plus"></i>
-                            </div>
-                            <span class="font-black text-xs text-slate-800 group-hover:text-pastel-mint-950">Tambah Menu</span>
-                            <span class="text-[10px] text-slate-400 mt-0.5">Produk & Varian Baru</span>
-                        </a>
+                        @hasanyrole('admin|supervisor')
+                            <!-- 1. "+ Add New Dish" Card -->
+                            <a href="{{ route('products.create') }}" class="rounded-3xl border-2 border-dashed border-pastel-mint-300 hover:border-pastel-mint-500 bg-white/40 hover:bg-pastel-mint-50/40 p-4 flex flex-col items-center justify-center text-center transition group min-h-[190px] active:scale-95">
+                                <div class="w-11 h-11 rounded-2xl bg-pastel-mint-100 text-pastel-mint-700 flex items-center justify-center text-base group-hover:bg-pastel-mint-500 group-hover:text-white transition shadow-xs mb-2">
+                                    <i class="fa-solid fa-plus"></i>
+                                </div>
+                                <span class="font-black text-xs text-slate-800 group-hover:text-pastel-mint-950">Tambah Menu</span>
+                                <span class="text-[10px] text-slate-400 mt-0.5">Produk & Varian Baru</span>
+                            </a>
+                        @endhasanyrole
 
                         <!-- Product Cards -->
                         <template x-for="product in filteredProducts" :key="product.id">

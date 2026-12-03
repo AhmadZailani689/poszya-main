@@ -10,7 +10,13 @@
                         <i class="fa-solid fa-utensils text-[9px] mr-1 text-pastel-mint-700"></i> Katalog
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">Kelola seluruh produk, varian rasa/ukuran, modal HPP produk, dan cetak label barcode siap tempel.</p>
+                <p class="text-xs text-slate-400 mt-0.5">
+                    @hasanyrole('admin|supervisor')
+                        Kelola seluruh produk, varian rasa/ukuran, modal HPP produk, dan cetak label barcode siap tempel.
+                    @else
+                        Lihat daftar menu, varian, harga jual, dan ketersediaan stok outlet (hanya Admin & Supervisor yang dapat mengubah).
+                    @endhasanyrole
+                </p>
             </div>
             <div class="flex items-center gap-2">
                 @role('cashier')
@@ -19,10 +25,12 @@
                         <span>Buka Meja Kasir</span>
                     </a>
                 @endrole
-                <a href="{{ route('products.create') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
-                    <i class="fa-solid fa-plus text-xs"></i>
-                    <span>+ Tambah Menu Baru</span>
-                </a>
+                @hasanyrole('admin|supervisor')
+                    <a href="{{ route('products.create') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>+ Tambah Menu Baru</span>
+                    </a>
+                @endhasanyrole
             </div>
         </div>
     </x-slot>
@@ -66,7 +74,9 @@
                             <th class="py-3.5 px-4 text-right">Harga Jual</th>
                             <th class="py-3.5 px-4 text-center">Stok Outlet</th>
                             <th class="py-3.5 px-4 text-center">Status</th>
-                            <th class="py-3.5 px-5 text-right">Aksi</th>
+                            @hasanyrole('admin|supervisor')
+                                <th class="py-3.5 px-5 text-right">Aksi</th>
+                            @endhasanyrole
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 font-medium">
@@ -134,28 +144,36 @@
                                         <span class="cute-pill bg-slate-100 text-slate-500 text-[10px] font-bold">Non-aktif</span>
                                     @endif
                                 </td>
-                                <td class="py-3.5 px-5 text-right">
-                                    <div class="flex items-center justify-end gap-1.5">
-                                        <a href="{{ route('inventory.movements', ['product_id' => $p->id]) }}" title="Kartu Stok" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-sky-100 text-slate-600 hover:text-pastel-sky-800 flex items-center justify-center transition shadow-xs active:scale-90">
-                                            <i class="fa-solid fa-clock-rotate-left text-xs"></i>
-                                        </a>
-                                        <a href="{{ route('products.barcode', $p->id) }}" target="_blank" title="Cetak Barcode Label" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-peach-100 text-slate-600 hover:text-pastel-peach-800 flex items-center justify-center transition shadow-xs active:scale-90">
-                                            <i class="fa-solid fa-barcode text-xs"></i>
-                                        </a>
-                                        <a href="{{ route('products.edit', $p->id) }}" title="Edit Menu" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-mint-100 text-slate-600 hover:text-pastel-mint-800 flex items-center justify-center transition shadow-xs active:scale-90">
-                                            <i class="fa-solid fa-pen text-xs"></i>
-                                        </a>
-                                    </div>
-                                </td>
+                                @hasanyrole('admin|supervisor')
+                                    <td class="py-3.5 px-5 text-right">
+                                        <div class="flex items-center justify-end gap-1.5">
+                                            <a href="{{ route('inventory.movements', ['product_id' => $p->id]) }}" title="Kartu Stok" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-sky-100 text-slate-600 hover:text-pastel-sky-800 flex items-center justify-center transition shadow-xs active:scale-90">
+                                                <i class="fa-solid fa-clock-rotate-left text-xs"></i>
+                                            </a>
+                                            <a href="{{ route('products.barcode', $p->id) }}" target="_blank" title="Cetak Barcode Label" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-peach-100 text-slate-600 hover:text-pastel-peach-800 flex items-center justify-center transition shadow-xs active:scale-90">
+                                                <i class="fa-solid fa-barcode text-xs"></i>
+                                            </a>
+                                            <a href="{{ route('products.edit', $p->id) }}" title="Edit Menu" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-mint-100 text-slate-600 hover:text-pastel-mint-800 flex items-center justify-center transition shadow-xs active:scale-90">
+                                                <i class="fa-solid fa-pen text-xs"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                @endhasanyrole
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-10 text-slate-400">
+                                <td colspan="{{ auth()->user()->hasAnyRole(['admin', 'supervisor']) ? 8 : 7 }}" class="text-center py-10 text-slate-400">
                                     <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mx-auto text-lg mb-2">
                                         <i class="fa-solid fa-utensils"></i>
                                     </div>
                                     <div class="text-xs font-black text-slate-700">Belum ada menu jualan nih</div>
-                                    <div class="text-[10px] text-slate-400 mt-0.5">Yuk klik tombol Tambah Menu Baru buat mulai ngisi katalog.</div>
+                                    <div class="text-[10px] text-slate-400 mt-0.5">
+                                        @hasanyrole('admin|supervisor')
+                                            Yuk klik tombol Tambah Menu Baru buat mulai ngisi katalog.
+                                        @else
+                                            Belum ada produk yang tersedia di katalog saat ini.
+                                        @endhasanyrole
+                                    </div>
                                 </td>
                             </tr>
                         @endforelse

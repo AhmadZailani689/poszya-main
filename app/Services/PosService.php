@@ -266,16 +266,7 @@ class PosService
                 }
                 $changeAmount = $paidAmount - $grandTotal;
             } elseif ($paymentMethod === 'kasbon') {
-                if (! $customer) {
-                    throw new Exception('Metode kasbon memerlukan pemilihan data pelanggan / member.');
-                }
-                $newCredit = $customer->current_credit + $grandTotal;
-                if ($newCredit > $customer->credit_limit) {
-                    $availableLimit = max(0, $customer->credit_limit - $customer->current_credit);
-                    throw new Exception('Transaksi melebihi limit kasbon member. Sisa limit: Rp '.number_format($availableLimit, 0, ',', '.'));
-                }
-                $customer->increment('current_credit', $grandTotal);
-                $paidAmount = $grandTotal;
+                throw new Exception('Metode pembayaran kasbon tidak tersedia.');
             } else {
                 $paidAmount = $grandTotal;
             }

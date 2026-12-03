@@ -220,15 +220,14 @@
                                 $badgeColor = match($pm->payment_method) {
                                     'cash' => 'bg-pastel-mint-100 text-pastel-mint-800 border-pastel-mint-200',
                                     'qris' => 'bg-pastel-peach-100 text-pastel-peach-800 border-pastel-peach-200',
-                                    'debit', 'credit', 'card' => 'bg-pastel-sky-100 text-pastel-sky-800 border-pastel-sky-200',
-                                    'kasbon' => 'bg-pastel-coral-100 text-pastel-coral-800 border-pastel-coral-200',
+                                    'debit', 'credit', 'card', 'transfer' => 'bg-pastel-sky-100 text-pastel-sky-800 border-pastel-sky-200',
                                     default => 'bg-slate-100 text-slate-800 border-slate-200'
                                 };
                                 $icon = match($pm->payment_method) {
                                     'cash' => 'fa-money-bill-wave',
                                     'qris' => 'fa-qrcode',
                                     'debit', 'credit', 'card' => 'fa-credit-card',
-                                    'kasbon' => 'fa-book-bookmark',
+                                    'transfer' => 'fa-building-columns',
                                     default => 'fa-wallet'
                                 };
                                 $label = match($pm->payment_method) {
@@ -236,7 +235,7 @@
                                     'qris' => 'QRIS Dinamis',
                                     'debit', 'card' => 'Kartu Debit',
                                     'credit' => 'Kartu Kredit',
-                                    'kasbon' => 'Kasbon Member',
+                                    'transfer' => 'Transfer Bank',
                                     'split' => 'Split Payment',
                                     default => strtoupper($pm->payment_method)
                                 };

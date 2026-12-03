@@ -710,11 +710,11 @@
                         <i class="fa-solid fa-credit-card text-base"></i> Kartu EDC
                     </button>
                     <button
-                        @click="paymentForm.method = 'kasbon'; paymentForm.paid_amount = calculateGrandTotal(); playAudioFx('pop')"
-                        :class="paymentForm.method === 'kasbon' ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                        @click="paymentForm.method = 'transfer'; paymentForm.paid_amount = calculateGrandTotal(); playAudioFx('pop')"
+                        :class="paymentForm.method === 'transfer' ? 'bg-slate-900 text-white font-extrabold shadow-cute' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
                         class="py-2.5 rounded-2xl text-xs flex flex-col items-center justify-center transition gap-1 active:scale-95"
                     >
-                        <i class="fa-solid fa-book-bookmark text-base"></i> Kasbon
+                        <i class="fa-solid fa-building-columns text-base"></i> Transfer
                     </button>
                 </div>
 
@@ -761,28 +761,11 @@
                         </div>
                     </template>
 
-                    <!-- EDC / KARTU METHOD -->
-                    <template x-if="paymentForm.method === 'debit' || paymentForm.method === 'credit'">
+                    <!-- EDC / KARTU / TRANSFER METHOD -->
+                    <template x-if="paymentForm.method === 'debit' || paymentForm.method === 'credit' || paymentForm.method === 'transfer'">
                         <div class="space-y-2">
-                            <label class="block text-xs font-bold text-slate-700">Nomor Trace / Approval EDC</label>
+                            <label class="block text-xs font-bold text-slate-700" x-text="paymentForm.method === 'transfer' ? 'Nomor Referensi / Bukti Transfer' : 'Nomor Trace / Approval EDC'"></label>
                             <input type="text" x-model="paymentForm.reference" placeholder="e.g. REF-9823412" class="w-full text-xs px-4 py-2.5 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-pastel-mint-100">
-                        </div>
-                    </template>
-
-                    <!-- KASBON METHOD -->
-                    <template x-if="paymentForm.method === 'kasbon'">
-                        <div class="p-3.5 bg-pastel-peach-50 rounded-2xl border border-pastel-peach-200 text-xs text-pastel-peach-900 space-y-1">
-                            <template x-if="!selectedCustomer">
-                                <p class="font-bold text-rose-600"><i class="fa-solid fa-circle-exclamation mr-1"></i> Pilih data member dulu di atas keranjang!</p>
-                            </template>
-                            <template x-if="selectedCustomer">
-                                <div>
-                                    <p>Member: <strong x-text="selectedCustomer.name"></strong></p>
-                                    <p>Limit Kasbon: <strong x-text="formatCurrency(selectedCustomer.credit_limit)"></strong></p>
-                                    <p>Saldo Piutang Saat Ini: <strong x-text="formatCurrency(selectedCustomer.current_credit)"></strong></p>
-                                    <p>Sisa Limit Tersedia: <strong x-text="formatCurrency(Math.max(0, selectedCustomer.credit_limit - selectedCustomer.current_credit))"></strong></p>
-                                </div>
-                            </template>
                         </div>
                     </template>
                 </div>

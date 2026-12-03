@@ -25,7 +25,6 @@ class ReportController extends Controller
         'qris' => ['label' => 'QRIS', 'badge' => 'bg-sky-100 text-sky-800 border-sky-200', 'icon' => 'fa-qrcode'],
         'debit' => ['label' => 'Kartu EDC / Debit', 'badge' => 'bg-indigo-100 text-indigo-800 border-indigo-200', 'icon' => 'fa-credit-card'],
         'transfer' => ['label' => 'Transfer Bank', 'badge' => 'bg-cyan-100 text-cyan-800 border-cyan-200', 'icon' => 'fa-building-columns'],
-        'kasbon' => ['label' => 'Kasbon / Piutang', 'badge' => 'bg-amber-100 text-amber-800 border-amber-200', 'icon' => 'fa-book-bookmark'],
         'split' => ['label' => 'Pembayaran Split', 'badge' => 'bg-violet-100 text-violet-800 border-violet-200', 'icon' => 'fa-code-branch'],
     ];
 
@@ -38,15 +37,18 @@ class ReportController extends Controller
         $outlets = Outlet::where('is_active', true)->orderBy('name')->get();
 
         $paidBaseQuery = $this->buildOrderQuery($filters, forceStatus: 'paid');
-        $paidOrders = (clone $paidBaseQuery)->with('items')->get();
+        $paidOrders = (clone $paidBaseQuery)
+            ->with(['items.product.category', 'items.variant'])
+            ->get();
 
         $summary = $this->buildSummary($paidOrders, $filters);
         $paymentBreakdown = $this->buildPaymentBreakdown($paidOrders);
         $dailyRecap = $this->buildDailyRecap($paidOrders);
+        $itemBreakdown = $this->buildItemBreakdown($paidOrders);
 
         $ledgerQuery = $this->buildOrderQuery($filters);
         $orders = $ledgerQuery
-            ->with(['user', 'customer', 'outlet', 'items'])
+            ->with(['user', 'customer', 'outlet', 'items.product', 'items.variant'])
             ->latest('created_at')
             ->paginate(20)
             ->withQueryString();
@@ -58,6 +60,7 @@ class ReportController extends Controller
             'summary' => $summary,
             'paymentBreakdown' => $paymentBreakdown,
             'dailyRecap' => $dailyRecap,
+            'itemBreakdown' => $itemBreakdown,
             'orders' => $orders,
         ]);
     }
@@ -69,7 +72,7 @@ class ReportController extends Controller
     {
         $filters = $this->resolveFilters($request);
         $orders = $this->buildOrderQuery($filters)
-            ->with(['user', 'customer', 'outlet'])
+            ->with(['user', 'customer', 'outlet', 'items.product', 'items.variant'])
             ->orderBy('created_at')
             ->get();
 
@@ -86,6 +89,7 @@ class ReportController extends Controller
                 'Cabang',
                 'Kasir',
                 'Pelanggan',
+                'Daftar Barang',
                 'Metode Bayar',
                 'Keterangan / Referensi',
                 'Subtotal',
@@ -103,12 +107,20 @@ class ReportController extends Controller
                     $order->notes ?: null,
                 ]);
 
+                $itemsSummary = $order->items->map(function ($item): string {
+                    $name = $item->product?->name ?? 'Produk';
+                    $variant = $item->variant ? ' ('.$item->variant->name.')' : '';
+
+                    return $item->qty.'x '.$name.$variant;
+                })->implode('; ');
+
                 fputcsv($handle, [
                     $order->created_at->format('Y-m-d H:i:s'),
                     $order->invoice_number,
                     $order->outlet?->name ?? '-',
                     $order->user?->name ?? '-',
                     $order->customer?->name ?? 'Umum',
+                    $itemsSummary ?: '-',
                     $this->formatPaymentMethodLabel($order->payment_method),
                     implode(' | ', $notes) ?: '-',
                     (float) $order->subtotal,
@@ -228,8 +240,11 @@ class ReportController extends Controller
             ->when($filters['outlet_id'], fn ($q) => $q->where('outlet_id', $filters['outlet_id']))
             ->count();
 
+        $totalItemsSold = (int) $paidOrders->sum(fn (Order $order): int => (int) $order->items->sum('qty'));
+
         return [
             'transaction_count' => $paidOrders->count(),
+            'total_items_sold' => $totalItemsSold,
             'void_count' => $voidCount,
             'total_revenue' => $totalRevenue,
             'total_subtotal' => $totalSubtotal,
@@ -316,6 +331,68 @@ class ReportController extends Controller
                     'total' => (float) $dayOrders->sum('total'),
                 ];
             })
+            ->values();
+    }
+
+    /**
+     * Summarize transacted products & variants for the selected month.
+     *
+     * @param  Collection<int, Order>  $orders
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function buildItemBreakdown(Collection $orders): Collection
+    {
+        $buckets = [];
+
+        foreach ($orders as $order) {
+            foreach ($order->items as $item) {
+                $key = $item->product_id.'-'.($item->variant_id ?? 0);
+                if (! isset($buckets[$key])) {
+                    $product = $item->product;
+                    $variant = $item->variant;
+                    $buckets[$key] = [
+                        'product_name' => $product?->name ?? 'Produk Terhapus',
+                        'variant_name' => $variant?->name,
+                        'sku' => $variant?->sku ?? $product?->sku ?? '-',
+                        'category' => $product?->category?->name ?? '-',
+                        'unit' => $product?->unit ?? 'pcs',
+                        'qty_sold' => 0,
+                        'transaction_count' => 0,
+                        'order_ids' => [],
+                        'total_revenue' => 0.0,
+                        'total_cogs' => 0.0,
+                        'cash_qty' => 0,
+                        'qris_qty' => 0,
+                        'other_qty' => 0,
+                    ];
+                }
+
+                $qty = (int) $item->qty;
+                $buckets[$key]['qty_sold'] += $qty;
+                $buckets[$key]['total_revenue'] += (float) $item->total_price;
+                $buckets[$key]['total_cogs'] += (float) $item->cogs * $qty;
+                $buckets[$key]['order_ids'][$order->id] = true;
+
+                $method = strtolower((string) $order->payment_method);
+                if ($method === 'cash') {
+                    $buckets[$key]['cash_qty'] += $qty;
+                } elseif ($method === 'qris') {
+                    $buckets[$key]['qris_qty'] += $qty;
+                } else {
+                    $buckets[$key]['other_qty'] += $qty;
+                }
+            }
+        }
+
+        return collect($buckets)
+            ->map(function (array $row): array {
+                $row['transaction_count'] = count($row['order_ids']);
+                $row['gross_profit'] = max(0, $row['total_revenue'] - $row['total_cogs']);
+                unset($row['order_ids']);
+
+                return $row;
+            })
+            ->sortByDesc('qty_sold')
             ->values();
     }
 

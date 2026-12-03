@@ -198,7 +198,7 @@ class PosController extends Controller
             'items.*.product_id' => 'required|integer|exists:products,id',
             'items.*.variant_id' => 'nullable|integer|exists:product_variants,id',
             'items.*.qty' => 'required|integer|min:1',
-            'payment_method' => 'required|string',
+            'payment_method' => 'required|string|in:cash,qris,debit,credit,transfer,split',
             'paid_amount' => 'required|numeric|min:0',
             'customer_id' => 'nullable|integer|exists:customers,id',
             'promo_id' => 'nullable|integer|exists:promotions,id',

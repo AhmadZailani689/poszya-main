@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Attendance;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\ProductStock;
@@ -798,6 +799,20 @@ class PosEnterpriseTest extends TestCase
             'payment_status' => 'paid',
         ]);
 
+        $testProduct = Product::where('has_variant', false)
+            ->where('id', '!=', $this->product->id)
+            ->firstOrFail();
+
+        OrderItem::create([
+            'order_id' => $cashOrder->id,
+            'product_id' => $testProduct->id,
+            'qty' => 2,
+            'cogs' => 15000,
+            'unit_price' => 50000,
+            'discount_amount' => 0,
+            'total_price' => 100000,
+        ]);
+
         $qrisOrder = Order::create([
             'invoice_number' => 'INV-RPT-QRIS-01',
             'outlet_id' => $this->outlet->id,
@@ -814,14 +829,29 @@ class PosEnterpriseTest extends TestCase
             'payment_reference' => 'QRIS-REF-8899',
         ]);
 
+        OrderItem::create([
+            'order_id' => $qrisOrder->id,
+            'product_id' => $testProduct->id,
+            'qty' => 3,
+            'cogs' => 15000,
+            'unit_price' => 66666,
+            'discount_amount' => 0,
+            'total_price' => 200000,
+        ]);
+
         foreach ([$this->supervisor, $this->admin] as $manager) {
             $this->actingAs($manager)->get('/dashboard')->assertSee('Laporan & Pembukuan', false);
 
             $this->actingAs($manager)->get("/reports/monthly?month={$targetMonth}")
                 ->assertStatus(200)
                 ->assertSee('Laporan & Pembukuan Bulanan', false)
+                ->assertSee('Laporan Transaksi Barang', false)
                 ->assertSee('Tunai (Cash)')
                 ->assertSee('QRIS')
+                ->assertDontSee('Kasbon / Piutang')
+                ->assertSee($testProduct->name)
+                ->assertSee('Cash: 2')
+                ->assertSee('QRIS: 3')
                 ->assertSee($cashOrder->invoice_number)
                 ->assertSee($qrisOrder->invoice_number)
                 ->assertSee('QRIS-REF-8899');
@@ -834,7 +864,7 @@ class PosEnterpriseTest extends TestCase
             ->assertSee($qrisOrder->invoice_number)
             ->assertDontSee($cashOrder->invoice_number);
 
-        // CSV Export succeeds with ledger data
+        // CSV Export succeeds with ledger & product items data
         $exportRes = $this->actingAs($this->admin)
             ->get("/reports/monthly/export?month={$targetMonth}");
         $exportRes->assertStatus(200);
@@ -842,7 +872,23 @@ class PosEnterpriseTest extends TestCase
         $csvContent = $exportRes->streamedContent();
         $this->assertStringContainsString('INV-RPT-CASH-01', $csvContent);
         $this->assertStringContainsString('INV-RPT-QRIS-01', $csvContent);
+        $this->assertStringContainsString('Daftar Barang', $csvContent);
+        $this->assertStringContainsString($testProduct->name, $csvContent);
         $this->assertStringContainsString('QRIS', $csvContent);
+
+        // Kasbon payment method is disabled at POS UI & checkout API
+        $this->actingAs($this->cashier)->get('/pos')
+            ->assertStatus(200)
+            ->assertDontSee("paymentForm.method = 'kasbon'", false)
+            ->assertSee("paymentForm.method = 'transfer'", false);
+
+        $this->actingAs($this->cashier)->postJson('/pos/checkout', [
+            'items' => [
+                ['product_id' => $this->product->id, 'qty' => 1],
+            ],
+            'payment_method' => 'kasbon',
+            'paid_amount' => 50000,
+        ])->assertStatus(422);
 
         Carbon::setTestNow();
     }

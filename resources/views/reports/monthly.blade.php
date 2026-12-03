@@ -11,7 +11,7 @@
                         {{ $filters['start']->translatedFormat('F Y') }}
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">Rekap omzet, laba kotor, belanja PO, arus kas, serta rincian transaksi Cash, QRIS, Kartu EDC, Kasbon, dan lainnya.</p>
+                <p class="text-xs text-slate-400 mt-0.5">Rekap omzet, transaksi barang terjual, laba kotor, belanja PO, arus kas, serta rincian Cash, QRIS, Kartu EDC, Transfer, dan lainnya.</p>
             </div>
             <div class="flex items-center gap-2 print:hidden">
                 <a
@@ -99,7 +99,7 @@
                 </div>
                 <div class="text-xl font-black text-slate-900">Rp {{ number_format($summary['total_revenue'], 0, ',', '.') }}</div>
                 <div class="text-[10px] text-slate-500 font-semibold mt-1">
-                    {{ $summary['transaction_count'] }} transaksi lunas
+                    {{ $summary['transaction_count'] }} transaksi · {{ $summary['total_items_sold'] }} barang terjual
                     @if ($summary['void_count'] > 0)
                         · <span class="text-rose-600 font-bold">{{ $summary['void_count'] }} void</span>
                     @endif
@@ -155,12 +155,12 @@
 
         <!-- Payment Methods Breakdown + Daily Bookkeeping Recap -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Payment Method Breakdown (Cash, QRIS, Debit, Kasbon, Split) -->
+            <!-- Payment Method Breakdown (Cash, QRIS, Debit, Transfer, Split) -->
             <div class="lg:col-span-5 cute-card p-5 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div>
                         <h3 class="text-sm font-black text-slate-900">Rincian Metode Pembayaran</h3>
-                        <p class="text-[11px] text-slate-400">Komposisi transaksi Cash, QRIS, Kartu EDC, Kasbon, dan Split.</p>
+                        <p class="text-[11px] text-slate-400">Komposisi transaksi Cash, QRIS, Kartu EDC, Transfer Bank, dan Split.</p>
                     </div>
                     <span class="cute-pill bg-slate-100 text-slate-700 text-[10px] font-bold">
                         {{ $summary['transaction_count'] }} Trx
@@ -234,12 +234,77 @@
             </div>
         </div>
 
+        <!-- Product / Item Transaction Report -->
+        <div class="cute-card overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-black text-slate-900">Laporan Transaksi Barang ({{ $filters['start']->translatedFormat('F Y') }})</h3>
+                    <p class="text-[11px] text-slate-400">Rekap setiap menu/barang terjual beserta jumlah qty per metode bayar (Cash, QRIS, lainnya), modal HPP, dan laba kotor.</p>
+                </div>
+                <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-900 text-[10px] font-bold">
+                    Total {{ $summary['total_items_sold'] }} Barang Terjual
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-50/70 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
+                        <tr>
+                            <th class="py-3.5 px-4">Barang / Menu & SKU</th>
+                            <th class="py-3.5 px-4">Kategori</th>
+                            <th class="py-3.5 px-4 text-center">Qty Terjual</th>
+                            <th class="py-3.5 px-4 text-center">Rincian Metode Bayar</th>
+                            <th class="py-3.5 px-4 text-right">Omzet Barang</th>
+                            <th class="py-3.5 px-4 text-right">Modal HPP</th>
+                            <th class="py-3.5 px-4 text-right">Estimasi Laba</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium">
+                        @forelse ($itemBreakdown as $itemRow)
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="py-3 px-4">
+                                    <div class="font-extrabold text-slate-900">
+                                        {{ $itemRow['product_name'] }}
+                                        @if ($itemRow['variant_name'])
+                                            <span class="text-slate-500 font-semibold">({{ $itemRow['variant_name'] }})</span>
+                                        @endif
+                                    </div>
+                                    <div class="text-[10px] text-slate-400 font-mono">{{ $itemRow['sku'] }}</div>
+                                </td>
+                                <td class="py-3 px-4 text-slate-600">{{ $itemRow['category'] }}</td>
+                                <td class="py-3 px-4 text-center">
+                                    <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-900 text-[10px] font-black">
+                                        {{ $itemRow['qty_sold'] }} {{ $itemRow['unit'] }}
+                                    </span>
+                                    <div class="text-[10px] text-slate-400 mt-0.5">{{ $itemRow['transaction_count'] }} transaksi</div>
+                                </td>
+                                <td class="py-3 px-4 text-center text-[10px] space-x-1 whitespace-nowrap">
+                                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Cash: {{ $itemRow['cash_qty'] }}</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-bold">QRIS: {{ $itemRow['qris_qty'] }}</span>
+                                    @if ($itemRow['other_qty'] > 0)
+                                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">Lain: {{ $itemRow['other_qty'] }}</span>
+                                    @endif
+                                </td>
+                                <td class="py-3 px-4 text-right font-bold text-slate-900">Rp {{ number_format($itemRow['total_revenue'], 0, ',', '.') }}</td>
+                                <td class="py-3 px-4 text-right text-slate-500">Rp {{ number_format($itemRow['total_cogs'], 0, ',', '.') }}</td>
+                                <td class="py-3 px-4 text-right font-black text-emerald-700">Rp {{ number_format($itemRow['gross_profit'], 0, ',', '.') }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="py-8 text-center text-slate-400">Belum ada barang terjual pada bulan ini.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <!-- Detailed Monthly Transaction Ledger -->
         <div class="cute-card overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                     <h3 class="text-sm font-black text-slate-900">Buku Besar Rincian Transaksi & Keterangan Pembayaran</h3>
-                    <p class="text-[11px] text-slate-400">Daftar lengkap seluruh transaksi bulan {{ $filters['start']->translatedFormat('F Y') }} beserta metode bayar (Cash / QRIS / EDC / Kasbon) dan catatan promo/referensi.</p>
+                    <p class="text-[11px] text-slate-400">Daftar lengkap seluruh transaksi dan barang terjual bulan {{ $filters['start']->translatedFormat('F Y') }} beserta metode bayar (Cash / QRIS / EDC / Transfer).</p>
                 </div>
             </div>
 
@@ -248,7 +313,7 @@
                     <thead class="bg-slate-50/70 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
                         <tr>
                             <th class="py-3.5 px-4">Waktu</th>
-                            <th class="py-3.5 px-4">Invoice</th>
+                            <th class="py-3.5 px-4">Invoice & Barang</th>
                             <th class="py-3.5 px-4">Cabang & Kasir</th>
                             <th class="py-3.5 px-4">Pelanggan</th>
                             <th class="py-3.5 px-4">Keterangan Pembayaran</th>
@@ -273,11 +338,15 @@
                                     <div class="font-bold text-slate-800">{{ $order->created_at->format('d/m/Y') }}</div>
                                     <div class="text-[10px] text-slate-400 font-mono">{{ $order->created_at->format('H:i:s') }}</div>
                                 </td>
-                                <td class="py-3.5 px-4 whitespace-nowrap">
+                                <td class="py-3.5 px-4">
                                     <a href="{{ route('invoice.public', $order->uuid) }}" target="_blank" class="font-mono font-bold text-[#3B683A] hover:underline">
                                         {{ $order->invoice_number }}
                                     </a>
-                                    <div class="text-[10px] text-slate-400">{{ $order->items->sum('qty') }} item</div>
+                                    <div class="text-[10px] text-slate-500 mt-1 space-y-0.5">
+                                        @foreach ($order->items as $it)
+                                            <div>• {{ $it->qty }}x {{ $it->product?->name ?? 'Produk' }}{{ $it->variant ? ' ('.$it->variant->name.')' : '' }}</div>
+                                        @endforeach
+                                    </div>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <div class="font-bold text-slate-800">{{ $order->user?->name ?? '-' }}</div>

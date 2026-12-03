@@ -88,9 +88,12 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/customers/{customer}/settle-credit', [CustomerController::class, 'settleCredit'])->name('customers.settle-credit');
     Route::resource('customers', CustomerController::class)->except(['show', 'destroy']);
 
-    // Promotions & Vouchers
+    // Promotions & Vouchers (Cashier read-only; Admin & Supervisor full access)
+    Route::get('promotions', [PromotionController::class, 'index'])
+        ->middleware('role:admin|supervisor|cashier')
+        ->name('promotions.index');
     Route::middleware('permission:manage promotions')->group(function () {
-        Route::resource('promotions', PromotionController::class)->except(['show']);
+        Route::resource('promotions', PromotionController::class)->except(['index', 'show']);
     });
 
     // Outlets

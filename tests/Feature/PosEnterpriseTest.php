@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\ProductStock;
+use App\Models\Promotion;
 use App\Models\Shift;
 use App\Models\User;
 use Carbon\Carbon;
@@ -195,7 +196,18 @@ class PosEnterpriseTest extends TestCase
     {
         $this->actingAs($this->cashier)->get('/users')->assertStatus(403);
         $this->actingAs($this->cashier)->get('/outlets')->assertStatus(403);
-        $this->actingAs($this->cashier)->get('/promotions')->assertStatus(403);
+
+        // Cashier can view promotions in read-only mode, but cannot create/edit/delete
+        $promo = Promotion::firstOrFail();
+        $this->actingAs($this->cashier)->get('/promotions')
+            ->assertStatus(200)
+            ->assertSee($promo->name)
+            ->assertDontSee('Buat Promo Baru');
+        $this->actingAs($this->cashier)->get('/promotions/create')->assertStatus(403);
+        $this->actingAs($this->cashier)->get('/promotions/'.$promo->id.'/edit')->assertStatus(403);
+        $this->actingAs($this->cashier)->post('/promotions', [])->assertStatus(403);
+        $this->actingAs($this->cashier)->put('/promotions/'.$promo->id, [])->assertStatus(403);
+        $this->actingAs($this->cashier)->delete('/promotions/'.$promo->id)->assertStatus(403);
 
         $this->actingAs($this->cashier)->get('/dashboard')
             ->assertDontSee('Kelola Akun Tim')

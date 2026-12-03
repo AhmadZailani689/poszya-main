@@ -12,12 +12,14 @@
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Kelola diskon bertingkat, kode voucher belanja kasir, dan penawaran waktu tertentu (Happy Hour).</p>
             </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('promotions.create') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-bold shadow-cute transition-all hover:-translate-y-0.5 flex items-center gap-2">
-                    <i class="fa-solid fa-plus text-xs"></i>
-                    <span>Buat Promo Baru</span>
-                </a>
-            </div>
+            @hasanyrole('admin|supervisor')
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('promotions.create') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-bold shadow-cute transition-all hover:-translate-y-0.5 flex items-center gap-2">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>Buat Promo Baru</span>
+                    </a>
+                </div>
+            @endhasanyrole
         </div>
     </x-slot>
 
@@ -34,7 +36,9 @@
                             <th class="py-3.5 px-4 text-right">Min. Belanja</th>
                             <th class="py-3.5 px-4 text-center">Berlaku Cabang</th>
                             <th class="py-3.5 px-4 text-center">Status</th>
-                            <th class="py-3.5 px-5 text-right">Aksi</th>
+                            @hasanyrole('admin|supervisor')
+                                <th class="py-3.5 px-5 text-right">Aksi</th>
+                            @endhasanyrole
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 font-medium">
@@ -78,24 +82,26 @@
                                         {{ $promo->is_active ? 'Aktif' : 'Nonaktif' }}
                                     </span>
                                 </td>
-                                <td class="py-3.5 px-5 text-right whitespace-nowrap">
-                                    <div class="flex items-center justify-end gap-1.5">
-                                        <a href="{{ route('promotions.edit', $promo->id) }}" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-mint-100 text-slate-600 hover:text-pastel-mint-800 flex items-center justify-center transition shadow-xs">
-                                            <i class="fa-solid fa-pen text-xs"></i>
-                                        </a>
-                                        <form action="{{ route('promotions.destroy', $promo->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus promo ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition shadow-xs">
-                                                <i class="fa-solid fa-trash-can text-xs"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
+                                @hasanyrole('admin|supervisor')
+                                    <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                                        <div class="flex items-center justify-end gap-1.5">
+                                            <a href="{{ route('promotions.edit', $promo->id) }}" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-mint-100 text-slate-600 hover:text-pastel-mint-800 flex items-center justify-center transition shadow-xs">
+                                                <i class="fa-solid fa-pen text-xs"></i>
+                                            </a>
+                                            <form action="{{ route('promotions.destroy', $promo->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus promo ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition shadow-xs">
+                                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                @endhasanyrole
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="py-10 text-center text-slate-400">
+                                <td colspan="{{ auth()->user()?->hasAnyRole(['admin', 'supervisor']) ? 8 : 7 }}" class="py-10 text-center text-slate-400">
                                     <div class="w-12 h-12 rounded-full bg-pastel-coral-100 text-pastel-coral-700 flex items-center justify-center text-xl mx-auto mb-2">
                                         <i class="fa-solid fa-tags"></i>
                                     </div>

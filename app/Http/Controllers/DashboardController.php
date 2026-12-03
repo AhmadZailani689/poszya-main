@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Outlet;
-use App\Models\Product;
 use App\Models\ProductStock;
 use App\Models\Shift;
 use Carbon\Carbon;
@@ -77,23 +76,6 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        // Dead Stock Products (Products with stock > 0 but zero sales in last 30 days)
-        $soldProductIds = OrderItem::whereHas('order', function ($q) use ($outletId) {
-            $q->where('outlet_id', $outletId)
-                ->where('payment_status', 'paid')
-                ->where('created_at', '>=', Carbon::now()->subDays(30));
-        })->pluck('product_id')->unique();
-
-        $deadStockProducts = Product::whereNotIn('id', $soldProductIds)
-            ->whereHas('stocks', function ($q) use ($outletId) {
-                $q->where('outlet_id', $outletId)->where('stock', '>', 0);
-            })
-            ->with(['stocks' => function ($q) use ($outletId) {
-                $q->where('outlet_id', $outletId);
-            }])
-            ->take(5)
-            ->get();
-
         // Payment Method Breakdown
         $paymentMethods = Order::where('outlet_id', $outletId)
             ->where('payment_status', 'paid')
@@ -134,7 +116,6 @@ class DashboardController extends Controller
             'lowStockCount',
             'activeShift',
             'topProducts',
-            'deadStockProducts',
             'paymentMethods',
             'recentOrders',
             'salesTrend'

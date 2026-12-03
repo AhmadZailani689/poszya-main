@@ -268,10 +268,8 @@
             </div>
         </div>
 
-        <!-- 2 Columns: Top Selling Menu vs Dead Stock -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Top Selling Menu -->
-            <div class="cute-card p-6">
+        <!-- Top Selling Menu -->
+        <div class="cute-card p-6">
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <h4 class="font-black text-base text-slate-900 flex items-center gap-2">
@@ -304,49 +302,6 @@
                         <div class="text-center py-6 text-slate-400 text-xs">Belum ada penjualan.</div>
                     @endforelse
                 </div>
-            </div>
-
-            <!-- Dead Stock Alert -->
-            <div class="cute-card p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <h4 class="font-black text-base text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-bed text-pastel-coral-500"></i>
-                            <span>Stok Nganggur (> 30 Hari Gak Gerak)</span>
-                        </h4>
-                        <p class="text-xs text-slate-400 mt-0.5">Stok ada di rak tapi gak ada penjualan dalam sebulan.</p>
-                    </div>
-                    <span class="cute-pill bg-pastel-coral-100 text-pastel-coral-800 text-[10px] font-black">Perhatian</span>
-                </div>
-
-                <div class="divide-y divide-slate-100">
-                    @forelse ($deadStockProducts as $product)
-                        @php
-                            $stk = $product->stocks->first()?->stock ?? 0;
-                        @endphp
-                        <div class="py-3 flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-2xl bg-pastel-coral-100 text-pastel-coral-800 flex items-center justify-center font-bold text-xs">
-                                    <i class="fa-solid fa-box"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-bold text-slate-900">{{ $product->name }}</div>
-                                    <div class="text-[10px] text-slate-400 font-mono">{{ $product->sku }}</div>
-                                </div>
-                            </div>
-                            <div class="text-right">
-                                <div class="text-xs font-black text-pastel-coral-700">Sisa Stok: {{ $stk }} Pcs</div>
-                                <a href="{{ route('promotions.create') }}" class="text-[10px] text-slate-500 hover:text-slate-800 underline">Beri Diskon Promo &rarr;</a>
-                            </div>
-                        </div>
-                    @empty
-                        <div class="text-center py-6 text-pastel-mint-700 text-xs font-bold flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-face-smile text-pastel-mint-600"></i>
-                            <span>Mantap! Gak ada stok nganggur yang numpuk di gudang.</span>
-                        </div>
-                    @endforelse
-                </div>
-            </div>
         </div>
 
         <!-- Recent Transactions Table Card -->

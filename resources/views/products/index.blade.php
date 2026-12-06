@@ -82,84 +82,96 @@
                     <tbody class="divide-y divide-slate-100 font-medium">
                         @forelse ($products as $p)
                             @php
-                                $stock = $p->has_variant
-                                    ? $p->stocks->whereNotNull('variant_id')->sum('stock')
-                                    : ($p->stocks->whereNull('variant_id')->first()?->stock ?? 0);
+                                $displayRows = ($p->has_variant && $p->variants->isNotEmpty())
+                                    ? $p->variants->map(function ($v) use ($p) {
+                                        return (object) [
+                                            'product' => $p,
+                                            'variant' => $v,
+                                            'name' => $p->name.' — '.$v->name,
+                                            'variant_label' => $v->name,
+                                            'sku' => $v->sku,
+                                            'barcode' => $v->barcode ?? $p->barcode,
+                                            'cogs' => (float) ($v->cogs > 0 ? $v->cogs : $p->cogs),
+                                            'selling_price' => (float) ($p->selling_price + $v->additional_price),
+                                            'stock' => (int) ($p->stocks->where('variant_id', $v->id)->first()?->stock ?? 0),
+                                        ];
+                                    })
+                                    : collect([(object) [
+                                        'product' => $p,
+                                        'variant' => null,
+                                        'name' => $p->name,
+                                        'variant_label' => null,
+                                        'sku' => $p->sku,
+                                        'barcode' => $p->barcode,
+                                        'cogs' => (float) $p->cogs,
+                                        'selling_price' => (float) $p->selling_price,
+                                        'stock' => (int) ($p->stocks->whereNull('variant_id')->first()?->stock ?? 0),
+                                    ]]);
                             @endphp
-                            <tr class="hover:bg-slate-50/50 transition">
-                                <td class="py-3.5 px-5">
-                                    <div class="flex items-center gap-3">
-                                        @if ($p->image)
-                                            <img src="{{ asset($p->image) }}" alt="{{ $p->name }}" class="w-10 h-10 rounded-2xl object-cover border border-slate-100 shrink-0 shadow-xs">
-                                        @else
-                                            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pastel-cream to-slate-100 border border-slate-100 flex items-center justify-center text-sm text-pastel-mint-800 shrink-0 shadow-xs">
-                                                <i class="fa-solid fa-utensils"></i>
-                                            </div>
-                                        @endif
-                                        <div>
-                                            <div class="font-extrabold text-slate-900 text-xs">{{ $p->name }}</div>
-                                            @if ($p->has_variant)
-                                                <span class="cute-pill bg-pastel-lavender-100 text-pastel-lavender-900 text-[9px] mt-0.5 font-bold">
-                                                    {{ $p->variants->count() }} Varian
-                                                </span>
+                            @foreach ($displayRows as $row)
+                                <tr class="hover:bg-slate-50/50 transition">
+                                    <td class="py-3.5 px-5">
+                                        <div class="flex items-center gap-3">
+                                            @if ($p->image)
+                                                <img src="{{ asset($p->image) }}" alt="{{ $row->name }}" class="w-10 h-10 rounded-2xl object-cover border border-slate-100 shrink-0 shadow-xs">
+                                            @else
+                                                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pastel-cream to-slate-100 border border-slate-100 flex items-center justify-center text-sm text-pastel-mint-800 shrink-0 shadow-xs">
+                                                    <i class="fa-solid fa-utensils"></i>
+                                                </div>
                                             @endif
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="py-3.5 px-4">
-                                    <div class="text-slate-800 font-bold">{{ $p->category?->name ?? '-' }}</div>
-                                    <div class="text-[10px] text-slate-400">{{ $p->brand ?? 'No Brand' }}</div>
-                                </td>
-                                <td class="py-3.5 px-4">
-                                    <div class="font-mono text-[11px] font-bold text-slate-700">{{ $p->sku }}</div>
-                                    <div class="text-[10px] text-slate-400 font-mono">{{ $p->barcode ?? '-' }}</div>
-                                </td>
-                                <td class="py-3.5 px-4 text-right font-medium text-slate-500">
-                                    Rp {{ number_format($p->cogs, 0, ',', '.') }}
-                                </td>
-                                <td class="py-3.5 px-4 text-right font-black text-slate-900">
-                                    Rp {{ number_format($p->selling_price, 0, ',', '.') }}
-                                </td>
-                                <td class="py-3.5 px-4 text-center">
-                                    <span class="cute-pill {{ $stock > 5 ? 'bg-pastel-mint-100 text-pastel-mint-900 border-pastel-mint-200' : ($stock > 0 ? 'bg-pastel-peach-100 text-pastel-peach-900 border-pastel-peach-200' : 'bg-pastel-coral-100 text-pastel-coral-900 border-pastel-coral-200') }} border text-[10px] font-bold">
-                                        • {{ $stock }} {{ $p->unit ?? 'pcs' }}
-                                    </span>
-                                    @if ($p->has_variant && $p->variants->isNotEmpty())
-                                        <div class="mt-1.5 flex flex-wrap justify-center gap-1">
-                                            @foreach ($p->variants as $v)
-                                                @php
-                                                    $vStock = $p->stocks->where('variant_id', $v->id)->first()?->stock ?? 0;
-                                                @endphp
-                                                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
-                                                    {{ $v->name }}: <strong class="{{ $vStock > 0 ? 'text-slate-900' : 'text-rose-600' }}">{{ $vStock }}</strong>
-                                                </span>
-                                            @endforeach
-                                        </div>
-                                    @endif
-                                </td>
-                                <td class="py-3.5 px-4 text-center">
-                                    @if ($p->is_active)
-                                        <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-800 text-[10px] font-bold">Aktif Jualan</span>
-                                    @else
-                                        <span class="cute-pill bg-slate-100 text-slate-500 text-[10px] font-bold">Non-aktif</span>
-                                    @endif
-                                </td>
-                                @hasanyrole('admin|supervisor')
-                                    <td class="py-3.5 px-5 text-right">
-                                        <div class="flex items-center justify-end gap-1.5">
-                                            <a href="{{ route('inventory.movements', ['product_id' => $p->id]) }}" title="Kartu Stok" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-sky-100 text-slate-600 hover:text-pastel-sky-800 flex items-center justify-center transition shadow-xs active:scale-90">
-                                                <i class="fa-solid fa-clock-rotate-left text-xs"></i>
-                                            </a>
-                                            <a href="{{ route('products.barcode', $p->id) }}" target="_blank" title="Cetak Barcode Label" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-peach-100 text-slate-600 hover:text-pastel-peach-800 flex items-center justify-center transition shadow-xs active:scale-90">
-                                                <i class="fa-solid fa-barcode text-xs"></i>
-                                            </a>
-                                            <a href="{{ route('products.edit', $p->id) }}" title="Edit Menu" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-mint-100 text-slate-600 hover:text-pastel-mint-800 flex items-center justify-center transition shadow-xs active:scale-90">
-                                                <i class="fa-solid fa-pen text-xs"></i>
-                                            </a>
+                                            <div>
+                                                <div class="font-extrabold text-slate-900 text-xs">{{ $row->name }}</div>
+                                                @if ($row->variant_label)
+                                                    <span class="cute-pill bg-pastel-lavender-100 text-pastel-lavender-900 text-[9px] mt-0.5 font-bold">
+                                                        Varian: {{ $row->variant_label }}
+                                                    </span>
+                                                @endif
+                                            </div>
                                         </div>
                                     </td>
-                                @endhasanyrole
-                            </tr>
+                                    <td class="py-3.5 px-4">
+                                        <div class="text-slate-800 font-bold">{{ $p->category?->name ?? '-' }}</div>
+                                        <div class="text-[10px] text-slate-400">{{ $p->brand ?? 'No Brand' }}</div>
+                                    </td>
+                                    <td class="py-3.5 px-4">
+                                        <div class="font-mono text-[11px] font-bold text-slate-700">{{ $row->sku }}</div>
+                                        <div class="text-[10px] text-slate-400 font-mono">{{ $row->barcode ?? '-' }}</div>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-right font-medium text-slate-500">
+                                        Rp {{ number_format($row->cogs, 0, ',', '.') }}
+                                    </td>
+                                    <td class="py-3.5 px-4 text-right font-black text-slate-900">
+                                        Rp {{ number_format($row->selling_price, 0, ',', '.') }}
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <span class="cute-pill {{ $row->stock > 5 ? 'bg-pastel-mint-100 text-pastel-mint-900 border-pastel-mint-200' : ($row->stock > 0 ? 'bg-pastel-peach-100 text-pastel-peach-900 border-pastel-peach-200' : 'bg-pastel-coral-100 text-pastel-coral-900 border-pastel-coral-200') }} border text-[10px] font-bold">
+                                            • {{ $row->stock }} {{ $p->unit ?? 'pcs' }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        @if ($p->is_active)
+                                            <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-800 text-[10px] font-bold">Aktif Jualan</span>
+                                        @else
+                                            <span class="cute-pill bg-slate-100 text-slate-500 text-[10px] font-bold">Non-aktif</span>
+                                        @endif
+                                    </td>
+                                    @hasanyrole('admin|supervisor')
+                                        <td class="py-3.5 px-5 text-right">
+                                            <div class="flex items-center justify-end gap-1.5">
+                                                <a href="{{ route('inventory.movements', ['product_id' => $p->id]) }}" title="Kartu Stok" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-sky-100 text-slate-600 hover:text-pastel-sky-800 flex items-center justify-center transition shadow-xs active:scale-90">
+                                                    <i class="fa-solid fa-clock-rotate-left text-xs"></i>
+                                                </a>
+                                                <a href="{{ route('products.barcode', $p->id) }}" target="_blank" title="Cetak Barcode Label" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-peach-100 text-slate-600 hover:text-pastel-peach-800 flex items-center justify-center transition shadow-xs active:scale-90">
+                                                    <i class="fa-solid fa-barcode text-xs"></i>
+                                                </a>
+                                                <a href="{{ route('products.edit', $p->id) }}" title="Edit Menu" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-mint-100 text-slate-600 hover:text-pastel-mint-800 flex items-center justify-center transition shadow-xs active:scale-90">
+                                                    <i class="fa-solid fa-pen text-xs"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    @endhasanyrole
+                                </tr>
+                            @endforeach
                         @empty
                             <tr>
                                 <td colspan="{{ auth()->user()->hasAnyRole(['admin', 'supervisor']) ? 8 : 7 }}" class="text-center py-10 text-slate-400">

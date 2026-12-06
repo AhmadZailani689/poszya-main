@@ -893,4 +893,54 @@ class PosEnterpriseTest extends TestCase
 
         Carbon::setTestNow();
     }
+
+    public function test_multi_variant_products_are_separated_in_catalog_and_pos(): void
+    {
+        $amplang = Product::where('sku', 'OLH-AMP-001')->with('variants')->firstOrFail();
+        $v1 = $amplang->variants->firstWhere('sku', 'OLH-AMP-001-100G');
+        $v2 = $amplang->variants->firstWhere('sku', 'OLH-AMP-001-250G');
+
+        $this->assertNotNull($v1);
+        $this->assertNotNull($v2);
+
+        // Set distinct stocks per variant so they are verified separately
+        ProductStock::where('product_id', $amplang->id)
+            ->where('variant_id', $v1->id)
+            ->where('outlet_id', $this->outlet->id)
+            ->update(['stock' => 0]);
+        ProductStock::where('product_id', $amplang->id)
+            ->where('variant_id', $v2->id)
+            ->where('outlet_id', $this->outlet->id)
+            ->update(['stock' => 42]);
+
+        // Catalog renders separate rows per variant with individual SKU, prices, and stock
+        $this->actingAs($this->supervisor)->get('/products')
+            ->assertStatus(200)
+            ->assertSee('Amplang Tenggiri Samarinda — '.$v1->name, false)
+            ->assertSee('Amplang Tenggiri Samarinda — '.$v2->name, false)
+            ->assertSee($v1->sku)
+            ->assertSee($v2->sku)
+            ->assertSee('Rp 25.000')
+            ->assertSee('Rp 45.000')
+            ->assertSee('• 0 Pack', false)
+            ->assertSee('• 42 Pack', false)
+            ->assertDontSee('2 Varian');
+
+        // POS endpoint returns each variant as its own item with independent stock and price
+        $posRes = $this->actingAs($this->cashier)->getJson('/pos/products');
+        $posRes->assertStatus(200);
+        $posProducts = collect($posRes->json('products'));
+
+        $posV1 = $posProducts->firstWhere('sku', $v1->sku);
+        $posV2 = $posProducts->firstWhere('sku', $v2->sku);
+
+        $this->assertNotNull($posV1);
+        $this->assertNotNull($posV2);
+        $this->assertEquals($v1->id, $posV1['variant_id']);
+        $this->assertEquals(0, $posV1['stock']);
+        $this->assertEquals(25000, $posV1['selling_price']);
+        $this->assertEquals($v2->id, $posV2['variant_id']);
+        $this->assertEquals(42, $posV2['stock']);
+        $this->assertEquals(45000, $posV2['selling_price']);
+    }
 }

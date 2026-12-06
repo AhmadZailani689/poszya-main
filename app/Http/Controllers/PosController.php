@@ -149,43 +149,63 @@ class PosController extends Controller
             ])
             ->orderBy('name')
             ->get()
-            ->map(function ($product) {
+            ->flatMap(function (Product $product): array {
+                $imageUrl = $product->image
+                    ? (str_starts_with($product->image, 'http') ? $product->image : asset($product->image))
+                    : null;
+                $unitSymbol = $product->unit ?? 'pcs';
+
+                if ($product->has_variant && $product->variants->isNotEmpty()) {
+                    return $product->variants->map(function ($v) use ($product, $imageUrl, $unitSymbol): array {
+                        $variantStock = (int) ($product->stocks->where('variant_id', $v->id)->first()?->stock ?? 0);
+                        $variantCogs = (float) ($v->cogs > 0 ? $v->cogs : $product->cogs);
+                        $finalPrice = (float) ($product->selling_price + $v->additional_price);
+
+                        return [
+                            'key' => $product->id.'-'.$v->id,
+                            'id' => $product->id,
+                            'variant_id' => $v->id,
+                            'variant_name' => $v->name,
+                            'base_name' => $product->name,
+                            'category_id' => $product->category_id,
+                            'name' => $product->name.' — '.$v->name,
+                            'sku' => $v->sku,
+                            'barcode' => $v->barcode ?? $product->barcode,
+                            'unit_symbol' => $unitSymbol,
+                            'cogs' => $variantCogs,
+                            'selling_price' => $finalPrice,
+                            'has_variant' => false,
+                            'image' => $imageUrl,
+                            'stock' => $variantStock,
+                            'total_stock' => $variantStock,
+                            'variants' => [],
+                        ];
+                    })->all();
+                }
+
                 $stock = (int) ($product->stocks->whereNull('variant_id')->first()?->stock ?? 0);
-                $variants = $product->variants->map(function ($v) use ($product) {
-                    $variantStock = (int) ($product->stocks->where('variant_id', $v->id)->first()?->stock ?? 0);
 
-                    return [
-                        'id' => $v->id,
-                        'name' => $v->name,
-                        'sku' => $v->sku,
-                        'barcode' => $v->barcode,
-                        'additional_price' => (float) $v->additional_price,
-                        'cogs' => (float) $v->cogs,
-                        'final_price' => (float) ($product->selling_price + $v->additional_price),
-                        'stock' => $variantStock,
-                    ];
-                });
-
-                $totalStock = $product->has_variant
-                    ? (int) $variants->sum('stock')
-                    : $stock;
-
-                return [
+                return [[
+                    'key' => $product->id.'-0',
                     'id' => $product->id,
+                    'variant_id' => null,
+                    'variant_name' => null,
+                    'base_name' => $product->name,
                     'category_id' => $product->category_id,
                     'name' => $product->name,
                     'sku' => $product->sku,
                     'barcode' => $product->barcode,
-                    'unit_symbol' => $product->unit ?? 'pcs',
+                    'unit_symbol' => $unitSymbol,
                     'cogs' => (float) $product->cogs,
                     'selling_price' => (float) $product->selling_price,
-                    'has_variant' => (bool) $product->has_variant,
-                    'image' => $product->image ? (str_starts_with($product->image, 'http') ? $product->image : asset($product->image)) : null,
+                    'has_variant' => false,
+                    'image' => $imageUrl,
                     'stock' => $stock,
-                    'total_stock' => $totalStock,
-                    'variants' => $variants,
-                ];
-            });
+                    'total_stock' => $stock,
+                    'variants' => [],
+                ]];
+            })
+            ->values();
     }
 
     /**

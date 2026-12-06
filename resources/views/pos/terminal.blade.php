@@ -204,7 +204,7 @@
                         @endhasanyrole
 
                         <!-- Product Cards -->
-                        <template x-for="product in filteredProducts" :key="product.id">
+                        <template x-for="product in filteredProducts" :key="product.key || product.id">
                             <div
                                 @click="handleProductClick(product)"
                                 class="cute-card-interactive p-4 flex flex-col justify-between cursor-pointer group relative select-none active:scale-95"
@@ -228,7 +228,10 @@
                                             >
                                                 • <span x-text="product.total_stock"></span> <span x-text="product.unit_symbol || 'pcs'"></span>
                                             </span>
-                                            <template x-if="product.has_variant">
+                                            <template x-if="product.variant_name">
+                                                <span class="cute-pill bg-pastel-lavender-100 text-pastel-lavender-900 border border-pastel-lavender-200 text-[8px] shadow-xs font-bold" x-text="product.variant_name"></span>
+                                            </template>
+                                            <template x-if="product.has_variant && !product.variant_name">
                                                 <span class="cute-pill bg-pastel-lavender-100 text-pastel-lavender-900 border border-pastel-lavender-200 text-[8px] shadow-xs font-bold">
                                                     <span x-text="product.variants.length"></span> Varian
                                                 </span>
@@ -1220,6 +1223,14 @@
                     if (product.has_variant && product.variants.length > 0) {
                         this.selectedProductForVariant = product;
                         this.modals.variantSelector = true;
+                    } else if (product.variant_id) {
+                        this.addToCart(product, {
+                            id: product.variant_id,
+                            name: product.variant_name,
+                            final_price: product.selling_price,
+                            cogs: product.cogs,
+                            stock: product.stock,
+                        });
                     } else {
                         this.addToCart(product, null);
                     }
@@ -1232,9 +1243,10 @@
 
                 addToCart(product, variant = null) {
                     const available = variant ? Number(variant.stock) : Number(product.stock);
+                    const displayName = product.base_name || product.name;
                     if (available <= 0) {
                         this.playAudioFx('warn');
-                        alert('Stok untuk ' + product.name + (variant ? ' (' + variant.name + ')' : '') + ' sedang habis!');
+                        alert('Stok untuk ' + displayName + (variant ? ' (' + variant.name + ')' : '') + ' sedang habis!');
                         return;
                     }
 
@@ -1256,7 +1268,7 @@
                         this.cart.push({
                             product_id: product.id,
                             variant_id: variant ? variant.id : null,
-                            name: product.name,
+                            name: displayName,
                             variant_name: variant ? variant.name : null,
                             unit_price: unitPrice,
                             qty: 1,
@@ -1268,9 +1280,11 @@
                 },
 
                 getMaxStock(item) {
-                    const prod = this.products.find(p => p.id === item.product_id);
+                    const prod = this.products.find(p =>
+                        p.id === item.product_id && (p.variant_id ?? null) === (item.variant_id ?? null)
+                    ) || this.products.find(p => p.id === item.product_id);
                     if (!prod) return null;
-                    if (item.variant_id && prod.variants) {
+                    if (item.variant_id && prod.variants && prod.variants.length > 0) {
                         const v = prod.variants.find(vr => vr.id === item.variant_id);
                         return v ? Number(v.stock) : null;
                     }

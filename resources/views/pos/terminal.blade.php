@@ -10,161 +10,104 @@
     ]) }})" class="h-full flex-1 flex flex-col bg-[#FAF8F5] overflow-hidden select-none" @keydown.window="handleGlobalKeydown($event)">
 
         <!-- POS Top Cute Control Bar -->
-        <header class="bg-white/80 backdrop-blur-md border-b border-slate-100 px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0 shadow-xs z-30">
-            <div class="flex items-center space-x-3">
-                <div class="flex items-center space-x-2">
-                    <div class="w-8 h-8 rounded-full bg-pastel-mint-100 text-pastel-mint-700 flex items-center justify-center text-xs font-bold shadow-xs">
+        <header class="bg-white/90 backdrop-blur-md border-b border-slate-100 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0 shadow-xs z-30">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-full bg-pastel-mint-100 text-pastel-mint-700 flex items-center justify-center text-xs font-bold shadow-xs shrink-0">
                         <i class="fa-solid fa-store"></i>
                     </div>
-                    <span class="font-extrabold text-slate-900 text-sm tracking-tight">
+                    <span class="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight truncate max-w-[180px] xl:max-w-[260px]">
                         {{ $outlet->name }}
                     </span>
                 </div>
 
-                <!-- Active Shift Indicator Pill (Natural Language) -->
+                <!-- Active Shift Indicator Pill -->
                 <template x-if="shift">
-                    <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-900 border border-pastel-mint-200">
-                        <span class="w-2 h-2 rounded-full bg-pastel-mint-500 animate-pulse"></span>
-                        Shift Lagi On-Fire #<span x-text="shift.id"></span> (<span x-text="shift.user?.name"></span>)
+                    <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-900 border border-pastel-mint-200 text-[11px] whitespace-nowrap shrink-0">
+                        <span class="w-2 h-2 rounded-full bg-pastel-mint-500 animate-pulse shrink-0"></span>
+                        <span>Shift #<span x-text="shift.id"></span> · <span x-text="shift.user?.name"></span></span>
                     </span>
                 </template>
                 <template x-if="!shift">
-                    <span class="cute-pill bg-pastel-coral-100 text-pastel-coral-900 border border-pastel-coral-200">
+                    <span class="cute-pill bg-pastel-coral-100 text-pastel-coral-900 border border-pastel-coral-200 text-[11px] whitespace-nowrap shrink-0">
                         <i class="fa-solid fa-lock text-[10px]"></i>
-                        Shift Masih Digembok
+                        <span>Shift Terkunci</span>
                     </span>
                 </template>
             </div>
 
             <!-- Top Action Controls -->
-            <div class="flex items-center space-x-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
                 <!-- Sound FX Toggle Button -->
                 <button
                     @click="soundEnabled = !soundEnabled"
                     :title="soundEnabled ? 'Suara Kasir: Aktif' : 'Suara Kasir: Bisu'"
-                    class="w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center transition shadow-xs"
+                    class="w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center transition shadow-xs shrink-0"
                 >
                     <i :class="soundEnabled ? 'fa-solid fa-volume-high text-pastel-mint-700' : 'fa-solid fa-volume-xmark text-slate-400'" class="text-xs"></i>
                 </button>
 
                 <!-- Shift Buttons -->
                 <template x-if="!shift">
-                    <button @click="modals.openShift = true" class="px-4 py-1.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-bold shadow-cute transition-all flex items-center gap-1.5 active:scale-95">
+                    <button @click="modals.openShift = true" class="px-3.5 py-1.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-[11px] font-bold shadow-cute transition-all flex items-center gap-1.5 whitespace-nowrap active:scale-95">
                         <i class="fa-solid fa-door-open text-xs"></i> Buka Kasir (Modal Awal)
                     </button>
                 </template>
 
                 <template x-if="shift">
-                    <div class="flex items-center space-x-1.5">
-                        <button @click="modals.cashTransaction = true" class="px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 rounded-full text-xs font-bold transition border border-slate-200/80 shadow-xs flex items-center gap-1.5 active:scale-95">
-                            <i class="fa-solid fa-money-bill-transfer text-pastel-mint-600"></i> Tarik / Tambah Kas
+                    <div class="flex items-center gap-1.5">
+                        <button @click="modals.cashTransaction = true" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 rounded-full text-[11px] font-bold transition border border-slate-200/80 shadow-xs flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                            <i class="fa-solid fa-money-bill-transfer text-pastel-mint-600"></i>
+                            <span>Tarik / Tambah Kas</span>
                         </button>
-                        <button @click="modals.closeShift = true" class="px-3.5 py-1.5 bg-pastel-coral-50 hover:bg-pastel-coral-100 text-pastel-coral-900 rounded-full text-xs font-bold transition border border-pastel-coral-200 shadow-xs flex items-center gap-1.5 active:scale-95">
-                            <i class="fa-solid fa-calculator text-pastel-coral-600"></i> Tutup Kasir & Rekap Cuan
+                        <button @click="modals.closeShift = true" class="px-3 py-1.5 bg-pastel-coral-50 hover:bg-pastel-coral-100 text-pastel-coral-900 rounded-full text-[11px] font-bold transition border border-pastel-coral-200 shadow-xs flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                            <i class="fa-solid fa-calculator text-pastel-coral-600"></i>
+                            <span>Tutup Kasir & Rekap</span>
                         </button>
                     </div>
                 </template>
 
                 <!-- Recent Orders / Void Button -->
-                <button @click="openRecentOrders()" class="px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 rounded-full text-xs font-bold transition border border-slate-200/80 shadow-xs flex items-center gap-1.5 active:scale-95">
+                <button @click="openRecentOrders()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 rounded-full text-[11px] font-bold transition border border-slate-200/80 shadow-xs flex items-center gap-1.5 whitespace-nowrap active:scale-95">
                     <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>
                     <span>Riwayat & Batalin</span>
                 </button>
             </div>
         </header>
 
-        <!-- Main Workspace: Category Sub-Sidebar + Products Grid + Cart Ticket -->
+        <!-- Main Workspace: Clean Catalog Workspace + Cart Ticket -->
         <div class="flex-1 flex overflow-hidden">
 
-            <!-- COLUMN 1: DISH CATEGORY SUB-SIDEBAR (NO EMOJIS - FONTAWESOME) -->
-            <aside class="w-56 bg-white/70 backdrop-blur-md border-r border-slate-100 flex flex-col p-4 shrink-0 overflow-y-auto">
-                <div class="flex items-center justify-between mb-4 px-1">
-                    <h3 class="font-extrabold text-slate-900 text-xs tracking-tight flex items-center gap-1.5">
-                        <i class="fa-solid fa-list text-pastel-mint-600"></i> Pilihan Kategori
-                    </h3>
-                    <div class="flex items-center gap-2">
-                        <button type="button" @click="refreshProducts()" title="Sinkronkan Katalog & Stok" class="text-[10px] text-slate-400 hover:text-[#3B683A] font-bold transition">
-                            <i class="fa-solid fa-arrows-rotate"></i>
-                        </button>
-                        <a href="{{ route('products.index') }}" class="text-[9px] font-bold text-slate-400 hover:text-slate-700 uppercase tracking-wider">Katalog</a>
-                    </div>
-                </div>
+            <!-- COLUMN 1: CENTER WORKSPACE (Compact Tip Bar + Search + Category Pills + Spacious Product Grid) -->
+            <div class="flex-1 flex flex-col p-4 overflow-hidden min-w-0">
 
-                <div class="space-y-1.5 flex-1">
-                    <!-- Semua Kategori Pill -->
-                    <button
-                        @click="selectedCategory = null; playAudioFx('pop')"
-                        :class="selectedCategory === null ? 'bg-pastel-mint-100 text-pastel-mint-950 font-black shadow-xs' : 'text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 font-bold'"
-                        class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all text-left group active:scale-95"
-                    >
-                        <div class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-utensils text-xs text-pastel-mint-700"></i>
-                            <span class="truncate">Semua Menu Favorit</span>
+                <!-- Compact Quick-Action Strip -->
+                <div class="mb-3 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-pastel-peach-50 via-white to-pastel-mint-50 border border-pastel-peach-200/60 shadow-xs shrink-0 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-white shadow-xs border border-pastel-peach-200 flex items-center justify-center text-pastel-peach-600 text-sm shrink-0">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
                         </div>
-                        <span
-                            :class="selectedCategory === null ? 'bg-pastel-mint-500 text-white' : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200'"
-                            class="px-2 py-0.5 rounded-full text-[10px] font-bold transition"
-                            x-text="products.length"
-                        ></span>
-                    </button>
-
-                    <!-- Category List -->
-                    <template x-for="cat in categories" :key="cat.id">
-                        <button
-                            @click="selectedCategory = cat.id; playAudioFx('pop')"
-                            :class="selectedCategory === cat.id ? 'bg-pastel-mint-100 text-pastel-mint-950 font-black shadow-xs' : 'text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 font-bold'"
-                            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all text-left group active:scale-95"
-                        >
-                            <div class="flex items-center gap-2.5 truncate">
-                                <i :class="'fa-solid ' + getCategoryIcon(cat.name)" class="text-xs text-slate-500 group-hover:text-slate-900"></i>
-                                <span class="truncate" x-text="cat.name"></span>
-                            </div>
-                            <span
-                                :class="selectedCategory === cat.id ? 'bg-pastel-mint-500 text-white' : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200'"
-                                class="px-2 py-0.5 rounded-full text-[10px] font-bold transition"
-                                x-text="products.filter(p => p.category_id === cat.id).length"
-                            ></span>
+                        <div class="min-w-0">
+                            <h2 class="text-xs sm:text-sm font-black text-slate-900 tracking-tight truncate">Gaskeun Layani Customer Sat-Set!</h2>
+                            <p class="text-[11px] text-slate-500 truncate">Scan barcode atau klik menu di bawah untuk menambahkan ke keranjang.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-500">F1 Cari</span>
+                        <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-500">F4 Hold</span>
+                        <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-500">F9 Bayar</span>
+                        <button type="button" @click="refreshProducts()" title="Sinkronkan Katalog & Stok" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[10px] font-bold text-slate-600 hover:text-[#3B683A] transition flex items-center gap-1">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                            <span class="hidden sm:inline">Sinkron</span>
                         </button>
-                    </template>
-                </div>
-
-                @hasanyrole('admin|supervisor')
-                    <!-- Bottom Button: + Tambah Menu Baru -->
-                    <div class="pt-4 border-t border-slate-100 mt-2">
-                        <a href="{{ route('products.create') }}" class="w-full py-2.5 px-3 bg-pastel-mint-50 hover:bg-pastel-mint-100 text-pastel-mint-950 border border-pastel-mint-200 rounded-2xl text-xs font-black transition flex items-center justify-center gap-2 shadow-xs active:scale-95">
-                            <i class="fa-solid fa-plus text-xs"></i>
-                            <span>+ Menu Baru</span>
+                        <a href="{{ route('products.index') }}" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[10px] font-bold text-slate-600 hover:text-slate-900 transition">
+                            Katalog
                         </a>
                     </div>
-                @endhasanyrole
-            </aside>
-
-            <!-- COLUMN 2: CENTER WORKSPACE (Hero Banner + Search Bar + Cute Product Grid) -->
-            <div class="flex-1 flex flex-col p-4 sm:p-5 overflow-hidden">
-
-                <!-- Cute Hero Banner (Slang & Natural Language - NO EMOJI) -->
-                <div class="mb-4 p-5 rounded-3xl bg-gradient-to-r from-pastel-peach-100/90 via-pastel-peach-50/70 to-pastel-mint-50/70 border border-pastel-peach-200/60 shadow-cute shrink-0 flex items-center justify-between relative overflow-hidden">
-                    <div class="relative z-10">
-                        <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                            <span>Gaskeun Layani Customer Sat-Set!</span>
-                            <i class="fa-solid fa-wand-magic-sparkles text-pastel-peach-600 text-sm"></i>
-                        </h2>
-                        <p class="text-xs text-slate-600 mt-1 max-w-xl leading-relaxed">
-                            Scan barcode atau klik menu favorit. Pesanan masuk keranjang secepat kilat. Tekan <strong class="text-slate-900 font-black">F9</strong> buat langsung proses bayar ya!
-                        </p>
-                    </div>
-                    <div class="hidden md:flex items-center gap-2 shrink-0">
-                        <div class="w-12 h-12 rounded-3xl bg-white/90 shadow-cute border border-pastel-peach-200 flex items-center justify-center text-pastel-peach-600 text-lg">
-                            <i class="fa-solid fa-mug-hot"></i>
-                        </div>
-                        <div class="w-12 h-12 rounded-3xl bg-white/90 shadow-cute border border-pastel-mint-200 flex items-center justify-center text-pastel-mint-600 text-lg">
-                            <i class="fa-solid fa-cookie-bite"></i>
-                        </div>
-                    </div>
                 </div>
 
-                <!-- Search & Barcode Scan Bar + Filter Toggles -->
-                <div class="flex items-center space-x-3 mb-4 shrink-0">
+                <!-- Search & Barcode Scan Bar -->
+                <div class="flex items-center gap-2.5 mb-2.5 shrink-0">
                     <div class="relative flex-1">
                         <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 text-sm">
                             <i class="fa-solid fa-barcode text-base"></i>
@@ -175,26 +118,58 @@
                             x-model="search"
                             @keydown.enter.prevent="handleBarcodeOrSearch()"
                             placeholder="Tembak barcode scanner atau cari nama menu favorit... (Tekan F1)"
-                            class="w-full pl-11 pr-14 py-3 bg-white border border-slate-200/80 rounded-full text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-cute transition-all"
+                            class="w-full pl-11 pr-14 py-2.5 bg-white border border-slate-200/80 rounded-full text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs transition-all"
                         >
                         <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
                             F1
                         </span>
                     </div>
 
-                    <!-- Reset Filter Button -->
-                    <button x-show="search || selectedCategory" @click="resetFilters()" class="px-4 py-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-full text-xs font-bold shadow-cute transition active:scale-95">
-                        Reset Filter
+                    <button x-show="search || selectedCategory" @click="resetFilters()" class="px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-full text-xs font-bold shadow-xs transition whitespace-nowrap active:scale-95">
+                        Reset
                     </button>
+                </div>
+
+                <!-- Horizontal Category Filter Pills -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2 shrink-0">
+                    <button
+                        @click="selectedCategory = null; playAudioFx('pop')"
+                        :class="selectedCategory === null ? 'bg-[#3B683A] text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200/80'"
+                        class="px-3 py-1.5 rounded-full text-[11px] font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 active:scale-95"
+                    >
+                        <i class="fa-solid fa-utensils text-[10px]"></i>
+                        <span>Semua Menu</span>
+                        <span
+                            :class="selectedCategory === null ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'"
+                            class="px-1.5 py-0.5 rounded-full text-[10px] font-black"
+                            x-text="products.length"
+                        ></span>
+                    </button>
+
+                    <template x-for="cat in categories" :key="cat.id">
+                        <button
+                            @click="selectedCategory = cat.id; playAudioFx('pop')"
+                            :class="selectedCategory === cat.id ? 'bg-[#3B683A] text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200/80'"
+                            class="px-3 py-1.5 rounded-full text-[11px] font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 active:scale-95"
+                        >
+                            <i :class="'fa-solid ' + getCategoryIcon(cat.name)" class="text-[10px]"></i>
+                            <span x-text="cat.name"></span>
+                            <span
+                                :class="selectedCategory === cat.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'"
+                                class="px-1.5 py-0.5 rounded-full text-[10px] font-black"
+                                x-text="products.filter(p => p.category_id === cat.id).length"
+                            ></span>
+                        </button>
+                    </template>
                 </div>
 
                 <!-- Products Grid -->
                 <div class="flex-1 overflow-y-auto pr-1">
-                    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5">
-                        
+                    <div class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-4 gap-3.5 pb-2">
+
                         @hasanyrole('admin|supervisor')
-                            <!-- 1. "+ Add New Dish" Card -->
-                            <a href="{{ route('products.create') }}" class="rounded-3xl border-2 border-dashed border-pastel-mint-300 hover:border-pastel-mint-500 bg-white/40 hover:bg-pastel-mint-50/40 p-4 flex flex-col items-center justify-center text-center transition group min-h-[190px] active:scale-95">
+                            <!-- "+ Add New Dish" Card -->
+                            <a href="{{ route('products.create') }}" class="rounded-3xl border-2 border-dashed border-pastel-mint-300 hover:border-pastel-mint-500 bg-white/50 hover:bg-pastel-mint-50/40 p-4 flex flex-col items-center justify-center text-center transition group min-h-[190px] active:scale-95">
                                 <div class="w-11 h-11 rounded-2xl bg-pastel-mint-100 text-pastel-mint-700 flex items-center justify-center text-base group-hover:bg-pastel-mint-500 group-hover:text-white transition shadow-xs mb-2">
                                     <i class="fa-solid fa-plus"></i>
                                 </div>
@@ -207,47 +182,44 @@
                         <template x-for="product in filteredProducts" :key="product.key || product.id">
                             <div
                                 @click="handleProductClick(product)"
-                                class="cute-card-interactive p-4 flex flex-col justify-between cursor-pointer group relative select-none active:scale-95"
+                                class="cute-card-interactive p-3.5 flex flex-col justify-between cursor-pointer group relative select-none active:scale-95"
                                 :class="{'opacity-50 grayscale cursor-not-allowed': product.total_stock <= 0}"
                             >
                                 <div>
-                                    <!-- Thumbnail Box with FontAwesome Icon or Custom Image -->
-                                    <div class="w-full aspect-square rounded-2xl bg-gradient-to-br from-pastel-cream via-slate-50 to-pastel-mint-50/40 border border-slate-100/80 flex items-center justify-center text-3xl mb-3 shadow-xs group-hover:scale-105 transition-transform overflow-hidden relative">
+                                    <!-- Thumbnail Box -->
+                                    <div class="w-full aspect-[4/3] rounded-2xl bg-gradient-to-br from-pastel-cream via-slate-50 to-pastel-mint-50/40 border border-slate-100/80 flex items-center justify-center text-3xl mb-2.5 shadow-xs overflow-hidden relative">
                                         <template x-if="product.image">
-                                            <img :src="product.image" :alt="product.name" class="w-full h-full object-cover rounded-2xl">
+                                            <img :src="product.image" :alt="product.name" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
                                         </template>
                                         <template x-if="!product.image">
-                                            <i :class="'fa-solid ' + getProductIcon(product.name, product.category_id)" class="text-pastel-mint-800 text-3xl"></i>
+                                            <i :class="'fa-solid ' + getProductIcon(product.name, product.category_id)" class="text-pastel-mint-800 text-3xl group-hover:scale-105 transition-transform"></i>
                                         </template>
 
-                                        <!-- Top-right stock/variant badge -->
-                                        <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
-                                            <span
-                                                :class="product.total_stock > 5 ? 'bg-pastel-mint-100 text-pastel-mint-900 border-pastel-mint-200' : (product.total_stock > 0 ? 'bg-pastel-peach-100 text-pastel-peach-900 border-pastel-peach-200' : 'bg-pastel-coral-100 text-pastel-coral-900 border-pastel-coral-200')"
-                                                class="cute-pill text-[9px] border shadow-xs font-bold"
-                                            >
-                                                • <span x-text="product.total_stock"></span> <span x-text="product.unit_symbol || 'pcs'"></span>
-                                            </span>
-                                            <template x-if="product.variant_name">
-                                                <span class="cute-pill bg-pastel-lavender-100 text-pastel-lavender-900 border border-pastel-lavender-200 text-[8px] shadow-xs font-bold" x-text="product.variant_name"></span>
-                                            </template>
-                                            <template x-if="product.has_variant && !product.variant_name">
-                                                <span class="cute-pill bg-pastel-lavender-100 text-pastel-lavender-900 border border-pastel-lavender-200 text-[8px] shadow-xs font-bold">
-                                                    <span x-text="product.variants.length"></span> Varian
-                                                </span>
-                                            </template>
-                                        </div>
+                                        <!-- Top-right stock badge -->
+                                        <span
+                                            :class="product.total_stock > 5 ? 'bg-pastel-mint-100 text-pastel-mint-900 border-pastel-mint-200' : (product.total_stock > 0 ? 'bg-pastel-peach-100 text-pastel-peach-900 border-pastel-peach-200' : 'bg-pastel-coral-100 text-pastel-coral-900 border-pastel-coral-200')"
+                                            class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] border shadow-xs font-bold whitespace-nowrap"
+                                        >
+                                            • <span x-text="product.total_stock"></span> <span x-text="product.unit_symbol || 'pcs'"></span>
+                                        </span>
                                     </div>
 
-                                    <!-- SKU & Product Name -->
-                                    <div class="text-[10px] font-mono text-slate-400 tracking-wider truncate mb-0.5" x-text="product.sku"></div>
-                                    <h4 class="font-extrabold text-slate-900 text-xs leading-snug line-clamp-2 group-hover:text-pastel-mint-800 transition" x-text="product.name"></h4>
+                                    <!-- SKU & Variant Pill -->
+                                    <div class="flex items-center justify-between gap-1.5 mb-1">
+                                        <span class="text-[10px] font-mono text-slate-400 tracking-wider truncate" x-text="product.sku"></span>
+                                        <template x-if="product.variant_name">
+                                            <span class="px-2 py-0.5 rounded-full bg-pastel-lavender-100 text-pastel-lavender-900 border border-pastel-lavender-200 text-[9px] font-bold whitespace-nowrap shrink-0" x-text="product.variant_name"></span>
+                                        </template>
+                                    </div>
+
+                                    <!-- Product Name -->
+                                    <h4 class="font-extrabold text-slate-900 text-xs leading-snug line-clamp-2 group-hover:text-pastel-mint-800 transition min-h-[2rem]" x-text="product.base_name || product.name"></h4>
                                 </div>
 
                                 <!-- Price & Add Button -->
-                                <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                                    <div class="text-xs font-black text-slate-900" x-text="formatCurrency(product.selling_price)"></div>
-                                    <div class="w-7 h-7 rounded-xl bg-pastel-mint-100 text-pastel-mint-800 flex items-center justify-center text-xs group-hover:bg-pastel-mint-500 group-hover:text-white transition shadow-xs">
+                                <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                                    <div class="text-xs sm:text-sm font-black text-slate-900 truncate" x-text="formatCurrency(product.selling_price)"></div>
+                                    <div class="w-7 h-7 rounded-xl bg-pastel-mint-100 text-pastel-mint-800 flex items-center justify-center text-xs group-hover:bg-pastel-mint-500 group-hover:text-white transition shadow-xs shrink-0">
                                         <i class="fa-solid fa-plus text-[10px]"></i>
                                     </div>
                                 </div>
@@ -267,12 +239,12 @@
 
             </div>
 
-            <!-- COLUMN 3: RIGHT SIDE CART / ORDER LINE TICKET -->
-            <div class="w-96 lg:w-[400px] bg-white border-l border-slate-100 flex flex-col shadow-cute-lg z-20 shrink-0">
+            <!-- COLUMN 2: RIGHT SIDE CART / ORDER LINE TICKET -->
+            <div class="w-80 lg:w-[355px] xl:w-[385px] bg-white border-l border-slate-100 flex flex-col shadow-cute-lg z-20 shrink-0">
 
-                <!-- Cart Header: Customer Selection -->
-                <div class="p-4 border-b border-slate-100 bg-[#FAF8F5]/80">
-                    <div class="flex items-center justify-between mb-2.5">
+                <!-- Cart Header -->
+                <div class="px-4 py-3 border-b border-slate-100 bg-[#FAF8F5]/80">
+                    <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <div class="w-7 h-7 rounded-xl bg-pastel-mint-100 text-pastel-mint-700 flex items-center justify-center text-xs">
                                 <i class="fa-solid fa-bag-shopping"></i>
@@ -289,14 +261,14 @@
                 </div>
 
                 <!-- Cart Items List (Scrollable) -->
-                <div class="flex-1 overflow-y-auto p-4 space-y-2.5">
+                <div class="flex-1 overflow-y-auto p-3.5 space-y-2.5">
                     <template x-if="cart.length === 0">
-                        <div class="h-full flex flex-col items-center justify-center text-slate-400 text-center py-12">
-                            <div class="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center text-2xl text-slate-300 mb-3">
+                        <div class="h-full flex flex-col items-center justify-center text-slate-400 text-center py-6">
+                            <div class="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-xl text-slate-300 mb-2">
                                 <i class="fa-solid fa-cart-shopping"></i>
                             </div>
                             <p class="text-xs font-black text-slate-700">Keranjang Masih Sepi Nih!</p>
-                            <p class="text-[11px] text-slate-400 mt-1 max-w-xs">Pilih menu favorit customer di katalog atau tembak barcode dulu ya.</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5 max-w-[230px]">Pilih menu di sebelah kiri atau scan barcode untuk mulai transaksi.</p>
                         </div>
                     </template>
 

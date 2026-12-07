@@ -132,6 +132,11 @@
                                     <td class="py-3.5 px-4">
                                         <div class="text-slate-800 font-bold">{{ $p->category?->name ?? '-' }}</div>
                                         <div class="text-[10px] text-slate-400">{{ $p->brand ?? 'No Brand' }}</div>
+                                        @if ($p->supplier)
+                                            <div class="text-[10px] text-teal-600 font-semibold mt-0.5 truncate max-w-[160px]" title="{{ $p->supplier->name }}">
+                                                <i class="fa-solid fa-truck-field text-[9px] mr-0.5"></i>{{ $p->supplier->name }}
+                                            </div>
+                                        @endif
                                     </td>
                                     <td class="py-3.5 px-4">
                                         <div class="font-mono text-[11px] font-bold text-slate-700">{{ $row->sku }}</div>

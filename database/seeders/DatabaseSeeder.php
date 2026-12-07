@@ -30,9 +30,9 @@ class DatabaseSeeder extends Seeder
     {
         [$outletSamarinda, $outletBalikpapan] = $this->seedOutlets();
         [$admin, $supervisor, $kasir, $gudang] = $this->seedUsers($outletSamarinda, $outletBalikpapan);
-        $products = $this->seedCatalogAndInventory($outletSamarinda, $outletBalikpapan, $admin);
-        $customers = $this->seedCustomersAndPromotions();
         $suppliers = $this->seedSuppliers();
+        $products = $this->seedCatalogAndInventory($outletSamarinda, $outletBalikpapan, $admin, $suppliers);
+        $customers = $this->seedCustomersAndPromotions();
         $this->seedOperationalSamples($outletSamarinda, $kasir, $gudang, $customers[0], $suppliers[0], $products);
     }
 
@@ -118,9 +118,10 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
+     * @param  array<int, Supplier>  $suppliers
      * @return array<int, Product>
      */
-    private function seedCatalogAndInventory(Outlet $outletSamarinda, Outlet $outletBalikpapan, User $admin): array
+    private function seedCatalogAndInventory(Outlet $outletSamarinda, Outlet $outletBalikpapan, User $admin, array $suppliers = []): array
     {
         $brandUmkm = 'UMKM Kaltim Pilihan';
         $brandKriya = 'Kriya Nusantara Kaltim';
@@ -131,10 +132,15 @@ class DatabaseSeeder extends Seeder
         $catBatik = Category::firstOrCreate(['slug' => 'batik-tenun-kaltim'], ['name' => 'Batik & Tenun Kaltim', 'icon' => 'fa-shirt']);
         $catKafe = Category::firstOrCreate(['slug' => 'kopi-minuman-kafe'], ['name' => 'Kopi & Minuman Kafe', 'icon' => 'fa-mug-hot']);
 
+        $supOlehId = $suppliers[0]->id ?? null;
+        $supKriyaId = $suppliers[1]->id ?? $supOlehId;
+        $supKafeId = $suppliers[2]->id ?? $supOlehId;
+
         $productsData = [
             [
                 'name' => 'Amplang Tenggiri Samarinda',
                 'category_id' => $catOleh->id,
+                'supplier_id' => $supOlehId,
                 'brand' => $brandUmkm,
                 'unit' => 'Pack',
                 'sku' => 'OLH-AMP-001',
@@ -151,6 +157,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Kerupuk Kuku Macan Asli',
                 'category_id' => $catOleh->id,
+                'supplier_id' => $supOlehId,
                 'brand' => $brandUmkm,
                 'unit' => 'Pack',
                 'sku' => 'OLH-KKM-002',
@@ -163,6 +170,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Lempok Durian Asli Kaltim',
                 'category_id' => $catOleh->id,
+                'supplier_id' => $supOlehId,
                 'brand' => $brandUmkm,
                 'unit' => 'Pack',
                 'sku' => 'OLH-LMP-003',
@@ -175,6 +183,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Keminting Khas Samarinda',
                 'category_id' => $catOleh->id,
+                'supplier_id' => $supOlehId,
                 'brand' => $brandUmkm,
                 'unit' => 'Pack',
                 'sku' => 'OLH-KMT-004',
@@ -187,6 +196,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Sarung Tenun Samarinda',
                 'category_id' => $catBatik->id,
+                'supplier_id' => $supKriyaId,
                 'brand' => $brandKriya,
                 'unit' => 'Pcs',
                 'sku' => 'BTK-SRG-001',
@@ -203,6 +213,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Batik Kaltim Motif Enggang',
                 'category_id' => $catBatik->id,
+                'supplier_id' => $supKriyaId,
                 'brand' => $brandKriya,
                 'unit' => 'Pcs',
                 'sku' => 'BTK-ENG-002',
@@ -215,6 +226,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Tas Anyaman Rotan Dayak',
                 'category_id' => $catKriya->id,
+                'supplier_id' => $supKriyaId,
                 'brand' => $brandKriya,
                 'unit' => 'Pcs',
                 'sku' => 'KRY-TAS-001',
@@ -227,6 +239,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Gelang Manik-Manik Dayak',
                 'category_id' => $catKriya->id,
+                'supplier_id' => $supKriyaId,
                 'brand' => $brandKriya,
                 'unit' => 'Pcs',
                 'sku' => 'KRY-GLG-002',
@@ -239,6 +252,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Kopi Liberika Kaltim',
                 'category_id' => $catKafe->id,
+                'supplier_id' => $supKafeId,
                 'brand' => $brandKafe,
                 'unit' => 'Cup',
                 'sku' => 'KFE-LIB-001',
@@ -255,6 +269,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Es Lemon Cui Segar',
                 'category_id' => $catKafe->id,
+                'supplier_id' => $supKafeId,
                 'brand' => $brandKafe,
                 'unit' => 'Cup',
                 'sku' => 'KFE-LMC-002',
@@ -442,7 +457,17 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        return [$sup1, $sup2];
+        $sup3 = Supplier::firstOrCreate(
+            ['email' => 'roastery@ethamnusantara.id'],
+            [
+                'name' => 'Etham Roastery & Pemasok Kafe',
+                'contact_person' => 'Rizky',
+                'phone' => '0541-742233',
+                'address' => 'Jl. Pahlawan No. 12, Samarinda, Kalimantan Timur',
+            ]
+        );
+
+        return [$sup1, $sup2, $sup3];
     }
 
     /**

@@ -39,7 +39,8 @@
             method="POST"
             x-data="poCreator({
                 catalogItems: {{ Js::from($catalogItems) }},
-                preselectedKey: {{ Js::from($preselectedKey) }}
+                preselectedKey: {{ Js::from($preselectedKey) }},
+                preselectedSupplierId: {{ Js::from(old('supplier_id', $preselectedSupplierId) ? (string) old('supplier_id', $preselectedSupplierId) : '') }}
             })"
             class="cute-card p-6 sm:p-8 space-y-6"
         >
@@ -57,10 +58,10 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Rekanan Supplier *</label>
-                    <select name="supplier_id" required class="cute-input w-full">
+                    <select name="supplier_id" x-model="supplierId" required class="cute-input w-full">
                         <option value="">-- Pilih Supplier Rekanan --</option>
                         @foreach ($suppliers as $s)
-                            <option value="{{ $s->id }}" {{ old('supplier_id') == $s->id ? 'selected' : '' }}>
+                            <option value="{{ (string) $s->id }}" {{ old('supplier_id', $preselectedSupplierId) == $s->id ? 'selected' : '' }}>
                                 {{ $s->name }} ({{ $s->contact_person ?? 'Kontak' }})
                             </option>
                         @endforeach
@@ -187,6 +188,11 @@
                                     <span class="text-slate-500">
                                         Harga Jual: <strong class="text-slate-800" x-text="formatRp(getSelectedCatalog(item).selling_price)"></strong>
                                     </span>
+                                    <template x-if="getSelectedCatalog(item).supplier_name">
+                                        <span class="text-slate-500">
+                                            <span class="text-slate-400 mr-2">|</span>Supplier: <strong class="text-teal-700" x-text="getSelectedCatalog(item).supplier_name"></strong>
+                                        </span>
+                                    </template>
                                 </div>
                                 <div class="font-black text-slate-900">
                                     Subtotal: <span x-text="formatRp(Number(item.qty_ordered || 0) * Number(item.unit_cost || 0))"></span>
@@ -218,6 +224,7 @@
         function poCreator(config) {
             const catalogItems = config.catalogItems || [];
             const initialItems = [];
+            let initialSupplierId = config.preselectedSupplierId ? String(config.preselectedSupplierId) : '';
 
             if (config.preselectedKey) {
                 const found = catalogItems.find(p => p.key === config.preselectedKey);
@@ -230,6 +237,9 @@
                         qty_ordered: suggestedQty,
                         unit_cost: found.cogs,
                     });
+                    if (!initialSupplierId && found.supplier_id) {
+                        initialSupplierId = String(found.supplier_id);
+                    }
                 }
             }
 
@@ -245,6 +255,7 @@
 
             return {
                 catalogItems,
+                supplierId: initialSupplierId,
                 items: initialItems,
 
                 get lowStockItems() {
@@ -273,6 +284,9 @@
                         row.product_id = found.product_id;
                         row.variant_id = found.variant_id;
                         row.unit_cost = found.cogs;
+                        if (found.supplier_id && (idx === 0 || !this.supplierId)) {
+                            this.supplierId = String(found.supplier_id);
+                        }
                     } else {
                         row.product_id = '';
                         row.variant_id = null;
@@ -289,6 +303,10 @@
                         qty_ordered: Math.max(10, (Number(p.min_stock || 5) * 2) - Number(p.current_stock || 0)),
                         unit_cost: p.cogs,
                     }));
+                    const firstSupplier = this.lowStockItems.find(p => p.supplier_id)?.supplier_id;
+                    if (!this.supplierId && firstSupplier) {
+                        this.supplierId = String(firstSupplier);
+                    }
                 },
 
                 calculateTotal() {

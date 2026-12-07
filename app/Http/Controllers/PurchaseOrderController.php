@@ -55,6 +55,7 @@ class PurchaseOrderController extends Controller
         $products = Product::where('is_active', true)
             ->with([
                 'category',
+                'supplier',
                 'variants',
                 'stocks' => fn ($q) => $q->where('outlet_id', $outletId),
             ])
@@ -75,6 +76,8 @@ class PurchaseOrderController extends Controller
                         'key' => $product->id.'-'.$variant->id,
                         'product_id' => $product->id,
                         'variant_id' => $variant->id,
+                        'supplier_id' => $product->supplier_id,
+                        'supplier_name' => $product->supplier?->name,
                         'name' => $product->name.' — '.$variant->name,
                         'sku' => $variant->sku,
                         'category' => $product->category?->name ?? '-',
@@ -96,6 +99,8 @@ class PurchaseOrderController extends Controller
                 'key' => $product->id.'-0',
                 'product_id' => $product->id,
                 'variant_id' => null,
+                'supplier_id' => $product->supplier_id,
+                'supplier_name' => $product->supplier?->name,
                 'name' => $product->name,
                 'sku' => $product->sku,
                 'category' => $product->category?->name ?? '-',
@@ -121,7 +126,11 @@ class PurchaseOrderController extends Controller
             }
         }
 
-        return view('purchases.create', compact('suppliers', 'catalogItems', 'outlet', 'preselectedKey'));
+        $preselectedSupplierId = $preselectedKey
+            ? ($catalogItems->firstWhere('key', $preselectedKey)['supplier_id'] ?? null)
+            : null;
+
+        return view('purchases.create', compact('suppliers', 'catalogItems', 'outlet', 'preselectedKey', 'preselectedSupplierId'));
     }
 
     public function store(Request $request): RedirectResponse

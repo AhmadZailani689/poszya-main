@@ -61,6 +61,17 @@
                     </div>
 
                     <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Supplier Utama</label>
+                        <select name="supplier_id" class="cute-input">
+                            <option value="">-- Pilih Supplier Rekanan --</option>
+                            @foreach ($suppliers as $s)
+                                <option value="{{ $s->id }}" {{ old('supplier_id', $product->supplier_id) == $s->id ? 'selected' : '' }}>{{ $s->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('supplier_id') <span class="text-rose-500 text-[11px] font-bold mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">Satuan (UoM)</label>
                         <select name="unit" class="cute-input">
                             @foreach ($units as $u)

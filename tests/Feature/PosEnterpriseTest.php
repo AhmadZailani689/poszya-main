@@ -969,16 +969,31 @@ class PosEnterpriseTest extends TestCase
             ->assertSee('+ Restok PO')
             ->assertSee('Belanja Kulakan (PO)');
 
-        // PO create page preselects variant and embeds current outlet stock
+        // PO create page preselects variant, supplier, and embeds current outlet stock
         $createRes = $this->actingAs($this->supervisor)
             ->get('/purchases/create?product_id='.$amplang->id.'&variant_id='.$v1->id);
         $createRes->assertStatus(200)
             ->assertViewHas('preselectedKey', $amplang->id.'-'.$v1->id)
+            ->assertViewHas('preselectedSupplierId', $amplang->supplier_id)
             ->assertViewHas('catalogItems', function ($items) use ($amplang, $v1) {
                 $row = collect($items)->firstWhere('key', $amplang->id.'-'.$v1->id);
 
-                return $row !== null && $row['current_stock'] === 2 && $row['is_low_stock'] === true;
+                return $row !== null
+                    && $row['current_stock'] === 2
+                    && $row['is_low_stock'] === true
+                    && $row['supplier_id'] === $amplang->supplier_id;
             });
+
+        $sarung = Product::where('sku', 'BTK-SRG-001')->with(['variants', 'supplier'])->firstOrFail();
+        $sarungV1 = $sarung->variants->firstOrFail();
+        $this->assertNotEquals($amplang->supplier_id, $sarung->supplier_id);
+        $this->assertEquals('Koperasi Pengrajin Tenun & Kriya Kaltim', $sarung->supplier?->name);
+
+        $this->actingAs($this->supervisor)
+            ->get('/purchases/create?product_id='.$sarung->id.'&variant_id='.$sarungV1->id)
+            ->assertStatus(200)
+            ->assertViewHas('preselectedKey', $sarung->id.'-'.$sarungV1->id)
+            ->assertViewHas('preselectedSupplierId', $sarung->supplier_id);
 
         // Submitting multi-variant product without variant_id is rejected to prevent ghost stock
         $this->actingAs($this->supervisor)->post('/purchases', [
@@ -1045,5 +1060,31 @@ class PosEnterpriseTest extends TestCase
             ->assertSee('17 Pack');
 
         $this->assertTrue(InventoryMovement::where('reference_number', $po->po_number)->exists());
+    }
+
+    public function test_product_supplier_relation_persists_from_catalog(): void
+    {
+        $category = Category::firstOrFail();
+        $koperasi = Supplier::where('name', 'Koperasi Pengrajin Tenun & Kriya Kaltim')->firstOrFail();
+
+        $this->actingAs($this->supervisor)->post('/products', [
+            'name' => 'Selendang Tenun Ulin',
+            'category_id' => $category->id,
+            'supplier_id' => $koperasi->id,
+            'brand' => 'Kriya Nusantara Kaltim',
+            'unit' => 'Pcs',
+            'sku' => 'BTK-SLD-999',
+            'cogs' => 90000,
+            'selling_price' => 145000,
+            'initial_stock' => 6,
+        ])->assertRedirect('/products');
+
+        $product = Product::where('sku', 'BTK-SLD-999')->firstOrFail();
+        $this->assertEquals($koperasi->id, $product->supplier_id);
+
+        $this->actingAs($this->supervisor)
+            ->get('/purchases/create?product_id='.$product->id)
+            ->assertStatus(200)
+            ->assertViewHas('preselectedSupplierId', $koperasi->id);
     }
 }

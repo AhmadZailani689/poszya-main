@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductBatch;
 use App\Models\ProductStock;
 use App\Models\ProductVariant;
+use App\Models\Supplier;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -29,6 +30,7 @@ class ProductController extends Controller
 
         $query = Product::with([
             'category',
+            'supplier',
             'variants',
             'stocks' => function ($q) use ($outletId) {
                 $q->where('outlet_id', $outletId);
@@ -61,11 +63,12 @@ class ProductController extends Controller
     public function create(): View
     {
         $categories = Category::orderBy('name')->get();
+        $suppliers = Supplier::orderBy('name')->get();
         $brands = $this->getAvailableBrands();
         $units = $this->getAvailableUnits();
         $outlets = Outlet::where('is_active', true)->get();
 
-        return view('products.create', compact('categories', 'brands', 'units', 'outlets'));
+        return view('products.create', compact('categories', 'suppliers', 'brands', 'units', 'outlets'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -73,6 +76,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
+            'supplier_id' => 'nullable|exists:suppliers,id',
             'brand' => 'nullable|string|max:100',
             'unit' => 'nullable|string|max:30',
             'sku' => 'required|string|unique:products,sku',
@@ -201,14 +205,16 @@ class ProductController extends Controller
     {
         $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
         $categories = Category::orderBy('name')->get();
+        $suppliers = Supplier::orderBy('name')->get();
         $brands = $this->getAvailableBrands();
         $units = $this->getAvailableUnits();
         $product->load([
+            'supplier',
             'variants',
             'stocks' => fn ($q) => $q->where('outlet_id', $outletId),
         ]);
 
-        return view('products.edit', compact('product', 'categories', 'brands', 'units'));
+        return view('products.edit', compact('product', 'categories', 'suppliers', 'brands', 'units'));
     }
 
     public function update(Request $request, Product $product): RedirectResponse
@@ -216,6 +222,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
+            'supplier_id' => 'nullable|exists:suppliers,id',
             'brand' => 'nullable|string|max:100',
             'unit' => 'nullable|string|max:30',
             'sku' => "required|string|unique:products,sku,{$product->id}",

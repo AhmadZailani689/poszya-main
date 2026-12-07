@@ -158,6 +158,9 @@
                                     @hasanyrole('admin|supervisor')
                                         <td class="py-3.5 px-5 text-right">
                                             <div class="flex items-center justify-end gap-1.5">
+                                                <a href="{{ route('purchases.create', ['product_id' => $p->id, 'variant_id' => $row->variant?->id]) }}" title="Order Restok PO" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-sky-100 text-slate-600 hover:text-pastel-sky-800 flex items-center justify-center transition shadow-xs active:scale-90">
+                                                    <i class="fa-solid fa-truck-ramp-box text-xs"></i>
+                                                </a>
                                                 <a href="{{ route('inventory.movements', ['product_id' => $p->id]) }}" title="Kartu Stok" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-pastel-sky-100 text-slate-600 hover:text-pastel-sky-800 flex items-center justify-center transition shadow-xs active:scale-90">
                                                     <i class="fa-solid fa-clock-rotate-left text-xs"></i>
                                                 </a>

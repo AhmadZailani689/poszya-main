@@ -60,15 +60,26 @@
 
                 <div class="space-y-3.5">
                     @foreach ($purchase->items as $idx => $item)
+                        @php
+                            $currentStock = $item->variant_id
+                                ? (int) ($item->product->stocks->where('variant_id', $item->variant_id)->first()?->stock ?? 0)
+                                : (int) ($item->product->stocks->whereNull('variant_id')->first()?->stock ?? 0);
+                            $itemSku = $item->variant?->sku ?? $item->product->sku;
+                        @endphp
                         <div class="p-4 bg-slate-50/70 border border-slate-200/80 rounded-2xl space-y-3">
                             <input type="hidden" name="items[{{ $idx }}][item_id]" value="{{ $item->id }}">
                             <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center text-xs gap-2">
-                                <div>
-                                    <span class="font-black text-slate-900 text-sm">{{ $item->product->name }}</span>
-                                    <span class="cute-pill bg-slate-200/70 text-slate-700 font-mono text-[10px] ml-2">{{ $item->product->sku }}</span>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-black text-slate-900 text-sm">
+                                        {{ $item->product->name }}{{ $item->variant ? ' — '.$item->variant->name : '' }}
+                                    </span>
+                                    <span class="cute-pill bg-slate-200/70 text-slate-700 font-mono text-[10px]">{{ $itemSku }}</span>
+                                    <span class="cute-pill bg-pastel-sky-100 text-pastel-sky-800 text-[10px] font-bold">
+                                        Stok Outlet: {{ $currentStock }} {{ $item->product->unit ?? 'pcs' }}
+                                    </span>
                                 </div>
                                 <span class="font-medium text-slate-600">
-                                    Dipesan: <strong class="text-slate-900 font-black">{{ $item->qty_ordered }}</strong> | Harga Beli: <strong>Rp {{ number_format($item->unit_cost, 0, ',', '.') }}</strong>
+                                    Dipesan: <strong class="text-slate-900 font-black">{{ $item->qty_ordered }} {{ $item->product->unit ?? 'pcs' }}</strong> | Harga Beli: <strong>Rp {{ number_format($item->unit_cost, 0, ',', '.') }}</strong>
                                 </span>
                             </div>
 
@@ -111,25 +122,52 @@
                     <table class="w-full text-left text-xs text-slate-600">
                         <thead class="bg-slate-50/70 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
                             <tr>
-                                <th class="py-3.5 px-5">Produk</th>
+                                <th class="py-3.5 px-5">Produk / Varian</th>
                                 <th class="py-3.5 px-4 font-mono">Batch</th>
                                 <th class="py-3.5 px-4">Kedaluwarsa</th>
                                 <th class="py-3.5 px-4 text-center">Qty Dipesan</th>
                                 <th class="py-3.5 px-4 text-center">Qty Diterima</th>
+                                <th class="py-3.5 px-4 text-center">Stok Outlet Kini</th>
                                 <th class="py-3.5 px-4 text-right">Harga Beli</th>
-                                <th class="py-3.5 px-5 text-right">Subtotal</th>
+                                <th class="py-3.5 px-4 text-right">Subtotal</th>
+                                <th class="py-3.5 px-5 text-right">Relasi Menu</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 font-medium">
                             @foreach ($purchase->items as $item)
+                                @php
+                                    $currentStock = $item->variant_id
+                                        ? (int) ($item->product->stocks->where('variant_id', $item->variant_id)->first()?->stock ?? 0)
+                                        : (int) ($item->product->stocks->whereNull('variant_id')->first()?->stock ?? 0);
+                                @endphp
                                 <tr class="hover:bg-slate-50/50 transition">
-                                    <td class="py-3.5 px-5 font-bold text-slate-900">{{ $item->product->name }}</td>
+                                    <td class="py-3.5 px-5">
+                                        <div class="font-bold text-slate-900">
+                                            {{ $item->product->name }}{{ $item->variant ? ' — '.$item->variant->name : '' }}
+                                        </div>
+                                        <div class="text-[10px] text-slate-400 font-mono">{{ $item->variant?->sku ?? $item->product->sku }}</div>
+                                    </td>
                                     <td class="py-3.5 px-4 font-mono font-bold text-pastel-mint-900">{{ $item->batch_number ?? '-' }}</td>
                                     <td class="py-3.5 px-4 text-slate-500 font-medium">{{ $item->expired_date?->format('d/m/Y') ?? 'Tidak ada' }}</td>
-                                    <td class="py-3.5 px-4 text-center">{{ $item->qty_ordered }}</td>
-                                    <td class="py-3.5 px-4 text-center font-black text-pastel-mint-800">{{ $item->qty_received }}</td>
+                                    <td class="py-3.5 px-4 text-center">{{ $item->qty_ordered }} {{ $item->product->unit ?? 'pcs' }}</td>
+                                    <td class="py-3.5 px-4 text-center font-black text-pastel-mint-800">{{ $item->qty_received }} {{ $item->product->unit ?? 'pcs' }}</td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-900 text-[10px] font-bold">
+                                            {{ $currentStock }} {{ $item->product->unit ?? 'pcs' }}
+                                        </span>
+                                    </td>
                                     <td class="py-3.5 px-4 text-right">Rp {{ number_format($item->unit_cost, 0, ',', '.') }}</td>
-                                    <td class="py-3.5 px-5 text-right font-black text-slate-900">Rp {{ number_format($item->total_cost, 0, ',', '.') }}</td>
+                                    <td class="py-3.5 px-4 text-right font-black text-slate-900">Rp {{ number_format($item->total_cost, 0, ',', '.') }}</td>
+                                    <td class="py-3.5 px-5 text-right whitespace-nowrap space-x-1">
+                                        <a href="{{ route('inventory.movements', ['product_id' => $item->product_id]) }}" class="cute-pill bg-slate-100 hover:bg-pastel-sky-100 text-slate-700 text-[10px] font-bold transition">
+                                            Kartu Stok
+                                        </a>
+                                        @hasanyrole('admin|supervisor')
+                                            <a href="{{ route('products.edit', $item->product_id) }}" class="cute-pill bg-slate-100 hover:bg-pastel-mint-100 text-slate-700 text-[10px] font-bold transition">
+                                                Katalog
+                                            </a>
+                                        @endhasanyrole
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

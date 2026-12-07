@@ -12,7 +12,11 @@
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">Pantau kuantitas fisik, peringatan stok minimum, dan masa kedaluwarsa batch (First Expired First Out).</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('purchases.index') }}" class="px-4 py-2 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-bold shadow-cute transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-truck-ramp-box text-xs"></i>
+                    <span>Belanja Kulakan (PO)</span>
+                </a>
                 <a href="{{ route('inventory.adjustment') }}" class="px-4 py-2 bg-pastel-peach-500 hover:bg-pastel-peach-600 text-white rounded-full text-xs font-bold shadow-cute transition-all flex items-center gap-1.5">
                     <i class="fa-solid fa-sliders text-xs"></i>
                     <span>Penyesuaian / Write-Off</span>
@@ -115,7 +119,10 @@
                                         <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-800 text-[10px]">Aman</span>
                                     @endif
                                 </td>
-                                <td class="py-3.5 px-5 text-right">
+                                <td class="py-3.5 px-5 text-right whitespace-nowrap space-x-1">
+                                    <a href="{{ route('purchases.create', ['product_id' => $stock->product_id, 'variant_id' => $stock->variant_id]) }}" class="cute-pill bg-pastel-sky-100 hover:bg-pastel-sky-200 text-pastel-sky-800 text-[10px] font-bold transition">
+                                        + Restok PO
+                                    </a>
                                     <a href="{{ route('inventory.movements', ['product_id' => $stock->product_id]) }}" class="cute-pill bg-slate-100 hover:bg-pastel-mint-100 text-slate-700 hover:text-pastel-mint-900 text-[10px] font-bold transition">
                                         Kartu Stok &rarr;
                                     </a>

@@ -17,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PurchaseOrderController extends Controller
@@ -26,19 +27,101 @@ class PurchaseOrderController extends Controller
         $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
 
         $orders = PurchaseOrder::where('outlet_id', $outletId)
-            ->with(['supplier', 'user', 'items.product'])
+            ->with(['supplier', 'user', 'outlet', 'items.product', 'items.variant'])
             ->latest()
             ->paginate(15);
 
-        return view('purchases.index', compact('orders'));
+        $lowStockCount = ProductStock::where('outlet_id', $outletId)
+            ->where(function ($q) {
+                $q->whereNotNull('variant_id')
+                    ->orWhereHas('product', fn ($p) => $p->where('has_variant', false));
+            })
+            ->whereRaw('stock <= min_stock')
+            ->count();
+
+        $pendingCount = PurchaseOrder::where('outlet_id', $outletId)
+            ->where('status', '!=', 'received')
+            ->count();
+
+        return view('purchases.index', compact('orders', 'lowStockCount', 'pendingCount'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
+        $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
+        $outlet = Outlet::find($outletId);
         $suppliers = Supplier::orderBy('name')->get();
-        $products = Product::where('is_active', true)->with('variants')->orderBy('name')->get();
 
-        return view('purchases.create', compact('suppliers', 'products'));
+        $products = Product::where('is_active', true)
+            ->with([
+                'category',
+                'variants',
+                'stocks' => fn ($q) => $q->where('outlet_id', $outletId),
+            ])
+            ->orderBy('name')
+            ->get();
+
+        $catalogItems = $products->flatMap(function (Product $product): array {
+            $unit = $product->unit ?? 'pcs';
+
+            if ($product->has_variant && $product->variants->isNotEmpty()) {
+                return $product->variants->map(function (ProductVariant $variant) use ($product, $unit): array {
+                    $stockRow = $product->stocks->where('variant_id', $variant->id)->first();
+                    $currentStock = (int) ($stockRow?->stock ?? 0);
+                    $minStock = (int) ($stockRow?->min_stock ?? 5);
+                    $cogs = (float) ($variant->cogs > 0 ? $variant->cogs : $product->cogs);
+
+                    return [
+                        'key' => $product->id.'-'.$variant->id,
+                        'product_id' => $product->id,
+                        'variant_id' => $variant->id,
+                        'name' => $product->name.' — '.$variant->name,
+                        'sku' => $variant->sku,
+                        'category' => $product->category?->name ?? '-',
+                        'unit' => $unit,
+                        'cogs' => $cogs,
+                        'selling_price' => (float) ($product->selling_price + $variant->additional_price),
+                        'current_stock' => $currentStock,
+                        'min_stock' => $minStock,
+                        'is_low_stock' => $currentStock <= $minStock,
+                    ];
+                })->all();
+            }
+
+            $stockRow = $product->stocks->whereNull('variant_id')->first();
+            $currentStock = (int) ($stockRow?->stock ?? 0);
+            $minStock = (int) ($stockRow?->min_stock ?? 5);
+
+            return [[
+                'key' => $product->id.'-0',
+                'product_id' => $product->id,
+                'variant_id' => null,
+                'name' => $product->name,
+                'sku' => $product->sku,
+                'category' => $product->category?->name ?? '-',
+                'unit' => $unit,
+                'cogs' => (float) $product->cogs,
+                'selling_price' => (float) $product->selling_price,
+                'current_stock' => $currentStock,
+                'min_stock' => $minStock,
+                'is_low_stock' => $currentStock <= $minStock,
+            ]];
+        })->values();
+
+        $preselectedKey = null;
+        if ($request->filled('product_id')) {
+            $reqProdId = (int) $request->input('product_id');
+            $reqVarId = $request->filled('variant_id') ? (int) $request->input('variant_id') : 0;
+            $candidateKey = $reqProdId.'-'.$reqVarId;
+            if ($catalogItems->contains('key', $candidateKey)) {
+                $preselectedKey = $candidateKey;
+            } else {
+                $firstForProduct = $catalogItems->firstWhere('product_id', $reqProdId);
+                $preselectedKey = $firstForProduct['key'] ?? null;
+            }
+        }
+
+        return view('purchases.create', compact('suppliers', 'catalogItems', 'outlet', 'preselectedKey'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -52,6 +135,23 @@ class PurchaseOrderController extends Controller
             'items.*.unit_cost' => 'required|numeric|min:0',
             'notes' => 'nullable|string',
         ]);
+
+        foreach ($request->items as $idx => $item) {
+            $product = Product::with('variants')->findOrFail($item['product_id']);
+            $variantId = ! empty($item['variant_id']) ? (int) $item['variant_id'] : null;
+
+            if ($variantId !== null && ! $product->variants->contains('id', $variantId)) {
+                throw ValidationException::withMessages([
+                    "items.{$idx}.variant_id" => 'Varian tidak sesuai dengan produk yang dipilih.',
+                ]);
+            }
+
+            if ($product->has_variant && $product->variants->isNotEmpty() && $variantId === null) {
+                throw ValidationException::withMessages([
+                    "items.{$idx}.product_id" => "Pilih varian spesifik untuk produk '{$product->name}'.",
+                ]);
+            }
+        }
 
         $outletId = $request->user()->outlet_id ?? Outlet::first()?->id ?? 1;
 
@@ -79,7 +179,7 @@ class PurchaseOrderController extends Controller
                 PurchaseOrderItem::create([
                     'purchase_order_id' => $purchaseOrder->id,
                     'product_id' => $item['product_id'],
-                    'variant_id' => $item['variant_id'] ?? null,
+                    'variant_id' => ! empty($item['variant_id']) ? (int) $item['variant_id'] : null,
                     'qty_ordered' => $item['qty_ordered'],
                     'qty_received' => 0,
                     'unit_cost' => $item['unit_cost'],
@@ -95,7 +195,13 @@ class PurchaseOrderController extends Controller
 
     public function show(PurchaseOrder $purchase): View
     {
-        $purchase->load(['supplier', 'outlet', 'user', 'items.product', 'items.variant']);
+        $purchase->load([
+            'supplier',
+            'outlet',
+            'user',
+            'items.product.stocks' => fn ($q) => $q->where('outlet_id', $purchase->outlet_id),
+            'items.variant',
+        ]);
 
         return view('purchases.show', compact('purchase'));
     }

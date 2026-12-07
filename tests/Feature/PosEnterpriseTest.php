@@ -4,13 +4,16 @@ namespace Tests\Feature;
 
 use App\Models\Attendance;
 use App\Models\Category;
+use App\Models\InventoryMovement;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\ProductStock;
 use App\Models\Promotion;
+use App\Models\PurchaseOrder;
 use App\Models\Shift;
+use App\Models\Supplier;
 use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\DatabaseSeeder;
@@ -946,5 +949,101 @@ class PosEnterpriseTest extends TestCase
         $this->assertEquals($v2->id, $posV2['variant_id']);
         $this->assertEquals(42, $posV2['stock']);
         $this->assertEquals(45000, $posV2['selling_price']);
+    }
+
+    public function test_purchase_order_syncs_with_variant_outlet_stock_and_cross_menu_links(): void
+    {
+        $supplier = Supplier::firstOrFail();
+        $amplang = Product::where('sku', 'OLH-AMP-001')->with('variants')->firstOrFail();
+        $v1 = $amplang->variants->firstWhere('sku', 'OLH-AMP-001-100G');
+
+        $stockRowV1 = ProductStock::where('product_id', $amplang->id)
+            ->where('variant_id', $v1->id)
+            ->where('outlet_id', $this->outlet->id)
+            ->firstOrFail();
+        $stockRowV1->update(['stock' => 2]);
+
+        // Inventory & catalog expose Restok PO link for exact variant
+        $this->actingAs($this->supervisor)->get('/inventory')
+            ->assertStatus(200)
+            ->assertSee('+ Restok PO')
+            ->assertSee('Belanja Kulakan (PO)');
+
+        // PO create page preselects variant and embeds current outlet stock
+        $createRes = $this->actingAs($this->supervisor)
+            ->get('/purchases/create?product_id='.$amplang->id.'&variant_id='.$v1->id);
+        $createRes->assertStatus(200)
+            ->assertViewHas('preselectedKey', $amplang->id.'-'.$v1->id)
+            ->assertViewHas('catalogItems', function ($items) use ($amplang, $v1) {
+                $row = collect($items)->firstWhere('key', $amplang->id.'-'.$v1->id);
+
+                return $row !== null && $row['current_stock'] === 2 && $row['is_low_stock'] === true;
+            });
+
+        // Submitting multi-variant product without variant_id is rejected to prevent ghost stock
+        $this->actingAs($this->supervisor)->post('/purchases', [
+            'supplier_id' => $supplier->id,
+            'items' => [
+                [
+                    'product_id' => $amplang->id,
+                    'variant_id' => null,
+                    'qty_ordered' => 15,
+                    'unit_cost' => 16000,
+                ],
+            ],
+        ])->assertSessionHasErrors('items.0.product_id');
+
+        // Creating PO with exact variant succeeds
+        $storeRes = $this->actingAs($this->supervisor)->post('/purchases', [
+            'supplier_id' => $supplier->id,
+            'notes' => 'Restok Kemasan 100g',
+            'items' => [
+                [
+                    'product_id' => $amplang->id,
+                    'variant_id' => $v1->id,
+                    'qty_ordered' => 15,
+                    'unit_cost' => 16000,
+                ],
+            ],
+        ]);
+
+        $po = PurchaseOrder::latest('id')->firstOrFail();
+        $storeRes->assertRedirect(route('purchases.show', $po->id));
+
+        // Receiving goods updates exact variant stock, creates movement, and shows in PO index/show
+        $poItem = $po->items()->firstOrFail();
+        $this->actingAs($this->supervisor)->post('/purchases/'.$po->id.'/receive', [
+            'items' => [
+                [
+                    'item_id' => $poItem->id,
+                    'qty_received' => 15,
+                    'batch_number' => 'BATCH-VAR-01',
+                    'expired_date' => '2027-06-01',
+                ],
+            ],
+        ])->assertRedirect(route('purchases.show', $po->id));
+
+        $this->assertEquals(17, $stockRowV1->fresh()->stock);
+        $this->assertDatabaseHas('inventory_movements', [
+            'product_id' => $amplang->id,
+            'variant_id' => $v1->id,
+            'type' => 'in_purchase',
+            'reference_number' => $po->po_number,
+            'quantity' => 15,
+            'stock_before' => 2,
+            'stock_after' => 17,
+        ]);
+
+        $this->actingAs($this->supervisor)->get('/purchases')
+            ->assertStatus(200)
+            ->assertSee($amplang->name)
+            ->assertSee($v1->name);
+
+        $this->actingAs($this->supervisor)->get('/purchases/'.$po->id)
+            ->assertStatus(200)
+            ->assertSee('Amplang Tenggiri Samarinda — '.$v1->name, false)
+            ->assertSee('17 Pack');
+
+        $this->assertTrue(InventoryMovement::where('reference_number', $po->po_number)->exists());
     }
 }

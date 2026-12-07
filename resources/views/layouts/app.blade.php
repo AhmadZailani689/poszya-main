@@ -25,70 +25,87 @@
 
         <!-- MAIN CONTENT WORKSPACE -->
         <div class="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
-            
+
             <!-- Mobile Top Bar (Only visible on screens < lg) -->
-            <div class="lg:hidden bg-white/90 backdrop-blur-md border-b border-slate-100 px-4 py-3 flex items-center justify-between shrink-0 shadow-xs z-20">
-                <div class="flex items-center space-x-2.5">
-                    <button @click="mobileSidebarOpen = true" class="w-9 h-9 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shadow-xs">
-                        <i class="fa-solid fa-bars-staggered text-sm"></i>
-                    </button>
-                    <div class="flex items-center space-x-2">
-                        <div class="w-8 h-8 rounded-full overflow-hidden shadow-xs shrink-0">
-                            <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
+            <div class="lg:hidden shrink-0 z-20 shadow-xs bg-[#FFFEFA]/95 backdrop-blur-md border-b border-[#C8963E]/25">
+                <div class="h-1 w-full bg-gradient-to-r from-[#244726] via-[#C8963E] to-[#2F552E]"></div>
+                <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-2.5 min-w-0">
+                        <button @click="mobileSidebarOpen = true" class="w-9 h-9 rounded-xl bg-[#F3F8F1] hover:bg-[#EAF3E7] border border-[#3B683A]/15 text-[#244726] flex items-center justify-center transition shadow-2xs shrink-0">
+                            <i class="fa-solid fa-bars-staggered text-sm"></i>
+                        </button>
+                        <div class="flex items-center space-x-2 min-w-0">
+                            <div class="w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#C8963E]/40 bg-white shadow-xs shrink-0">
+                                <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
+                            </div>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="font-black text-[#1D3B1D] text-sm tracking-tight">POSZYA</span>
+                                <span class="px-1.5 py-0.5 rounded-md text-[8px] font-black bg-[#C8963E]/15 text-[#8A5E14] border border-[#C8963E]/30">ETHAM</span>
+                            </div>
                         </div>
-                        <span class="font-black text-slate-900 text-sm tracking-tight">POSZYA</span>
                     </div>
-                </div>
 
-                <div class="flex items-center space-x-2">
-                    @if (Auth::user()->outlet)
-                        <span class="cute-pill bg-pastel-sky-50 text-pastel-sky-800 border border-pastel-sky-200 text-[10px]">
-                            <i class="fa-solid fa-location-dot mr-1 text-pastel-sky-500"></i>
-                            {{ Auth::user()->outlet->name }}
-                        </span>
-                    @endif
+                    <div class="flex items-center space-x-2 shrink-0">
+                        @if (Auth::user()->outlet)
+                            <span class="cute-pill bg-[#F3F8F1] text-[#244726] border border-[#C8963E]/30 text-[10px] max-w-[170px] truncate">
+                                <i class="fa-solid fa-location-dot mr-1 text-[#C8963E]"></i>
+                                <span class="truncate">{{ Auth::user()->outlet->name }}</span>
+                            </span>
+                        @endif
+                    </div>
                 </div>
             </div>
 
-            <!-- Global Alert Messages -->
-            <div class="px-4 sm:px-6 lg:px-8 w-full mt-4 shrink-0">
-                @if (session('success'))
-                    <div class="mb-4 bg-pastel-mint-50 border border-pastel-mint-200 text-pastel-mint-950 p-4 rounded-3xl shadow-cute flex items-center justify-between">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-8 h-8 rounded-full bg-pastel-mint-200 text-pastel-mint-800 flex items-center justify-center text-sm font-bold">
-                                <i class="fa-solid fa-check"></i>
-                            </div>
-                            <span class="font-bold text-sm">{{ session('success') }}</span>
-                        </div>
-                        <button onclick="this.parentElement.remove()" class="text-pastel-mint-600 hover:text-pastel-mint-800 w-7 h-7 rounded-full hover:bg-pastel-mint-100 flex items-center justify-center transition">
-                            <i class="fa-solid fa-xmark text-sm"></i>
-                        </button>
-                    </div>
-                @endif
-
-                @if (session('error'))
-                    <div class="mb-4 bg-pastel-coral-50 border border-pastel-coral-200 text-pastel-coral-950 p-4 rounded-3xl shadow-cute flex items-center justify-between">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-8 h-8 rounded-full bg-pastel-coral-200 text-pastel-coral-800 flex items-center justify-center text-sm font-bold">
-                                <i class="fa-solid fa-triangle-exclamation"></i>
-                            </div>
-                            <span class="font-bold text-sm">{{ session('error') }}</span>
-                        </div>
-                        <button onclick="this.parentElement.remove()" class="text-pastel-coral-600 hover:text-pastel-coral-800 w-7 h-7 rounded-full hover:bg-pastel-coral-100 flex items-center justify-center transition">
-                            <i class="fa-solid fa-xmark text-sm"></i>
-                        </button>
-                    </div>
-                @endif
-            </div>
-
-            <!-- Page Heading (Desktop/Tablet) -->
+            <!-- Page Heading Bar (Desktop/Tablet) -->
             @isset($header)
-                <header class="bg-white/80 backdrop-blur-md border-b border-slate-100 shadow-xs shrink-0">
-                    <div class="px-4 sm:px-6 lg:px-8 py-3.5">
+                <header class="relative overflow-hidden bg-gradient-to-r from-[#FFFEFA] via-[#FCF9F0] to-[#F4F8F2] backdrop-blur-md border-b border-[#C8963E]/25 shadow-[0_2px_12px_rgba(36,71,38,0.04)] shrink-0">
+                    <!-- Matching Continuous Top Tenun/Rimba Strip (Desktop) -->
+                    <div class="hidden lg:block h-1.5 w-full bg-gradient-to-r from-[#244726] via-[#C8963E] to-[#2F552E]"></div>
+
+                    <!-- Subtle East Kalimantan Dayak Geometric Watermark -->
+                    <svg class="hidden sm:block absolute right-6 -bottom-4 w-24 h-24 text-[#C8963E]/10 pointer-events-none" viewBox="0 0 80 80" fill="currentColor" aria-hidden="true">
+                        <path d="M40 6L52 24L70 36L52 48L40 66L28 48L10 36L28 24Z" />
+                        <path d="M40 18L47 29L58 36L47 43L40 54L33 43L22 36L33 29Z" fill="#2F552E" opacity="0.25" />
+                    </svg>
+
+                    <div class="relative z-10 px-4 sm:px-6 lg:px-8 py-3.5">
                         {{ $header }}
                     </div>
                 </header>
             @endisset
+
+            <!-- Global Alert Messages -->
+            @if (session('success') || session('error'))
+                <div class="px-4 sm:px-6 lg:px-8 w-full mt-4 shrink-0">
+                    @if (session('success'))
+                        <div class="mb-4 bg-pastel-mint-50 border border-pastel-mint-200 text-pastel-mint-950 p-4 rounded-3xl shadow-cute flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 rounded-full bg-pastel-mint-200 text-pastel-mint-800 flex items-center justify-center text-sm font-bold">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                                <span class="font-bold text-sm">{{ session('success') }}</span>
+                            </div>
+                            <button onclick="this.parentElement.remove()" class="text-pastel-mint-600 hover:text-pastel-mint-800 w-7 h-7 rounded-full hover:bg-pastel-mint-100 flex items-center justify-center transition">
+                                <i class="fa-solid fa-xmark text-sm"></i>
+                            </button>
+                        </div>
+                    @endif
+
+                    @if (session('error'))
+                        <div class="mb-4 bg-pastel-coral-50 border border-pastel-coral-200 text-pastel-coral-950 p-4 rounded-3xl shadow-cute flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 rounded-full bg-pastel-coral-200 text-pastel-coral-800 flex items-center justify-center text-sm font-bold">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                </div>
+                                <span class="font-bold text-sm">{{ session('error') }}</span>
+                            </div>
+                            <button onclick="this.parentElement.remove()" class="text-pastel-coral-600 hover:text-pastel-coral-800 w-7 h-7 rounded-full hover:bg-pastel-coral-100 flex items-center justify-center transition">
+                                <i class="fa-solid fa-xmark text-sm"></i>
+                            </button>
+                        </div>
+                    @endif
+                </div>
+            @endif
 
             <!-- Page Content -->
             <main class="flex-1 flex flex-col min-h-0">

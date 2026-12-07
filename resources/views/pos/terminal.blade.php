@@ -10,13 +10,15 @@
     ]) }})" class="h-full flex-1 flex flex-col bg-[#FAF8F5] overflow-hidden select-none" @keydown.window="handleGlobalKeydown($event)">
 
         <!-- POS Top Cute Control Bar -->
-        <header class="bg-white/90 backdrop-blur-md border-b border-slate-100 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0 shadow-xs z-30">
+        <header class="bg-gradient-to-r from-[#FFFEFA] via-[#FCF9F0] to-[#F4F8F2] backdrop-blur-md border-b border-[#C8963E]/25 shrink-0 shadow-[0_2px_12px_rgba(36,71,38,0.04)] z-30">
+            <div class="hidden lg:block h-1.5 w-full bg-gradient-to-r from-[#244726] via-[#C8963E] to-[#2F552E]"></div>
+            <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-8 h-8 rounded-full bg-pastel-mint-100 text-pastel-mint-700 flex items-center justify-center text-xs font-bold shadow-xs shrink-0">
+                    <div class="w-8 h-8 rounded-xl bg-[#244726]/10 text-[#244726] border border-[#C8963E]/30 flex items-center justify-center text-xs font-bold shadow-xs shrink-0">
                         <i class="fa-solid fa-store"></i>
                     </div>
-                    <span class="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight truncate max-w-[180px] xl:max-w-[260px]">
+                    <span class="font-extrabold text-[#1D3B1D] text-xs sm:text-sm tracking-tight truncate max-w-[180px] xl:max-w-[260px]">
                         {{ $outlet->name }}
                     </span>
                 </div>
@@ -72,6 +74,7 @@
                     <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>
                     <span>Riwayat & Batalin</span>
                 </button>
+            </div>
             </div>
         </header>
 

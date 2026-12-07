@@ -1,196 +1,230 @@
-<!-- DESKTOP SIDEBAR -->
-<aside class="hidden lg:flex w-64 xl:w-72 bg-white/95 backdrop-blur-xl border-r border-[#3B683A]/10 flex-col h-screen sticky top-0 shrink-0 z-30 shadow-cute select-none justify-between p-4">
+@php
+    $user = Auth::user();
+    $role = $user?->role ?? 'staff';
+    $isCashier = $role === 'cashier';
+    $isManager = in_array($role, ['admin', 'supervisor'], true);
+    $isWarehouseOrManager = in_array($role, ['admin', 'supervisor', 'warehouse'], true);
 
-    <!-- Top Section: Brand & Nav Links -->
-    <div class="flex-1 flex flex-col overflow-hidden">
+    $roleLabels = [
+        'admin' => 'Admin Utama',
+        'supervisor' => 'Supervisor',
+        'cashier' => 'Kasir',
+        'warehouse' => 'Staf Gudang',
+    ];
+    $roleDisplay = $roleLabels[$role] ?? ucfirst($role);
 
-        <!-- Brand Logo & Identity -->
-        <div class="flex items-center justify-between px-2 pb-4 border-b border-[#3B683A]/10 shrink-0">
-            <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 group">
-                <div class="w-11 h-11 rounded-full overflow-hidden ring-2 ring-[#3B683A]/20 shadow-sm group-hover:scale-105 transition-transform shrink-0">
+    $navGroups = [
+        [
+            'title' => 'Pantau Bisnis',
+            'items' => array_values(array_filter([
+                [
+                    'label' => 'Cek Cuan & Omzet',
+                    'route' => route('dashboard'),
+                    'active' => request()->routeIs('dashboard'),
+                    'icon' => 'fa-chart-pie',
+                    'show' => true,
+                ],
+                [
+                    'label' => 'Laporan & Pembukuan',
+                    'route' => route('reports.monthly'),
+                    'active' => request()->routeIs('reports.*'),
+                    'icon' => 'fa-book-open',
+                    'show' => $isManager,
+                ],
+            ], fn (array $item): bool => $item['show'])),
+        ],
+        [
+            'title' => 'Katalog & Gudang',
+            'items' => array_values(array_filter([
+                [
+                    'label' => 'Katalog Menu Jualan',
+                    'route' => route('products.index'),
+                    'active' => request()->routeIs('products.*'),
+                    'icon' => 'fa-utensils',
+                    'show' => true,
+                ],
+                [
+                    'label' => 'Stok FEFO & Opname',
+                    'route' => route('inventory.index'),
+                    'active' => request()->routeIs('inventory.*'),
+                    'icon' => 'fa-boxes-stacked',
+                    'show' => $isWarehouseOrManager,
+                ],
+                [
+                    'label' => 'Belanja Kulakan (PO)',
+                    'route' => route('purchases.index'),
+                    'active' => request()->routeIs('purchases.*'),
+                    'icon' => 'fa-truck-ramp-box',
+                    'show' => $isWarehouseOrManager,
+                ],
+            ], fn (array $item): bool => $item['show'])),
+        ],
+        [
+            'title' => 'Operasional Kasir',
+            'items' => [
+                [
+                    'label' => 'Shift & Rekap Cuan',
+                    'route' => route('shifts.index'),
+                    'active' => request()->routeIs('shifts.*'),
+                    'icon' => 'fa-receipt',
+                ],
+                [
+                    'label' => 'Absen Selfie Tim',
+                    'route' => route('attendance.index'),
+                    'active' => request()->routeIs('attendance.*'),
+                    'icon' => 'fa-camera',
+                ],
+                [
+                    'label' => 'Voucher & Diskonan',
+                    'route' => route('promotions.index'),
+                    'active' => request()->routeIs('promotions.*'),
+                    'icon' => 'fa-tags',
+                ],
+            ],
+        ],
+    ];
+
+    if ($isManager) {
+        $navGroups[] = [
+            'title' => 'Pengaturan Toko',
+            'items' => [
+                [
+                    'label' => 'Daftar Cabang Toko',
+                    'route' => route('outlets.index'),
+                    'active' => request()->routeIs('outlets.*'),
+                    'icon' => 'fa-store',
+                ],
+                [
+                    'label' => 'Kelola Akun Tim',
+                    'route' => route('users.index'),
+                    'active' => request()->routeIs('users.*'),
+                    'icon' => 'fa-user-shield',
+                ],
+                [
+                    'label' => 'Jejak Aktivitas (Audit)',
+                    'route' => route('audit-logs.index'),
+                    'active' => request()->routeIs('audit-logs.*'),
+                    'icon' => 'fa-clock-rotate-left',
+                ],
+            ],
+        ];
+    }
+@endphp
+
+<!-- DESKTOP SIDEBAR: TEMA GALERI ETHAM NUSANTARA (KALIMANTAN TIMUR) -->
+<aside class="hidden lg:flex w-64 xl:w-[272px] bg-[#FFFEFA] border-r border-[#3B683A]/15 flex-col h-screen sticky top-0 shrink-0 z-30 shadow-[4px_0_24px_rgba(31,58,30,0.05)] select-none overflow-hidden">
+
+    <!-- Ornamen Pucuk Rebung / Tenun Samarinda (Top Accent Strip) -->
+    <div class="h-1.5 w-full shrink-0 bg-gradient-to-r from-[#244726] via-[#C8963E] to-[#2F552E]"></div>
+
+    <div class="flex-1 min-h-0 flex flex-col px-3.5 pt-3.5 pb-3 justify-between gap-2.5">
+
+        <!-- Brand Logo & Identity Card -->
+        <div class="shrink-0">
+            <a href="{{ route('dashboard') }}" class="relative overflow-hidden flex items-center gap-3 p-2.5 rounded-2xl bg-gradient-to-br from-[#F3F8F1] via-[#FBF7EB] to-white border border-[#C8963E]/25 shadow-xs group transition-all hover:border-[#C8963E]/50">
+                <!-- Subtle Dayak/Tenun Geometric Watermark -->
+                <svg class="absolute -right-3 -bottom-3 w-16 h-16 text-[#C8963E]/15 pointer-events-none" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+                    <path d="M32 4L42 18L56 28L42 38L32 52L22 38L8 28L22 18Z" />
+                    <circle cx="32" cy="28" r="5" fill="#2F552E" opacity="0.35" />
+                </svg>
+
+                <div class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-[#C8963E]/45 bg-white shadow-xs group-hover:scale-105 transition-transform shrink-0">
                     <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
                 </div>
-                <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-[#1F3A1E] font-black text-base tracking-tight">POSZYA</span>
-                        <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-[#3B683A]/10 text-[#2F552E] border border-[#3B683A]/20">ETHAM</span>
-                    </div>
-                    <span class="text-[10px] font-bold tracking-wide text-slate-400 truncate -mt-0.5">Galeri Etham Nusantara</span>
-                </div>
-            </a>
-        </div>
 
-        <!-- Highlighted Terminal POS Primary Button (Cashier Only) -->
-        @role('cashier')
-        <div class="pt-3.5 pb-2 shrink-0">
-            <a href="{{ route('pos.terminal') }}" class="w-full p-3 rounded-2xl transition-all duration-200 flex items-center justify-between group active:scale-95 {{ request()->routeIs('pos.*') ? 'bg-[#3B683A] text-white shadow-md shadow-[#3B683A]/25' : 'bg-[#3B683A]/10 hover:bg-[#3B683A]/15 text-[#1F3A1E] border border-[#3B683A]/20' }}">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sm transition-transform group-hover:scale-105 {{ request()->routeIs('pos.*') ? 'bg-white/20 text-white' : 'bg-white text-[#3B683A] shadow-xs' }}">
-                        <i class="fa-solid fa-cash-register"></i>
+                <div class="flex flex-col min-w-0 relative z-10">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[#1D3B1D] font-black text-[15px] tracking-tight leading-none">POSZYA</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black tracking-wider bg-[#C8963E]/15 text-[#8A5E14] border border-[#C8963E]/30">ETHAM</span>
                     </div>
-                    <div>
-                        <div class="font-extrabold text-xs">Meja Kasir Sat-Set</div>
-                        <div class="text-[10px] {{ request()->routeIs('pos.*') ? 'text-emerald-100' : 'text-[#3B683A]' }} font-bold">Gas Layani Order (F9)</div>
-                    </div>
+                    <span class="text-[11px] font-bold text-[#2F552E] truncate mt-0.5">Galeri Etham Nusantara</span>
+                    <span class="text-[9px] font-semibold tracking-wide text-[#9A7228] uppercase truncate">Oleh-Oleh Khas Kaltim</span>
                 </div>
-                <span class="w-2 h-2 rounded-full {{ request()->routeIs('pos.*') ? 'bg-white' : 'bg-[#3B683A]' }} animate-pulse"></span>
             </a>
+
+            <!-- Highlighted Terminal POS Primary Button (Cashier Only) -->
+            @role('cashier')
+                <div class="mt-2.5">
+                    <a href="{{ route('pos.terminal') }}" class="w-full p-2.5 rounded-2xl transition-all duration-200 flex items-center justify-between group active:scale-95 {{ request()->routeIs('pos.*') ? 'bg-gradient-to-r from-[#244726] to-[#3B683A] text-white shadow-md shadow-[#244726]/25 ring-1 ring-[#C8963E]/40' : 'bg-[#F4F8F2] hover:bg-[#EAF3E7] text-[#1F3A1E] border border-[#3B683A]/20' }}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs transition-transform group-hover:scale-105 shrink-0 {{ request()->routeIs('pos.*') ? 'bg-white/15 text-[#FDE68A]' : 'bg-white text-[#2F552E] shadow-xs border border-[#C8963E]/25' }}">
+                                <i class="fa-solid fa-cash-register"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-xs truncate">Meja Kasir Sat-Set</div>
+                                <div class="text-[10px] {{ request()->routeIs('pos.*') ? 'text-[#FDE68A]' : 'text-[#3B683A]' }} font-bold truncate">Gas Layani Order (F9)</div>
+                            </div>
+                        </div>
+                        <span class="w-2 h-2 rounded-full shrink-0 {{ request()->routeIs('pos.*') ? 'bg-[#F6D377]' : 'bg-[#3B683A]' }} animate-pulse"></span>
+                    </a>
+                </div>
+            @endrole
         </div>
-        @endrole
 
         <!-- Scrollable Navigation Menu -->
-        <div class="flex-1 overflow-y-auto pr-1 space-y-4 py-2 no-scrollbar">
+        <nav aria-label="Menu Navigasi Utama" class="flex-1 min-h-0 overflow-y-auto sidebar-scroll pr-1 space-y-2.5 pb-1">
+            @foreach ($navGroups as $group)
+                <div>
+                    <div class="flex items-center gap-1.5 px-2 mb-1">
+                        <span class="w-1.5 h-1.5 rotate-45 bg-[#C8963E] rounded-[1px] shrink-0"></span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-[0.11em] text-[#2F552E]/80 truncate">
+                            {{ $group['title'] }}
+                        </span>
+                        <span class="flex-1 h-px bg-gradient-to-r from-[#C8963E]/25 to-transparent"></span>
+                    </div>
 
-            <!-- GROUP 1: PANTAU BISNIS -->
-            <div>
-                <span class="px-3 text-[10px] font-extrabold uppercase tracking-widest text-[#3B683A]/70 block mb-1.5">
-                    Pantau Bisnis
-                </span>
-                <div class="space-y-1">
-                    <a href="{{ route('dashboard') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('dashboard') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('dashboard') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                            <i class="fa-solid fa-chart-pie"></i>
-                        </div>
-                        <span>Cek Cuan & Omzet</span>
-                    </a>
-
-                    @hasanyrole('admin|supervisor')
-                        <a href="{{ route('reports.monthly') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('reports.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('reports.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                                <i class="fa-solid fa-book-open"></i>
-                            </div>
-                            <span>Laporan & Pembukuan</span>
-                        </a>
-                    @endhasanyrole
+                    <div class="space-y-0.5">
+                        @foreach ($group['items'] as $item)
+                            <a
+                                href="{{ $item['route'] }}"
+                                class="group w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[12px] transition-all duration-150 active:scale-[0.98] {{ $item['active'] ? 'bg-gradient-to-r from-[#244726] via-[#2F592F] to-[#3B683A] text-white font-bold shadow-sm shadow-[#244726]/20 ring-1 ring-[#C8963E]/30' : 'text-slate-600 hover:text-[#1D3B1D] hover:bg-[#F3F7F0] font-semibold' }}"
+                            >
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-[26px] h-[26px] rounded-lg flex items-center justify-center text-[11px] transition-colors shrink-0 {{ $item['active'] ? 'bg-white/15 text-[#FDE68A]' : 'bg-[#F2F4EE] text-[#556B54] group-hover:bg-[#3B683A]/12 group-hover:text-[#2F552E]' }}">
+                                        <i class="fa-solid {{ $item['icon'] }}"></i>
+                                    </div>
+                                    <span class="truncate">{!! $item['label'] !!}</span>
+                                </div>
+                                @if ($item['active'])
+                                    <span class="w-1.5 h-1.5 rotate-45 bg-[#F6D377] rounded-[1px] shrink-0 mr-0.5"></span>
+                                @endif
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
-            </div>
+            @endforeach
+        </nav>
 
-            <!-- GROUP 2: KATALOG & GUDANG -->
-            <div>
-                <span class="px-3 text-[10px] font-extrabold uppercase tracking-widest text-[#3B683A]/70 block mb-1.5">
-                    Katalog & Gudang
-                </span>
-                <div class="space-y-1">
-                    <a href="{{ route('products.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('products.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('products.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                            <i class="fa-solid fa-utensils"></i>
-                        </div>
-                        <span>Katalog Menu Jualan</span>
-                    </a>
-
-                    @hasanyrole('admin|supervisor|warehouse')
-                        <a href="{{ route('inventory.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('inventory.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('inventory.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                                <i class="fa-solid fa-boxes-stacked"></i>
-                            </div>
-                            <span>Stok FEFO & Opname</span>
-                        </a>
-
-                        <a href="{{ route('purchases.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('purchases.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('purchases.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                                <i class="fa-solid fa-truck-ramp-box"></i>
-                            </div>
-                            <span>Belanja Kulakan (PO)</span>
-                        </a>
-                    @endhasanyrole
+        <!-- Bottom Section: User Profile & Quick Logout -->
+        <div class="pt-2 border-t border-[#C8963E]/20 shrink-0">
+            <div class="flex items-center justify-between gap-2 p-2 bg-gradient-to-r from-[#F3F8F1] to-[#FCF8EE] rounded-2xl border border-[#C8963E]/25 shadow-2xs">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#244726] to-[#3B683A] text-[#FDE68A] ring-2 ring-[#C8963E]/35 flex items-center justify-center font-black text-xs shadow-xs shrink-0">
+                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-black text-[#1D3B1D] truncate leading-tight">{{ $user->name }}</div>
+                        <span class="inline-flex items-center gap-1 text-[10px] font-bold text-[#8A5E14] leading-tight">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#3B683A]"></span>
+                            {{ $roleDisplay }}
+                        </span>
+                    </div>
                 </div>
+
+                <form method="POST" action="{{ route('logout') }}" class="shrink-0">
+                    @csrf
+                    <button
+                        type="submit"
+                        title="Keluar Akun"
+                        class="w-8 h-8 rounded-xl bg-white/80 hover:bg-rose-50 border border-slate-200/70 hover:border-rose-200 text-slate-400 hover:text-rose-600 flex items-center justify-center transition shadow-2xs"
+                    >
+                        <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                    </button>
+                </form>
             </div>
-
-            <!-- GROUP 3: OPERASIONAL KASIR -->
-            <div>
-                <span class="px-3 text-[10px] font-extrabold uppercase tracking-widest text-[#3B683A]/70 block mb-1.5">
-                    Operasional Kasir
-                </span>
-                <div class="space-y-1">
-                    <a href="{{ route('shifts.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('shifts.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('shifts.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                            <i class="fa-solid fa-receipt"></i>
-                        </div>
-                        <span>Shift & Rekap Cuan</span>
-                    </a>
-
-                    <a href="{{ route('attendance.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('attendance.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('attendance.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                            <i class="fa-solid fa-camera"></i>
-                        </div>
-                        <span>Absen Selfie Tim</span>
-                    </a>
-
-                    <a href="{{ route('promotions.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('promotions.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('promotions.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                            <i class="fa-solid fa-tags"></i>
-                        </div>
-                        <span>Voucher & Diskonan</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- GROUP 4: PENGATURAN TOKO -->
-            @hasanyrole('admin|supervisor')
-            <div>
-                <span class="px-3 text-[10px] font-extrabold uppercase tracking-widest text-[#3B683A]/70 block mb-1.5">
-                    Pengaturan Toko
-                </span>
-                <div class="space-y-1">
-                    @hasanyrole('admin|supervisor')
-                    <a href="{{ route('outlets.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('outlets.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('outlets.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                            <i class="fa-solid fa-store"></i>
-                        </div>
-                        <span>Daftar Cabang Toko</span>
-                    </a>
-                    @endhasanyrole
-
-                    @hasanyrole('admin|supervisor')
-                    <a href="{{ route('users.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('users.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('users.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                            <i class="fa-solid fa-user-shield"></i>
-                        </div>
-                        <span>Kelola Akun Tim</span>
-                    </a>
-                    @endhasanyrole
-
-                    @hasanyrole('admin|supervisor')
-                    <a href="{{ route('audit-logs.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('audit-logs.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('audit-logs.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                            <i class="fa-solid fa-clock-rotate-left"></i>
-                        </div>
-                        <span>Jejak Aktivitas (Audit)</span>
-                    </a>
-                    @endhasanyrole
-                </div>
-            </div>
-            @endhasanyrole
-
         </div>
 
     </div>
-
-    <!-- Bottom Section: User Profile & Quick Logout -->
-    <div class="pt-3 border-t border-[#3B683A]/10 shrink-0">
-        <div class="flex items-center justify-between p-1.5 bg-[#F4F7F4] rounded-2xl border border-[#3B683A]/10">
-            <div class="flex items-center gap-2.5 overflow-hidden pl-0.5">
-                <div class="w-9 h-9 rounded-xl bg-[#3B683A] text-white flex items-center justify-center font-black text-xs shadow-xs shrink-0">
-                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                </div>
-                <div class="overflow-hidden">
-                    <div class="text-xs font-black text-slate-900 truncate">{{ Auth::user()->name }}</div>
-                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-[#2F552E]">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#3B683A]"></span>
-                        {{ Auth::user()->role ?? 'Staff' }}
-                    </span>
-                </div>
-            </div>
-
-            <form method="POST" action="{{ route('logout') }}" class="shrink-0 pr-0.5">
-                @csrf
-                <button type="submit" title="Keluar Akun" class="w-8 h-8 rounded-xl hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center transition">
-                    <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
-                </button>
-            </form>
-        </div>
-    </div>
-
 </aside>
 
 
@@ -204,7 +238,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @click="mobileSidebarOpen = false"
-         class="fixed inset-0 bg-slate-900/30 backdrop-blur-xs"></div>
+         class="fixed inset-0 bg-slate-900/35 backdrop-blur-xs"></div>
 
     <div class="fixed inset-0 flex z-50">
         <div x-show="mobileSidebarOpen"
@@ -214,105 +248,85 @@
              x-transition:leave="transition ease-in-out duration-200 transform"
              x-transition:leave-start="translate-x-0"
              x-transition:leave-end="-translate-x-full"
-             class="relative mr-16 flex w-full max-w-xs flex-1">
+             class="relative mr-14 flex w-full max-w-xs flex-1">
 
-            <div class="w-full bg-white p-5 flex flex-col justify-between h-full shadow-cute-lg">
-                <!-- Mobile Logo & Close Button -->
-                <div>
-                    <div class="flex items-center justify-between pb-4 border-b border-[#3B683A]/10">
-                        <div class="flex items-center space-x-2.5">
-                            <div class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-[#3B683A]/20 shadow-sm shrink-0">
-                                <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
+            <div class="w-full bg-[#FFFEFA] flex flex-col justify-between h-full shadow-cute-lg overflow-hidden">
+                <div class="h-1.5 w-full shrink-0 bg-gradient-to-r from-[#244726] via-[#C8963E] to-[#2F552E]"></div>
+
+                <div class="flex-1 min-h-0 flex flex-col p-4 justify-between gap-3">
+                    <!-- Mobile Logo & Close Button -->
+                    <div class="shrink-0">
+                        <div class="flex items-center justify-between p-2.5 rounded-2xl bg-gradient-to-br from-[#F3F8F1] via-[#FBF7EB] to-white border border-[#C8963E]/25">
+                            <div class="flex items-center space-x-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#C8963E]/40 bg-white shadow-xs shrink-0">
+                                    <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[#1D3B1D] font-black text-sm">POSZYA</span>
+                                        <span class="px-1.5 py-0.5 rounded-md text-[8px] font-black bg-[#C8963E]/15 text-[#8A5E14] border border-[#C8963E]/30">ETHAM</span>
+                                    </div>
+                                    <p class="text-[10px] text-[#2F552E] font-bold truncate">Galeri Etham Nusantara · Kaltim</p>
+                                </div>
                             </div>
-                            <div>
-                                <span class="text-[#1F3A1E] font-black text-base">POSZYA</span>
-                                <p class="text-[10px] text-slate-400 font-bold">Galeri Etham Nusantara</p>
-                            </div>
+                            <button @click="mobileSidebarOpen = false" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 border border-slate-200/70 text-slate-500 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-xmark text-sm"></i>
+                            </button>
                         </div>
-                        <button @click="mobileSidebarOpen = false" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
-                            <i class="fa-solid fa-xmark text-sm"></i>
-                        </button>
-                    </div>
 
-                    <!-- Terminal Highlight Mobile (Cashier Only) -->
-                    @role('cashier')
-                    <div class="py-3">
-                        <a href="{{ route('pos.terminal') }}" class="w-full p-3 rounded-2xl bg-[#3B683A] text-white font-extrabold text-xs shadow-sm flex items-center justify-between">
-                            <span class="flex items-center gap-2"><i class="fa-solid fa-cash-register"></i> Meja Kasir Sat-Set</span>
-                            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-                        </a>
+                        <!-- Terminal Highlight Mobile (Cashier Only) -->
+                        @role('cashier')
+                            <div class="mt-3">
+                                <a href="{{ route('pos.terminal') }}" class="w-full p-2.5 rounded-2xl bg-gradient-to-r from-[#244726] to-[#3B683A] text-white font-extrabold text-xs shadow-sm flex items-center justify-between">
+                                    <span class="flex items-center gap-2"><i class="fa-solid fa-cash-register text-[#FDE68A]"></i> Meja Kasir Sat-Set</span>
+                                    <span class="w-2 h-2 rounded-full bg-[#F6D377] animate-pulse"></span>
+                                </a>
+                            </div>
+                        @endrole
                     </div>
-                    @endrole
 
                     <!-- Mobile Navigation Links -->
-                    <div class="space-y-1 overflow-y-auto max-h-[60vh] pr-1 py-1">
-                        <a href="{{ route('dashboard') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('dashboard') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                            <i class="fa-solid fa-chart-pie mr-2.5 w-4 text-center"></i> Cek Cuan & Omzet
-                        </a>
-                        @hasanyrole('admin|supervisor')
-                            <a href="{{ route('reports.monthly') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('reports.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                                <i class="fa-solid fa-book-open mr-2.5 w-4 text-center"></i> Laporan & Pembukuan
-                            </a>
-                        @endhasanyrole
-                        <a href="{{ route('products.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('products.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                            <i class="fa-solid fa-utensils mr-2.5 w-4 text-center"></i> Katalog Menu Jualan
-                        </a>
-                        @hasanyrole('admin|supervisor|warehouse')
-                            <a href="{{ route('inventory.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('inventory.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                                <i class="fa-solid fa-boxes-stacked mr-2.5 w-4 text-center"></i> Stok FEFO & Opname
-                            </a>
-                            <a href="{{ route('purchases.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('purchases.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                                <i class="fa-solid fa-truck-ramp-box mr-2.5 w-4 text-center"></i> Belanja Kulakan (PO)
-                            </a>
-                        @endhasanyrole
-                        <a href="{{ route('shifts.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('shifts.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                            <i class="fa-solid fa-receipt mr-2.5 w-4 text-center"></i> Shift & Rekap Cuan
-                        </a>
-                        <a href="{{ route('attendance.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('attendance.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                            <i class="fa-solid fa-camera mr-2.5 w-4 text-center"></i> Absen Selfie Tim
-                        </a>
-                        <a href="{{ route('promotions.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('promotions.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                            <i class="fa-solid fa-tags mr-2.5 w-4 text-center"></i> Voucher & Diskonan
-                        </a>
-                        @hasanyrole('admin|supervisor')
-                        <a href="{{ route('outlets.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('outlets.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                            <i class="fa-solid fa-store mr-2.5 w-4 text-center"></i> Daftar Cabang Toko
-                        </a>
-                        @endhasanyrole
-                        @hasanyrole('admin|supervisor')
-                        <a href="{{ route('users.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('users.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                            <i class="fa-solid fa-user-shield mr-2.5 w-4 text-center"></i> Kelola Akun Tim
-                        </a>
-                        @endhasanyrole
-                        @hasanyrole('admin|supervisor')
-                        <a href="{{ route('audit-logs.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('audit-logs.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                            <i class="fa-solid fa-clock-rotate-left mr-2.5 w-4 text-center"></i> Jejak Aktivitas
-                        </a>
-                        @endhasanyrole
-                    </div>
-                </div>
-
-                <!-- Mobile User Bottom -->
-                <div class="pt-4 border-t border-[#3B683A]/10">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-full bg-[#3B683A] text-white flex items-center justify-center font-bold text-xs">
-                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                            </div>
+                    <nav class="flex-1 min-h-0 overflow-y-auto sidebar-scroll pr-1 space-y-3 py-1">
+                        @foreach ($navGroups as $group)
                             <div>
-                                <div class="font-black text-xs text-slate-900">{{ Auth::user()->name }}</div>
-                                <div class="text-[10px] text-[#3B683A] font-bold">{{ Auth::user()->role ?? 'Staff' }}</div>
+                                <div class="flex items-center gap-1.5 px-2 mb-1">
+                                    <span class="w-1.5 h-1.5 rotate-45 bg-[#C8963E] rounded-[1px] shrink-0"></span>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-[0.11em] text-[#2F552E]/80">{{ $group['title'] }}</span>
+                                    <span class="flex-1 h-px bg-gradient-to-r from-[#C8963E]/25 to-transparent"></span>
+                                </div>
+                                <div class="space-y-0.5">
+                                    @foreach ($group['items'] as $item)
+                                        <a href="{{ $item['route'] }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs {{ $item['active'] ? 'bg-gradient-to-r from-[#244726] to-[#3B683A] text-white font-bold shadow-xs' : 'text-slate-700 hover:bg-[#F3F7F0] font-semibold' }}">
+                                            <i class="fa-solid {{ $item['icon'] }} w-4 text-center {{ $item['active'] ? 'text-[#FDE68A]' : 'text-[#3B683A]' }}"></i>
+                                            <span class="truncate">{!! $item['label'] !!}</span>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
+                    </nav>
+
+                    <!-- Mobile User Bottom -->
+                    <div class="pt-3 border-t border-[#C8963E]/20 shrink-0">
+                        <div class="flex items-center justify-between p-2 rounded-2xl bg-gradient-to-r from-[#F3F8F1] to-[#FCF8EE] border border-[#C8963E]/25 mb-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#244726] to-[#3B683A] text-[#FDE68A] ring-2 ring-[#C8963E]/35 flex items-center justify-center font-bold text-xs shrink-0">
+                                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-black text-xs text-[#1D3B1D] truncate">{{ $user->name }}</div>
+                                    <div class="text-[10px] text-[#8A5E14] font-bold">{{ $roleDisplay }}</div>
+                                </div>
                             </div>
                         </div>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="w-full py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar Akun
+                            </button>
+                        </form>
                     </div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="w-full py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar Akun
-                        </button>
-                    </form>
                 </div>
-
             </div>
         </div>
     </div>

@@ -78,19 +78,21 @@
                         <span>Katalog Menu Jualan</span>
                     </a>
 
-                    <a href="{{ route('inventory.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('inventory.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('inventory.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                            <i class="fa-solid fa-boxes-stacked"></i>
-                        </div>
-                        <span>Stok FEFO & Opname</span>
-                    </a>
+                    @hasanyrole('admin|supervisor|warehouse')
+                        <a href="{{ route('inventory.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('inventory.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('inventory.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                                <i class="fa-solid fa-boxes-stacked"></i>
+                            </div>
+                            <span>Stok FEFO & Opname</span>
+                        </a>
 
-                    <a href="{{ route('purchases.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('purchases.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
-                        <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('purchases.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
-                            <i class="fa-solid fa-truck-ramp-box"></i>
-                        </div>
-                        <span>Belanja Kulakan (PO)</span>
-                    </a>
+                        <a href="{{ route('purchases.index') }}" class="group w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-xs transition-all active:scale-95 {{ request()->routeIs('purchases.*') ? 'bg-[#3B683A] text-white font-bold shadow-sm shadow-[#3B683A]/20' : 'text-slate-600 hover:text-[#1F3A1E] hover:bg-[#3B683A]/5 font-semibold' }}">
+                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-colors {{ request()->routeIs('purchases.*') ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-[#3B683A]/10 group-hover:text-[#3B683A]' }}">
+                                <i class="fa-solid fa-truck-ramp-box"></i>
+                            </div>
+                            <span>Belanja Kulakan (PO)</span>
+                        </a>
+                    @endhasanyrole
                 </div>
             </div>
 
@@ -255,12 +257,14 @@
                         <a href="{{ route('products.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('products.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
                             <i class="fa-solid fa-utensils mr-2.5 w-4 text-center"></i> Katalog Menu Jualan
                         </a>
-                        <a href="{{ route('inventory.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('inventory.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                            <i class="fa-solid fa-boxes-stacked mr-2.5 w-4 text-center"></i> Stok FEFO & Opname
-                        </a>
-                        <a href="{{ route('purchases.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('purchases.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
-                            <i class="fa-solid fa-truck-ramp-box mr-2.5 w-4 text-center"></i> Belanja Kulakan (PO)
-                        </a>
+                        @hasanyrole('admin|supervisor|warehouse')
+                            <a href="{{ route('inventory.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('inventory.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                                <i class="fa-solid fa-boxes-stacked mr-2.5 w-4 text-center"></i> Stok FEFO & Opname
+                            </a>
+                            <a href="{{ route('purchases.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('purchases.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
+                                <i class="fa-solid fa-truck-ramp-box mr-2.5 w-4 text-center"></i> Belanja Kulakan (PO)
+                            </a>
+                        @endhasanyrole
                         <a href="{{ route('shifts.index') }}" class="flex items-center px-3.5 py-2.5 rounded-2xl text-xs font-bold {{ request()->routeIs('shifts.*') ? 'bg-[#3B683A] text-white' : 'text-slate-700 hover:bg-[#3B683A]/5' }}">
                             <i class="fa-solid fa-receipt mr-2.5 w-4 text-center"></i> Shift & Rekap Cuan
                         </a>

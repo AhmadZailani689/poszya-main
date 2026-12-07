@@ -213,7 +213,9 @@ class PosEnterpriseTest extends TestCase
         $this->actingAs($this->cashier)->get('/dashboard')
             ->assertDontSee('Kelola Akun Tim')
             ->assertDontSee('Daftar Cabang Toko')
-            ->assertDontSee('Jejak Aktivitas');
+            ->assertDontSee('Jejak Aktivitas')
+            ->assertDontSee('Stok FEFO & Opname', false)
+            ->assertDontSee('Belanja Kulakan (PO)');
 
         $supervisor = User::where('email', 'supervisor@poszya.com')->first();
         $this->actingAs($supervisor)->get('/users')->assertStatus(200);
@@ -222,7 +224,9 @@ class PosEnterpriseTest extends TestCase
         $this->actingAs($supervisor)->get('/dashboard')
             ->assertSee('Kelola Akun Tim')
             ->assertSee('Daftar Cabang Toko')
-            ->assertSee('Jejak Aktivitas');
+            ->assertSee('Jejak Aktivitas')
+            ->assertSee('Stok FEFO & Opname', false)
+            ->assertSee('Belanja Kulakan (PO)');
 
         $admin = User::where('email', 'admin@poszya.com')->first();
         $this->actingAs($admin)->get('/users')->assertStatus(200);

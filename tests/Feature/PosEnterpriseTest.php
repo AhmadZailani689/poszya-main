@@ -993,7 +993,18 @@ class PosEnterpriseTest extends TestCase
             ->get('/purchases/create?product_id='.$sarung->id.'&variant_id='.$sarungV1->id)
             ->assertStatus(200)
             ->assertViewHas('preselectedKey', $sarung->id.'-'.$sarungV1->id)
-            ->assertViewHas('preselectedSupplierId', $sarung->supplier_id);
+            ->assertViewHas('preselectedSupplierId', $sarung->supplier_id)
+            ->assertSee('onSelectSupplier()', false)
+            ->assertSee('filteredCatalogItems', false)
+            ->assertViewHas('catalogItems', function ($items) use ($amplang, $sarung) {
+                $amplangItems = collect($items)->where('supplier_id', $amplang->supplier_id);
+                $sarungItems = collect($items)->where('supplier_id', $sarung->supplier_id);
+
+                return $amplangItems->contains('product_id', $amplang->id)
+                    && ! $amplangItems->contains('product_id', $sarung->id)
+                    && $sarungItems->contains('product_id', $sarung->id)
+                    && ! $sarungItems->contains('product_id', $amplang->id);
+            });
 
         // Submitting multi-variant product without variant_id is rejected to prevent ghost stock
         $this->actingAs($this->supervisor)->post('/purchases', [

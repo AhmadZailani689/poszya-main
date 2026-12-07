@@ -58,7 +58,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Rekanan Supplier *</label>
-                    <select name="supplier_id" x-model="supplierId" required class="cute-input w-full">
+                    <select name="supplier_id" x-model="supplierId" @change="onSelectSupplier()" required class="cute-input w-full">
                         <option value="">-- Pilih Supplier Rekanan --</option>
                         @foreach ($suppliers as $s)
                             <option value="{{ (string) $s->id }}" {{ old('supplier_id', $preselectedSupplierId) == $s->id ? 'selected' : '' }}>
@@ -66,6 +66,10 @@
                             </option>
                         @endforeach
                     </select>
+                    <p x-show="supplierId" x-cloak class="mt-1.5 text-[11px] font-semibold text-teal-700">
+                        <i class="fa-solid fa-filter text-[10px] mr-1"></i>
+                        Menampilkan <span x-text="filteredCatalogItems.length"></span> produk/varian dari supplier terpilih.
+                    </p>
                 </div>
 
                 <div>
@@ -122,8 +126,11 @@
                                     required
                                     class="cute-input w-full py-2 text-xs"
                                 >
-                                    <option value="">-- Pilih Produk / Varian --</option>
-                                    <template x-for="p in catalogItems" :key="p.key">
+                                    <option
+                                        value=""
+                                        x-text="supplierId ? (filteredCatalogItems.length > 0 ? '-- Pilih Produk dari Supplier Ini --' : '-- Belum ada produk terdaftar di supplier ini --') : '-- Pilih Produk / Varian --'"
+                                    ></option>
+                                    <template x-for="p in filteredCatalogItems" :key="p.key">
                                         <option
                                             :value="p.key"
                                             :selected="item.selectedKey === p.key"
@@ -258,8 +265,38 @@
                 supplierId: initialSupplierId,
                 items: initialItems,
 
+                get filteredCatalogItems() {
+                    if (!this.supplierId) {
+                        return this.catalogItems;
+                    }
+
+                    return this.catalogItems.filter(p => String(p.supplier_id || '') === String(this.supplierId));
+                },
+
                 get lowStockItems() {
-                    return this.catalogItems.filter(p => p.is_low_stock);
+                    return this.filteredCatalogItems.filter(p => p.is_low_stock);
+                },
+
+                onSelectSupplier() {
+                    if (!this.supplierId) {
+                        return;
+                    }
+
+                    const validRows = this.items.filter(row => {
+                        if (!row.selectedKey) return false;
+                        const found = this.catalogItems.find(p => p.key === row.selectedKey);
+                        return found && String(found.supplier_id || '') === String(this.supplierId);
+                    });
+
+                    this.items = validRows.length > 0
+                        ? validRows
+                        : [{
+                            selectedKey: '',
+                            product_id: '',
+                            variant_id: null,
+                            qty_ordered: 10,
+                            unit_cost: 0,
+                        }];
                 },
 
                 getSelectedCatalog(item) {
@@ -296,17 +333,23 @@
 
                 fillLowStockItems() {
                     if (this.lowStockItems.length === 0) return;
-                    this.items = this.lowStockItems.map(p => ({
+                    if (!this.supplierId) {
+                        const firstSupplier = this.lowStockItems.find(p => p.supplier_id)?.supplier_id;
+                        if (firstSupplier) {
+                            this.supplierId = String(firstSupplier);
+                        }
+                    }
+
+                    const targetItems = this.lowStockItems;
+                    if (targetItems.length === 0) return;
+
+                    this.items = targetItems.map(p => ({
                         selectedKey: p.key,
                         product_id: p.product_id,
                         variant_id: p.variant_id,
                         qty_ordered: Math.max(10, (Number(p.min_stock || 5) * 2) - Number(p.current_stock || 0)),
                         unit_cost: p.cogs,
                     }));
-                    const firstSupplier = this.lowStockItems.find(p => p.supplier_id)?.supplier_id;
-                    if (!this.supplierId && firstSupplier) {
-                        this.supplierId = String(firstSupplier);
-                    }
                 },
 
                 calculateTotal() {

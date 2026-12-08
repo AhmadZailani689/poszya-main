@@ -53,7 +53,7 @@
                         </div>
                         <div>
                             <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Bongkar & Terima Muatan Barang (Goods Receipt)</h3>
-                            <p class="text-xs text-slate-400 mt-0.5">Cek jumlah fisik yang datang, tentukan kode batch dan kedaluwarsa buat rotasi FEFO.</p>
+                            <p class="text-xs text-slate-400 mt-0.5">Cek jumlah fisik yang datang dan kedaluwarsa buat rotasi FEFO. Nomor batch dibuat otomatis oleh sistem.</p>
                         </div>
                     </div>
                 </div>
@@ -89,8 +89,11 @@
                                     <input type="number" name="items[{{ $idx }}][qty_received]" value="{{ $item->qty_ordered }}" min="1" required class="cute-input py-1.5 font-bold text-xs">
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Nomor Batch (FEFO Batch)</label>
-                                    <input type="text" name="items[{{ $idx }}][batch_number]" placeholder="Contoh: BATCH-A01" class="cute-input py-1.5 font-mono text-xs">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="block text-[10px] font-bold text-slate-600">Nomor Batch (Otomatis)</label>
+                                        <span class="px-1.5 py-0.5 rounded bg-pastel-mint-100 text-pastel-mint-800 text-[9px] font-bold">Auto FEFO</span>
+                                    </div>
+                                    <input type="text" name="items[{{ $idx }}][batch_number]" value="{{ old("items.{$idx}.batch_number", $autoBatchNumbers[$item->id] ?? '') }}" readonly class="cute-input py-1.5 font-mono text-xs bg-slate-100/80 text-slate-700 cursor-default">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-600 mb-1">Tanggal Kedaluwarsa</label>

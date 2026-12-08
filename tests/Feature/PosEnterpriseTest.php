@@ -20,6 +20,7 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class PosEnterpriseTest extends TestCase
@@ -1036,18 +1037,35 @@ class PosEnterpriseTest extends TestCase
         $po = PurchaseOrder::latest('id')->firstOrFail();
         $storeRes->assertRedirect(route('purchases.show', $po->id));
 
-        // Receiving goods updates exact variant stock, creates movement, and shows in PO index/show
+        // Goods receipt page pre-populates automatic batch number so staff doesn't have to type it manually
         $poItem = $po->items()->firstOrFail();
+        $expectedAutoBatch = 'BATCH-'.$po->ordered_at->format('Ymd').'-'.Str::afterLast($po->po_number, '-').'-01';
+        $this->actingAs($this->supervisor)->get('/purchases/'.$po->id)
+            ->assertStatus(200)
+            ->assertViewHas('autoBatchNumbers', function ($batches) use ($poItem, $expectedAutoBatch) {
+                return ($batches[$poItem->id] ?? null) === $expectedAutoBatch;
+            })
+            ->assertSee($expectedAutoBatch);
+
+        // Receiving goods without manual batch_number automatically records generated batch number
         $this->actingAs($this->supervisor)->post('/purchases/'.$po->id.'/receive', [
             'items' => [
                 [
                     'item_id' => $poItem->id,
                     'qty_received' => 15,
-                    'batch_number' => 'BATCH-VAR-01',
+                    'batch_number' => '',
                     'expired_date' => '2027-06-01',
                 ],
             ],
         ])->assertRedirect(route('purchases.show', $po->id));
+
+        $this->assertEquals($expectedAutoBatch, $poItem->fresh()->batch_number);
+        $this->assertDatabaseHas('product_batches', [
+            'product_id' => $amplang->id,
+            'variant_id' => $v1->id,
+            'batch_number' => $expectedAutoBatch,
+            'qty_received' => 15,
+        ]);
 
         $this->assertEquals(17, $stockRowV1->fresh()->stock);
         $this->assertDatabaseHas('inventory_movements', [

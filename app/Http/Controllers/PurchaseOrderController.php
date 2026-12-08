@@ -212,7 +212,12 @@ class PurchaseOrderController extends Controller
             'items.variant',
         ]);
 
-        return view('purchases.show', compact('purchase'));
+        $autoBatchNumbers = [];
+        foreach ($purchase->items->values() as $idx => $item) {
+            $autoBatchNumbers[$item->id] = $this->generateBatchNumber($purchase, $idx + 1);
+        }
+
+        return view('purchases.show', compact('purchase', 'autoBatchNumbers'));
     }
 
     /**
@@ -235,11 +240,12 @@ class PurchaseOrderController extends Controller
         $user = $request->user();
 
         DB::transaction(function () use ($request, $purchase, $user) {
-            foreach ($request->items as $receivedItem) {
+            foreach (array_values($request->items) as $idx => $receivedItem) {
                 $poItem = PurchaseOrderItem::where('purchase_order_id', $purchase->id)
                     ->findOrFail($receivedItem['item_id']);
                 $qty = (int) $receivedItem['qty_received'];
-                $batchNumber = $receivedItem['batch_number'] ?: ('BATCH-'.strtoupper(Str::random(6)));
+                $batchInput = trim((string) ($receivedItem['batch_number'] ?? ''));
+                $batchNumber = $batchInput !== '' ? $batchInput : $this->generateBatchNumber($purchase, $idx + 1);
                 $expiredDate = $receivedItem['expired_date'] ?: null;
 
                 $poItem->update([
@@ -318,5 +324,18 @@ class PurchaseOrderController extends Controller
         });
 
         return redirect()->route('purchases.show', $purchase->id)->with('success', 'Barang berhasil diterima, batch dicatat, dan stok bertambah.');
+    }
+
+    /**
+     * Generate structured automatic batch code based on PO date, number, and item sequence.
+     */
+    private function generateBatchNumber(PurchaseOrder $purchase, int $itemPosition): string
+    {
+        $datePart = ($purchase->ordered_at ?? Carbon::now())->format('Ymd');
+        $poDigits = preg_replace('/[^A-Z0-9]/i', '', Str::afterLast($purchase->po_number, '-'));
+        $poSuffix = $poDigits !== '' ? strtoupper($poDigits) : str_pad((string) $purchase->id, 4, '0', STR_PAD_LEFT);
+        $seqPart = str_pad((string) $itemPosition, 2, '0', STR_PAD_LEFT);
+
+        return "BATCH-{$datePart}-{$poSuffix}-{$seqPart}";
     }
 }

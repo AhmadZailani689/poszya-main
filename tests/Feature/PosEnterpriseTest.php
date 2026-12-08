@@ -1037,15 +1037,16 @@ class PosEnterpriseTest extends TestCase
         $po = PurchaseOrder::latest('id')->firstOrFail();
         $storeRes->assertRedirect(route('purchases.show', $po->id));
 
-        // Goods receipt page pre-populates automatic batch number so staff doesn't have to type it manually
+        // Goods receipt page pre-populates automatic batch number yet remains editable for manual input
         $poItem = $po->items()->firstOrFail();
         $expectedAutoBatch = 'BATCH-'.$po->ordered_at->format('Ymd').'-'.Str::afterLast($po->po_number, '-').'-01';
-        $this->actingAs($this->supervisor)->get('/purchases/'.$po->id)
-            ->assertStatus(200)
+        $showRes = $this->actingAs($this->supervisor)->get('/purchases/'.$po->id);
+        $showRes->assertStatus(200)
             ->assertViewHas('autoBatchNumbers', function ($batches) use ($poItem, $expectedAutoBatch) {
                 return ($batches[$poItem->id] ?? null) === $expectedAutoBatch;
             })
             ->assertSee($expectedAutoBatch);
+        $this->assertStringNotContainsString('readonly', $showRes->getContent());
 
         // Receiving goods without manual batch_number automatically records generated batch number
         $this->actingAs($this->supervisor)->post('/purchases/'.$po->id.'/receive', [
@@ -1089,6 +1090,38 @@ class PosEnterpriseTest extends TestCase
             ->assertSee('17 Pack');
 
         $this->assertTrue(InventoryMovement::where('reference_number', $po->po_number)->exists());
+
+        // Manual custom batch number typed by user is preserved on another PO
+        $this->actingAs($this->supervisor)->post('/purchases', [
+            'supplier_id' => $supplier->id,
+            'items' => [
+                [
+                    'product_id' => $amplang->id,
+                    'variant_id' => $v1->id,
+                    'qty_ordered' => 5,
+                    'unit_cost' => 16000,
+                ],
+            ],
+        ]);
+        $manualPo = PurchaseOrder::latest('id')->firstOrFail();
+        $manualPoItem = $manualPo->items()->firstOrFail();
+        $this->actingAs($this->supervisor)->post('/purchases/'.$manualPo->id.'/receive', [
+            'items' => [
+                [
+                    'item_id' => $manualPoItem->id,
+                    'qty_received' => 5,
+                    'batch_number' => 'MANUAL-BATCH-99',
+                    'expired_date' => '2027-08-01',
+                ],
+            ],
+        ])->assertRedirect(route('purchases.show', $manualPo->id));
+        $this->assertEquals('MANUAL-BATCH-99', $manualPoItem->fresh()->batch_number);
+        $this->assertDatabaseHas('product_batches', [
+            'product_id' => $amplang->id,
+            'variant_id' => $v1->id,
+            'batch_number' => 'MANUAL-BATCH-99',
+            'qty_received' => 5,
+        ]);
     }
 
     public function test_product_supplier_relation_persists_from_catalog(): void

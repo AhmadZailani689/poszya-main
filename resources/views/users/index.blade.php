@@ -4,13 +4,13 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">
-                        Manajemen Karyawan & Otorisasi Peran (RBAC)
+                        Manajemen Karyawan & Otorisasi Peran
                     </h2>
                     <span class="cute-pill bg-pastel-lavender-100 text-pastel-lavender-800 text-[10px]">
                         Staff Toko <i class="fa-solid fa-users ml-1"></i>
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">Kelola hak akses role (Admin, Supervisor, Kasir, Gudang), penetapan cabang, dan 6-digit PIN otorisasi.</p>
+                <p class="text-xs text-slate-400 mt-0.5">Kelola hak akses peran Admin, Supervisor, Kasir, dan Gudang, penetapan cabang, serta 6-digit PIN otorisasi.</p>
             </div>
             <div class="flex items-center gap-2">
                 <a href="{{ route('users.create') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-bold shadow-cute transition-all hover:-translate-y-0.5 flex items-center gap-2">
@@ -29,7 +29,7 @@
                         <tr>
                             <th class="py-3.5 px-5">Nama Karyawan</th>
                             <th class="py-3.5 px-4">Email / Akun</th>
-                            <th class="py-3.5 px-4">Peran (Role)</th>
+                            <th class="py-3.5 px-4">Peran</th>
                             <th class="py-3.5 px-4">Penempatan Cabang</th>
                             <th class="py-3.5 px-4 text-center">PIN Otorisasi</th>
                             <th class="py-3.5 px-4 text-center">Status</th>
@@ -66,7 +66,7 @@
                                     </span>
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    <span class="font-bold text-slate-700">{{ $u->outlet?->name ?? 'Semua Cabang (Global)' }}</span>
+                                    <span class="font-bold text-slate-700">{{ $u->outlet?->name ?? 'Semua Cabang' }}</span>
                                 </td>
                                 <td class="py-3.5 px-4 text-center">
                                     @if ($u->pin_code)

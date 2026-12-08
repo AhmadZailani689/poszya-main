@@ -71,7 +71,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Limit Kasbon (Rp) *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Batas Limit Kredit *</label>
                     <input type="number" name="credit_limit" value="{{ old('credit_limit', $customer->credit_limit) }}" required class="cute-input font-bold text-slate-800">
                 </div>
             </div>

@@ -19,7 +19,7 @@
                     class="px-4 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-black shadow-cute transition flex items-center gap-2 active:scale-95"
                 >
                     <i class="fa-solid fa-file-csv text-sm"></i>
-                    <span>Export Excel (CSV)</span>
+                    <span>Export Excel CSV</span>
                 </a>
                 <button
                     type="button"
@@ -61,7 +61,7 @@
                 <div>
                     <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">Metode Pembayaran</label>
                     <select name="payment_method" class="w-full py-2.5 px-4 border border-slate-200/80 rounded-full text-xs font-bold focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs">
-                        <option value="all">Semua Metode (Cash, QRIS, dll)</option>
+                        <option value="all">Semua Metode Pembayaran</option>
                         @foreach ($paymentMethodsMeta as $key => $meta)
                             <option value="{{ $key }}" {{ $filters['payment_method'] === $key ? 'selected' : '' }}>{{ $meta['label'] }}</option>
                         @endforeach
@@ -71,7 +71,7 @@
                 <div>
                     <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">Status Transaksi</label>
                     <select name="status" class="w-full py-2.5 px-4 border border-slate-200/80 rounded-full text-xs font-bold focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs">
-                        <option value="paid" {{ $filters['status'] === 'paid' ? 'selected' : '' }}>Lunas (Pembukuan Sah)</option>
+                        <option value="paid" {{ $filters['status'] === 'paid' ? 'selected' : '' }}>Lunas · Pembukuan Sah</option>
                         <option value="void" {{ $filters['status'] === 'void' ? 'selected' : '' }}>Void / Dibatalkan</option>
                         <option value="all" {{ $filters['status'] === 'all' ? 'selected' : '' }}>Semua Status</option>
                     </select>
@@ -130,7 +130,7 @@
 
             <div class="cute-card p-5 bg-white">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Belanja Kulakan (PO)</span>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Belanja Kulakan</span>
                     <div class="w-8 h-8 rounded-2xl bg-pastel-coral-100 text-pastel-coral-800 flex items-center justify-center text-xs">
                         <i class="fa-solid fa-truck-ramp-box"></i>
                     </div>
@@ -180,7 +180,7 @@
                                 </div>
                                 <div class="text-right">
                                     <span class="text-xs font-black text-slate-900">Rp {{ number_format($pm['amount'], 0, ',', '.') }}</span>
-                                    <span class="text-[10px] text-slate-400 font-bold ml-1">({{ $pm['percentage'] }}%)</span>
+                                    <span class="text-[10px] text-slate-400 font-bold ml-1">· {{ $pm['percentage'] }}%</span>
                                 </div>
                             </div>
                             <div class="w-full h-1.5 bg-slate-200/70 rounded-full overflow-hidden">
@@ -195,8 +195,8 @@
             <div class="lg:col-span-7 cute-card overflow-hidden flex flex-col">
                 <div class="p-5 border-b border-slate-100 flex items-center justify-between">
                     <div>
-                        <h3 class="text-sm font-black text-slate-900">Rekap Buku Kas Harian ({{ $filters['start']->translatedFormat('F Y') }})</h3>
-                        <p class="text-[11px] text-slate-400">Ringkasan pemasukan harian dipisahkan antara Tunai (Cash), QRIS, dan metode lainnya.</p>
+                        <h3 class="text-sm font-black text-slate-900">Rekap Buku Kas Harian · {{ $filters['start']->translatedFormat('F Y') }}</h3>
+                        <p class="text-[11px] text-slate-400">Ringkasan pemasukan harian dipisahkan antara Tunai, QRIS, dan metode lainnya.</p>
                     </div>
                 </div>
                 <div class="overflow-x-auto flex-1">
@@ -238,8 +238,8 @@
         <div class="cute-card overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                    <h3 class="text-sm font-black text-slate-900">Buku Besar Transaksi Barang & Pembayaran ({{ $filters['start']->translatedFormat('F Y') }})</h3>
-                    <p class="text-[11px] text-slate-400">Ringkasan lengkap transaksi, rincian barang terjual, modal HPP, laba kotor, serta metode pembayaran (Cash, QRIS, EDC, Transfer) dalam satu tabel.</p>
+                    <h3 class="text-sm font-black text-slate-900">Buku Besar Transaksi Barang & Pembayaran · {{ $filters['start']->translatedFormat('F Y') }}</h3>
+                    <p class="text-[11px] text-slate-400">Ringkasan lengkap transaksi, rincian barang terjual, modal HPP, laba kotor, serta metode pembayaran Cash, QRIS, EDC, dan Transfer dalam satu tabel.</p>
                 </div>
                 <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-900 text-[10px] font-bold shrink-0">
                     {{ $summary['transaction_count'] }} Transaksi · {{ $summary['total_items_sold'] }} Barang Terjual
@@ -352,7 +352,7 @@
                     @if ($orders->count() > 0)
                         <tfoot class="bg-slate-50/90 border-t-2 border-slate-200 font-black text-xs text-slate-900">
                             <tr>
-                                <td class="py-3.5 px-4" colspan="2">Total Rekap Lunas ({{ $summary['transaction_count'] }} transaksi · {{ $summary['total_items_sold'] }} barang)</td>
+                                <td class="py-3.5 px-4" colspan="2">Total Rekap Lunas — {{ $summary['transaction_count'] }} transaksi · {{ $summary['total_items_sold'] }} barang</td>
                                 <td class="py-3.5 px-4" colspan="2"></td>
                                 <td class="py-3.5 px-4 text-right whitespace-nowrap">
                                     <div class="text-[10px] font-bold text-slate-500">HPP: Rp {{ number_format($summary['total_cogs'], 0, ',', '.') }}</div>

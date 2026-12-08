@@ -14,7 +14,7 @@
                             Update Akun <i class="fa-solid fa-user-pen ml-1"></i>
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400 mt-0.5">Perbarui peran akses (RBAC), penempatan outlet cabang, atau reset PIN otorisasi.</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Perbarui peran akses staf, penempatan outlet cabang, atau reset PIN otorisasi.</p>
                 </div>
             </div>
         </div>
@@ -57,7 +57,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Password Baru (Kosongkan bila tetap)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Password Baru · Opsional</label>
                     <input type="password" name="password" class="cute-input">
                 </div>
 
@@ -80,7 +80,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Penempatan Cabang</label>
                     <select name="outlet_id" class="cute-input">
-                        <option value="">Semua Cabang (Global)</option>
+                        <option value="">Semua Cabang</option>
                         @foreach ($outlets as $o)
                             <option value="{{ $o->id }}" {{ $user->outlet_id == $o->id ? 'selected' : '' }}>{{ $o->name }}</option>
                         @endforeach

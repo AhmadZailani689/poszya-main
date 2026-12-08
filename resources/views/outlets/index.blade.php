@@ -4,13 +4,13 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">
-                        Manajemen Cabang (Multi-Outlet)
+                        Manajemen Cabang Toko
                     </h2>
                     <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-800 text-[10px]">
                         Cabang Toko <i class="fa-solid fa-store ml-1"></i>
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">Pengaturan profil cabang, pajak PPN/PB1, service charge, dan printer thermal (58mm/80mm).</p>
+                <p class="text-xs text-slate-400 mt-0.5">Pengaturan profil cabang, pajak PPN/PB1, biaya layanan, dan printer thermal 58mm atau 80mm.</p>
             </div>
             <div class="flex items-center gap-2">
                 <a href="{{ route('outlets.create') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-bold shadow-cute transition-all hover:-translate-y-0.5 flex items-center gap-2">

@@ -10,7 +10,7 @@
                         Loyalty & Kasbon <i class="fa-solid fa-gift ml-1"></i>
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">Tingkatan member (Tiering), akumulasi poin loyalty belanja, dan kontrol limit piutang kasbon.</p>
+                <p class="text-xs text-slate-400 mt-0.5">Tingkatan member, akumulasi poin loyalty belanja, dan kontrol limit pelanggan.</p>
             </div>
             <div class="flex items-center gap-2">
                 <a href="{{ route('customers.create') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-bold shadow-cute transition-all hover:-translate-y-0.5 flex items-center gap-2">
@@ -64,7 +64,7 @@
                     <thead class="bg-slate-50/70 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
                         <tr>
                             <th class="py-3.5 px-5">Nama Pelanggan</th>
-                            <th class="py-3.5 px-4">Kontak (HP / Email)</th>
+                            <th class="py-3.5 px-4">Kontak</th>
                             <th class="py-3.5 px-4 text-center">Tier Member</th>
                             <th class="py-3.5 px-4 text-center">Poin Loyalty</th>
                             <th class="py-3.5 px-4 text-right">Saldo Kasbon</th>
@@ -161,7 +161,7 @@
                 <form :action="`/customers/${activeCustomer?.id}/settle-credit`" method="POST" class="space-y-4">
                     @csrf
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Nominal yang Dibayarkan (Rp)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Nominal yang Dibayarkan</label>
                         <input type="number" name="amount" x-model="settleAmount" required min="1" class="w-full text-lg font-black px-4 py-3 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs">
                     </div>
 

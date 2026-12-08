@@ -66,15 +66,15 @@
     @endphp
 
     <div class="flex small">
-        <span>(+) Total Jual Tunai</span>
+        <span>Total Jual Tunai</span>
         <span>Rp {{ number_format($cashSales, 0, ',', '.') }}</span>
     </div>
     <div class="flex small">
-        <span>(+) Kas Masuk (Paid-In)</span>
+        <span>Kas Masuk</span>
         <span>Rp {{ number_format($paidIn, 0, ',', '.') }}</span>
     </div>
     <div class="flex small">
-        <span>(-) Kas Keluar (Paid-Out)</span>
+        <span>Kas Keluar</span>
         <span>Rp {{ number_format($paidOut, 0, ',', '.') }}</span>
     </div>
 
@@ -91,7 +91,7 @@
     </div>
 
     <div class="flex font-bold" style="margin-top: 4px;">
-        <span>SELISIH (VARIANCE):</span>
+        <span>SELISIH KAS:</span>
         <span>{{ $shift->variance !== null ? ($shift->variance > 0 ? '+' : '') . 'Rp ' . number_format($shift->variance, 0, ',', '.') : '-' }}</span>
     </div>
 
@@ -104,7 +104,7 @@
     @endphp
     @foreach ($byMethod as $m => $ords)
         <div class="flex small">
-            <span class="uppercase">{{ $m }} ({{ $ords->count() }} trx)</span>
+            <span class="uppercase">{{ $m }} · {{ $ords->count() }} trx</span>
             <span>Rp {{ number_format($ords->sum('total'), 0, ',', '.') }}</span>
         </div>
     @endforeach
@@ -124,8 +124,8 @@
     <div class="text-center small" style="margin-top: 8px;">Tanda Tangan Kasir & Supervisor</div>
     <br><br>
     <div class="flex small" style="padding: 0 10px;">
-        <span>( {{ $shift->user->name }} )</span>
-        <span>( Supervisor )</span>
+        <span>{{ $shift->user->name }}</span>
+        <span>Supervisor</span>
     </div>
 
 </body>

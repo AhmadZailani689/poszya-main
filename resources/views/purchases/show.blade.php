@@ -52,7 +52,7 @@
                             <i class="fa-solid fa-boxes-packing"></i>
                         </div>
                         <div>
-                            <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Bongkar & Terima Muatan Barang (Goods Receipt)</h3>
+                            <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Bongkar & Terima Muatan Barang</h3>
                             <p class="text-xs text-slate-400 mt-0.5">Cek jumlah fisik dan kedaluwarsa untuk rotasi FEFO. Nomor batch otomatis terisi dan tetap bisa diubah manual.</p>
                         </div>
                     </div>
@@ -90,7 +90,7 @@
                                 </div>
                                 <div>
                                     <div class="flex items-center justify-between mb-1">
-                                        <label class="block text-[10px] font-bold text-slate-600">Nomor Batch (Auto / Manual)</label>
+                                        <label class="block text-[10px] font-bold text-slate-600">Nomor Batch</label>
                                         <span class="px-1.5 py-0.5 rounded bg-pastel-mint-100 text-pastel-mint-800 text-[9px] font-bold">Auto · Bisa Edit</span>
                                     </div>
                                     <input

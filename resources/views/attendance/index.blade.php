@@ -68,7 +68,7 @@
                             <input type="hidden" name="longitude" x-model="lng">
 
                             <div class="mb-3">
-                                <input type="text" name="notes" placeholder="Catatan shift masuk (opsional)" class="w-full text-xs px-4 py-2.5 border border-slate-200 rounded-full focus:ring-4 focus:ring-pastel-mint-100">
+                                <input type="text" name="notes" placeholder="Catatan shift masuk · opsional" class="w-full text-xs px-4 py-2.5 border border-slate-200 rounded-full focus:ring-4 focus:ring-pastel-mint-100">
                             </div>
 
                             <button type="submit" class="w-full py-3.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">
@@ -85,7 +85,7 @@
                             <input type="hidden" name="longitude" x-model="lng">
 
                             <div class="mb-3">
-                                <input type="text" name="notes" placeholder="Catatan shift pulang (opsional)" class="w-full text-xs px-4 py-2.5 border border-slate-200 rounded-full focus:ring-4 focus:ring-pastel-coral-100">
+                                <input type="text" name="notes" placeholder="Catatan shift pulang · opsional" class="w-full text-xs px-4 py-2.5 border border-slate-200 rounded-full focus:ring-4 focus:ring-pastel-coral-100">
                             </div>
 
                             <button type="submit" class="w-full py-3.5 bg-pastel-coral-500 hover:bg-pastel-coral-600 text-white rounded-full text-xs font-black shadow-cute transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2">

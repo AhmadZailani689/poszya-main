@@ -73,12 +73,12 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Pajak PPN (%) *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Persentase Pajak PPN *</label>
                         <input type="number" step="0.01" name="tax_percentage" value="{{ old('tax_percentage', $outlet->tax_percentage) }}" required class="cute-input font-bold">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Service Charge (%) *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Persentase Biaya Layanan *</label>
                         <input type="number" step="0.01" name="service_charge_percentage" value="{{ old('service_charge_percentage', $outlet->service_charge_percentage) }}" required class="cute-input font-bold">
                     </div>
 
@@ -112,12 +112,12 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Header Struk (Teks Atas)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Header Struk Atas</label>
                         <textarea name="receipt_header" rows="2" class="cute-input font-mono text-xs">{{ old('receipt_header', $outlet->receipt_header) }}</textarea>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Footer Struk (Teks Bawah)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Footer Struk Bawah</label>
                         <textarea name="receipt_footer" rows="2" class="cute-input font-mono text-xs">{{ old('receipt_footer', $outlet->receipt_footer) }}</textarea>
                     </div>
                 </div>
@@ -126,7 +126,7 @@
                     <label class="flex items-center cursor-pointer">
                         <input type="checkbox" name="is_active" value="1" {{ $outlet->is_active ? 'checked' : '' }} class="sr-only peer">
                         <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pastel-mint-500"></div>
-                        <span class="ml-2.5 text-xs font-extrabold text-slate-800">Cabang Beroperasi (Aktif Jualan)</span>
+                        <span class="ml-2.5 text-xs font-extrabold text-slate-800">Cabang Aktif Beroperasi</span>
                     </label>
                 </div>
             </div>

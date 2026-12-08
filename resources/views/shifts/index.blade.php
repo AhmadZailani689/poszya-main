@@ -4,13 +4,13 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">
-                        Riwayat Shift & Rekonsiliasi Kas (Z-Report)
+                        Riwayat Shift & Rekonsiliasi Kas
                     </h2>
                     <span class="cute-pill bg-pastel-butter-100 text-pastel-butter-800 text-[10px]">
                         Laci Kasir <i class="fa-solid fa-cash-register ml-1"></i>
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">Pemantauan siklus kasir, opening float, ekspektasi kas sistem, dan selisih (variance).</p>
+                <p class="text-xs text-slate-400 mt-0.5">Pemantauan siklus kasir, modal awal kas, ekspektasi kas sistem, dan selisih kas.</p>
             </div>
             @role('cashier')
                 <div class="flex items-center gap-2">
@@ -36,7 +36,7 @@
                             <th class="py-3.5 px-4 text-right">Modal Awal</th>
                             <th class="py-3.5 px-4 text-right">Fisik Dihitung</th>
                             <th class="py-3.5 px-4 text-right">Ekspektasi Kas</th>
-                            <th class="py-3.5 px-4 text-center">Selisih (Variance)</th>
+                            <th class="py-3.5 px-4 text-center">Selisih Kas</th>
                             <th class="py-3.5 px-4 text-center">Status</th>
                             <th class="py-3.5 px-5 text-right">Aksi</th>
                         </tr>
@@ -68,7 +68,7 @@
                                 <td class="py-3.5 px-4 text-center">
                                     @if ($s->status === 'closed')
                                         @if ($var == 0)
-                                            <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-800 text-[10px]">Sesuai (0)</span>
+                                            <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-800 text-[10px]">Sesuai</span>
                                         @elseif ($var > 0)
                                             <span class="cute-pill bg-pastel-sky-100 text-pastel-sky-800 text-[10px]">+Rp {{ number_format($var, 0, ',', '.') }}</span>
                                         @else

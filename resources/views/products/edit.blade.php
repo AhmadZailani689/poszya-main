@@ -72,7 +72,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Satuan (UoM)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Satuan Produk</label>
                         <select name="unit" class="cute-input">
                             @foreach ($units as $u)
                                 <option value="{{ $u }}" {{ old('unit', $product->unit ?? 'Pcs') == $u ? 'selected' : '' }}>{{ $u }}</option>
@@ -94,7 +94,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Modal HPP (COGS) *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Modal HPP *</label>
                         <input type="number" name="cogs" value="{{ old('cogs', $product->cogs) }}" required class="cute-input font-bold">
                     </div>
 
@@ -104,7 +104,7 @@
                     </div>
 
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Produk (Opsional)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Produk · Opsional</label>
                         <div class="flex items-center gap-4 p-4 rounded-2xl bg-slate-50/70 border border-dashed border-slate-200">
                             <div class="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
                                 <template x-if="previewUrl && !removeImage">
@@ -123,7 +123,7 @@
                                     class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-pastel-mint-100 file:text-pastel-mint-900 hover:file:bg-pastel-mint-200 cursor-pointer"
                                 >
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <p class="text-[11px] text-slate-400">Format JPG, PNG, atau WEBP (maks. 2 MB).</p>
+                                    <p class="text-[11px] text-slate-400">Format JPG, PNG, atau WEBP maks. 2 MB.</p>
                                     @if ($product->image)
                                         <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-600 cursor-pointer">
                                             <input type="checkbox" name="remove_image" value="1" x-model="removeImage" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
@@ -174,7 +174,7 @@
                                     <input type="number" name="variants[{{ $idx }}][cogs]" value="{{ old("variants.{$idx}.cogs", $variant->cogs) }}" min="0" class="cute-input py-1.5 text-xs">
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Harga Tambahan (+)</label>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Harga Tambahan</label>
                                     <input type="number" name="variants[{{ $idx }}][additional_price]" value="{{ old("variants.{$idx}.additional_price", $variant->additional_price) }}" min="0" required class="cute-input py-1.5 text-xs">
                                 </div>
                                 <div class="flex items-center justify-between sm:justify-end gap-2 pb-1">

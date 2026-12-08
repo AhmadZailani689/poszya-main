@@ -49,7 +49,7 @@
             </div>
 
             <div class="cute-card p-5">
-                <span class="text-[10px] text-pastel-sky-800 font-black uppercase tracking-wider block">Non-Tunai (QRIS/EDC)</span>
+                <span class="text-[10px] text-pastel-sky-800 font-black uppercase tracking-wider block">Non-Tunai QRIS / EDC</span>
                 @php
                     $nonCashSales = (float) $shift->orders->where('payment_status', 'paid')->where('payment_method', '!=', 'cash')->sum('total');
                 @endphp
@@ -58,7 +58,7 @@
             </div>
 
             <div class="cute-card p-5">
-                <span class="text-[10px] font-black uppercase tracking-wider block {{ $shift->variance < 0 ? 'text-pastel-coral-800' : 'text-slate-400' }}">Selisih (Variance)</span>
+                <span class="text-[10px] font-black uppercase tracking-wider block {{ $shift->variance < 0 ? 'text-pastel-coral-800' : 'text-slate-400' }}">Selisih Kas</span>
                 <div class="text-lg font-black mt-1 {{ $shift->variance < 0 ? 'text-pastel-coral-800' : ($shift->variance > 0 ? 'text-pastel-sky-800' : 'text-slate-900') }}">
                     {{ $shift->variance !== null ? ($shift->variance > 0 ? '+' : '') . 'Rp ' . number_format($shift->variance, 0, ',', '.') : 'Shift Berjalan' }}
                 </div>
@@ -70,7 +70,7 @@
         <div class="cute-card overflow-hidden">
             <div class="p-4 bg-slate-50/70 border-b border-slate-100 text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
                 <i class="fa-solid fa-money-bill-transfer text-pastel-peach-600"></i>
-                <span>Mutasi Kas Laci Kasir (Paid-In / Paid-Out)</span>
+                <span>Mutasi Kas Laci Kasir</span>
             </div>
             <div class="divide-y divide-slate-100 text-xs font-medium">
                 @forelse ($shift->getCashTransactionsList() as $ctx)
@@ -95,7 +95,7 @@
         <div class="cute-card overflow-hidden">
             <div class="p-4 bg-slate-50/70 border-b border-slate-100 text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
                 <i class="fa-solid fa-receipt text-pastel-mint-600"></i>
-                <span>Daftar Penjualan Shift Ini ({{ $shift->orders->count() }} Transaksi)</span>
+                <span>Daftar Penjualan Shift Ini · {{ $shift->orders->count() }} Transaksi</span>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">

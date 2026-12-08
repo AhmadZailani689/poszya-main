@@ -10,7 +10,7 @@
                         Diskon Kasir <i class="fa-solid fa-tags ml-1"></i>
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">Kelola diskon bertingkat, kode voucher belanja kasir, dan penawaran waktu tertentu (Happy Hour).</p>
+                <p class="text-xs text-slate-400 mt-0.5">Kelola diskon bertingkat, kode voucher belanja kasir, dan penawaran waktu tertentu.</p>
             </div>
             @hasanyrole('admin|supervisor')
                 <div class="flex items-center gap-2">
@@ -61,7 +61,7 @@
                                     @if (in_array($promo->type, ['discount_percent', 'happy_hour']))
                                         {{ $promo->discount_value }}%
                                         @if ($promo->max_discount)
-                                            <span class="text-[10px] text-slate-400 block font-normal">(Maks Rp {{ number_format($promo->max_discount, 0, ',', '.') }})</span>
+                                            <span class="text-[10px] text-slate-400 block font-normal">Maks. Rp {{ number_format($promo->max_discount, 0, ',', '.') }}</span>
                                         @endif
                                     @elseif ($promo->type === 'buy_x_get_y')
                                         Beli {{ $promo->buy_qty ?? 1 }} Gratis {{ $promo->free_qty ?? 1 }}

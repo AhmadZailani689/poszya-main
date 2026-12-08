@@ -38,7 +38,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Kode Voucher (Klaim Kasir)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Kode Voucher Kasir</label>
                     <div class="relative">
                         <input type="text" name="code" value="{{ old('code') }}" placeholder="Contoh: PROMOSATSET" class="cute-input font-mono font-bold uppercase pl-9">
                         <i class="fa-solid fa-ticket text-slate-400 absolute left-3.5 top-3.5 text-xs"></i>
@@ -48,9 +48,9 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Tipe Promosi *</label>
                     <select name="type" required class="cute-input">
-                        <option value="discount_percent">Diskon Persentase (%)</option>
-                        <option value="discount_fixed">Potongan Tetap (Rp)</option>
-                        <option value="buy_x_get_y">Beli X Gratis Y (Buy X Get Y)</option>
+                        <option value="discount_percent">Diskon Persentase</option>
+                        <option value="discount_fixed">Potongan Nominal Tetap</option>
+                        <option value="buy_x_get_y">Beli X Gratis Y</option>
                         <option value="happy_hour">Diskon Happy Hour</option>
                     </select>
                 </div>
@@ -58,17 +58,17 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Nilai Diskon (% / Rp) *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Nilai Diskon *</label>
                     <input type="number" name="discount_value" value="{{ old('discount_value', 10) }}" required class="cute-input font-black text-pastel-coral-900 bg-pastel-coral-50/40">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Maks. Diskon (Rp)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Maksimal Diskon</label>
                     <input type="number" name="max_discount" value="{{ old('max_discount') }}" placeholder="Kosongkan jika bebas" class="cute-input">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Min. Belanja (Rp) *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Minimal Belanja *</label>
                     <input type="number" name="min_purchase" value="{{ old('min_purchase', 0) }}" required class="cute-input">
                 </div>
             </div>
@@ -77,7 +77,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Berlaku di Cabang</label>
                     <select name="outlet_id" class="cute-input">
-                        <option value="">Semua Cabang Toko (Global)</option>
+                        <option value="">Semua Cabang Toko</option>
                         @foreach ($outlets as $o)
                             <option value="{{ $o->id }}">{{ $o->name }}</option>
                         @endforeach

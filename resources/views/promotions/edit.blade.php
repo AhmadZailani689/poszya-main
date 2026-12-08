@@ -39,7 +39,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Kode Voucher (Klaim Kasir)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Kode Voucher Kasir</label>
                     <div class="relative">
                         <input type="text" name="code" value="{{ old('code', $promotion->code) }}" class="cute-input font-mono font-bold uppercase pl-9">
                         <i class="fa-solid fa-ticket text-slate-400 absolute left-3.5 top-3.5 text-xs"></i>
@@ -49,9 +49,9 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Tipe Promosi *</label>
                     <select name="type" required class="cute-input">
-                        <option value="discount_percent" {{ $promotion->type === 'discount_percent' ? 'selected' : '' }}>Diskon Persentase (%)</option>
-                        <option value="discount_fixed" {{ $promotion->type === 'discount_fixed' ? 'selected' : '' }}>Potongan Nominal Tetap (Rp)</option>
-                        <option value="buy_x_get_y" {{ $promotion->type === 'buy_x_get_y' ? 'selected' : '' }}>Beli X Gratis Y (Buy X Get Y)</option>
+                        <option value="discount_percent" {{ $promotion->type === 'discount_percent' ? 'selected' : '' }}>Diskon Persentase</option>
+                        <option value="discount_fixed" {{ $promotion->type === 'discount_fixed' ? 'selected' : '' }}>Potongan Nominal Tetap</option>
+                        <option value="buy_x_get_y" {{ $promotion->type === 'buy_x_get_y' ? 'selected' : '' }}>Beli X Gratis Y</option>
                         <option value="happy_hour" {{ $promotion->type === 'happy_hour' ? 'selected' : '' }}>Diskon Happy Hour</option>
                     </select>
                 </div>
@@ -64,12 +64,12 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Maks. Diskon (Rp)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Maksimal Diskon</label>
                     <input type="number" name="max_discount" value="{{ old('max_discount', $promotion->max_discount) }}" class="cute-input">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Min. Belanja (Rp) *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Minimal Belanja *</label>
                     <input type="number" name="min_purchase" value="{{ old('min_purchase', $promotion->min_purchase) }}" required class="cute-input">
                 </div>
             </div>

@@ -75,7 +75,7 @@
                 <select x-model="selectedKey" required class="cute-input w-full">
                     <option value="">-- Pilih Produk / Varian --</option>
                     <template x-for="item in items" :key="item.key">
-                        <option :value="item.key" x-text="item.label + ' (Stok: ' + item.stock + ')'"></option>
+                        <option :value="item.key" x-text="item.label + ' · Stok: ' + item.stock"></option>
                     </template>
                 </select>
             </div>
@@ -83,16 +83,16 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Tipe Penyesuaian *</label>
                 <select name="type" x-model="type" required class="cute-input w-full">
-                    <option value="adjustment_add">Tambah Stok Manual (Ditemukan saat Stok Opname)</option>
-                    <option value="adjustment_sub">Kurangi Stok Manual (Selisih Kurang Stok)</option>
-                    <option value="write_off_expired">Write-Off Barang Kedaluwarsa (Expired)</option>
-                    <option value="write_off_damaged">Write-Off Barang Rusak / Pecah (Damaged)</option>
+                    <option value="adjustment_add">Tambah Stok Manual · Ditemukan saat Stok Opname</option>
+                    <option value="adjustment_sub">Kurangi Stok Manual · Selisih Kurang Stok</option>
+                    <option value="write_off_expired">Write-Off Barang Kedaluwarsa</option>
+                    <option value="write_off_damaged">Write-Off Barang Rusak / Pecah</option>
                 </select>
             </div>
 
             <div>
                 <div class="flex items-center justify-between mb-1.5">
-                    <label class="block text-xs font-bold text-slate-700">Jumlah Kuantitas (Qty) *</label>
+                    <label class="block text-xs font-bold text-slate-700">Jumlah Kuantitas *</label>
                     <template x-if="isDeduction && selectedItem">
                         <span class="text-[11px] font-bold text-slate-400">
                             Maks. penarikan: <strong class="text-slate-700" x-text="availableStock"></strong>

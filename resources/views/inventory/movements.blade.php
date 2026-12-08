@@ -34,12 +34,12 @@
 
                 <select name="type" class="cute-input w-52 py-2 text-xs">
                     <option value="">Semua Tipe Alur</option>
-                    <option value="out_sale" {{ request('type') == 'out_sale' ? 'selected' : '' }}>Penjualan Kasir (out_sale)</option>
-                    <option value="in_purchase" {{ request('type') == 'in_purchase' ? 'selected' : '' }}>Penerimaan PO (in_purchase)</option>
-                    <option value="adjustment" {{ request('type') == 'adjustment' ? 'selected' : '' }}>Penyesuaian (adjustment)</option>
-                    <option value="write_off_expired" {{ request('type') == 'write_off_expired' ? 'selected' : '' }}>Kedaluwarsa (write_off_expired)</option>
-                    <option value="write_off_damaged" {{ request('type') == 'write_off_damaged' ? 'selected' : '' }}>Barang Rusak (write_off_damaged)</option>
-                    <option value="refund_in" {{ request('type') == 'refund_in' ? 'selected' : '' }}>Pembalian Void/Refund</option>
+                    <option value="out_sale" {{ request('type') == 'out_sale' ? 'selected' : '' }}>Penjualan Kasir</option>
+                    <option value="in_purchase" {{ request('type') == 'in_purchase' ? 'selected' : '' }}>Penerimaan Kulakan</option>
+                    <option value="adjustment" {{ request('type') == 'adjustment' ? 'selected' : '' }}>Penyesuaian Stok</option>
+                    <option value="write_off_expired" {{ request('type') == 'write_off_expired' ? 'selected' : '' }}>Barang Kedaluwarsa</option>
+                    <option value="write_off_damaged" {{ request('type') == 'write_off_damaged' ? 'selected' : '' }}>Barang Rusak</option>
+                    <option value="refund_in" {{ request('type') == 'refund_in' ? 'selected' : '' }}>Pembatalan / Refund</option>
                 </select>
 
                 <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-bold shadow-cute transition">

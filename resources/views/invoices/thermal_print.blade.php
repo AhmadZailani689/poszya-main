@@ -61,7 +61,7 @@
 
     @foreach ($order->items as $item)
         <div class="mb-1">
-            <div class="font-bold">{{ $item->product->name }}{{ $item->variant ? ' (' . $item->variant->name . ')' : '' }}</div>
+            <div class="font-bold">{{ $item->product->name }}{{ $item->variant ? ' — ' . $item->variant->name : '' }}</div>
             <div class="flex small">
                 <span>{{ $item->qty }} x {{ number_format($item->unit_price, 0, ',', '.') }}</span>
                 <span>{{ number_format($item->total_price, 0, ',', '.') }}</span>

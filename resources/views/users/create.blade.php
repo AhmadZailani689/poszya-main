@@ -14,7 +14,7 @@
                             Tim Kasir <i class="fa-solid fa-user-plus ml-1"></i>
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400 mt-0.5">Daftarkan akun staf baru, atur role (Kasir/Supervisor/Admin), cabang, dan PIN otorisasi.</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Daftarkan akun staf baru, atur peran Kasir, Supervisor, atau Admin, cabang, dan PIN otorisasi.</p>
                 </div>
             </div>
         </div>
@@ -79,7 +79,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Penempatan Cabang</label>
                     <select name="outlet_id" class="cute-input">
-                        <option value="">Semua Cabang (Global)</option>
+                        <option value="">Semua Cabang</option>
                         @foreach ($outlets as $o)
                             <option value="{{ $o->id }}">{{ $o->name }}</option>
                         @endforeach

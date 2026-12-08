@@ -75,7 +75,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Satuan (UoM)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Satuan Produk</label>
                         <select name="unit" class="cute-input">
                             @foreach ($units as $u)
                                 <option value="{{ $u }}" {{ old('unit', 'Pcs') == $u ? 'selected' : '' }}>{{ $u }}</option>
@@ -90,7 +90,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Barcode Scanner (EAN-13 / Code128)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Kode Barcode Scanner</label>
                         <div class="relative">
                             <input type="text" name="barcode" value="{{ old('barcode') }}" placeholder="Scan atau kosongkan" class="cute-input font-mono pl-9">
                             <i class="fa-solid fa-barcode text-slate-400 absolute left-3.5 top-3.5 text-xs"></i>
@@ -99,7 +99,7 @@
                     </div>
 
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Produk (Opsional)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Produk · Opsional</label>
                         <div class="flex items-center gap-4 p-4 rounded-2xl bg-slate-50/70 border border-dashed border-slate-200">
                             <div class="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
                                 <template x-if="previewUrl">
@@ -117,7 +117,7 @@
                                     @change="const f = $event.target.files[0]; previewUrl = f ? URL.createObjectURL(f) : null;"
                                     class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-pastel-mint-100 file:text-pastel-mint-900 hover:file:bg-pastel-mint-200 cursor-pointer"
                                 >
-                                <p class="text-[11px] text-slate-400">Format JPG, PNG, atau WEBP (maks. 2 MB). Akan tampil di katalog & meja kasir.</p>
+                                <p class="text-[11px] text-slate-400">Format JPG, PNG, atau WEBP maks. 2 MB. Akan tampil di katalog & meja kasir.</p>
                                 @error('image') <span class="text-rose-500 text-[11px] font-bold block">{{ $message }}</span> @enderror
                             </div>
                         </div>
@@ -132,13 +132,13 @@
                         <div class="w-8 h-8 rounded-full bg-pastel-peach-100 text-pastel-peach-700 flex items-center justify-center text-xs">
                             <i class="fa-solid fa-coins"></i>
                         </div>
-                        <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Harga Jual & Estimasi Modal (HPP)</h3>
+                        <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Harga Jual & Estimasi Modal HPP</h3>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Modal HPP (COGS) *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Modal HPP *</label>
                         <input type="number" name="cogs" value="{{ old('cogs', 0) }}" required class="cute-input font-bold">
                         @error('cogs') <span class="text-rose-500 text-[11px] font-bold mt-1 block">{{ $message }}</span> @enderror
                     </div>
@@ -160,7 +160,7 @@
             <div class="space-y-4 pt-2">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
-                        <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Punya Varian? (Ukuran / Suhu / Rasa)</h3>
+                        <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Varian Produk</h3>
                         <p class="text-xs text-slate-400 mt-0.5">Aktifkan opsi ini kalau produk punya opsi kustomisasi.</p>
                     </div>
                     <label class="flex items-center cursor-pointer">
@@ -182,7 +182,7 @@
                                 <input type="text" :name="`variants[${idx}][sku]`" x-model="variant.sku" required class="cute-input py-1.5 font-mono text-xs">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-600 mb-1">Harga Tambahan (+)</label>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-1">Harga Tambahan</label>
                                 <input type="number" :name="`variants[${idx}][additional_price]`" x-model="variant.additional_price" placeholder="0" class="cute-input py-1.5 text-xs">
                             </div>
                             <div>

@@ -10,20 +10,20 @@
                         Stok Realtime <i class="fa-solid fa-boxes-stacked ml-1"></i>
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">Pantau kuantitas fisik, peringatan stok minimum, dan masa kedaluwarsa batch (First Expired First Out).</p>
+                <p class="text-xs text-slate-400 mt-0.5">Pantau kuantitas fisik, peringatan stok minimum, dan masa kedaluwarsa batch rotasi FEFO.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('purchases.index') }}" class="px-4 py-2 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-bold shadow-cute transition-all flex items-center gap-1.5">
                     <i class="fa-solid fa-truck-ramp-box text-xs"></i>
-                    <span>Belanja Kulakan (PO)</span>
+                    <span>Belanja Kulakan</span>
                 </a>
                 <a href="{{ route('inventory.adjustment') }}" class="px-4 py-2 bg-pastel-peach-500 hover:bg-pastel-peach-600 text-white rounded-full text-xs font-bold shadow-cute transition-all flex items-center gap-1.5">
                     <i class="fa-solid fa-sliders text-xs"></i>
-                    <span>Penyesuaian / Write-Off</span>
+                    <span>Penyesuaian Stok</span>
                 </a>
                 <a href="{{ route('inventory.movements') }}" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-bold shadow-cute transition-all flex items-center gap-1.5">
                     <i class="fa-solid fa-clock-rotate-left text-xs"></i>
-                    <span>Kartu Stok (Audit)</span>
+                    <span>Kartu Stok</span>
                 </a>
             </div>
         </div>

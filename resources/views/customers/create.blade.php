@@ -59,15 +59,15 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Level Tiering Member *</label>
                     <select name="tier" required class="cute-input">
-                        <option value="Bronze">Bronze (Member Baru)</option>
-                        <option value="Silver">Silver (Member Reguler)</option>
-                        <option value="Gold">Gold (Member Prioritas)</option>
-                        <option value="Platinum">Platinum (Sultan VIP)</option>
+                        <option value="Bronze">Bronze · Member Baru</option>
+                        <option value="Silver">Silver · Member Reguler</option>
+                        <option value="Gold">Gold · Member Prioritas</option>
+                        <option value="Platinum">Platinum · Member VIP</option>
                     </select>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Batas Limit Kasbon (Rp) *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Batas Limit Kredit *</label>
                     <input type="number" name="credit_limit" value="{{ old('credit_limit', 500000) }}" required class="cute-input font-bold text-slate-800">
                 </div>
             </div>

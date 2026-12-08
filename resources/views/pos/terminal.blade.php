@@ -52,7 +52,7 @@
                 <!-- Shift Buttons -->
                 <template x-if="!shift">
                     <button @click="modals.openShift = true" class="px-3.5 py-1.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-[11px] font-bold shadow-cute transition-all flex items-center gap-1.5 whitespace-nowrap active:scale-95">
-                        <i class="fa-solid fa-door-open text-xs"></i> Buka Kasir (Modal Awal)
+                        <i class="fa-solid fa-door-open text-xs"></i> Buka Kasir
                     </button>
                 </template>
 
@@ -96,9 +96,6 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-500">F1 Cari</span>
-                        <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-500">F4 Hold</span>
-                        <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-500">F9 Bayar</span>
                         <button type="button" @click="refreshProducts()" title="Sinkronkan Katalog & Stok" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[10px] font-bold text-slate-600 hover:text-[#3B683A] transition flex items-center gap-1">
                             <i class="fa-solid fa-arrows-rotate"></i>
                             <span class="hidden sm:inline">Sinkron</span>
@@ -120,12 +117,9 @@
                             x-ref="searchInput"
                             x-model="search"
                             @keydown.enter.prevent="handleBarcodeOrSearch()"
-                            placeholder="Tembak barcode scanner atau cari nama menu favorit... (Tekan F1)"
-                            class="w-full pl-11 pr-14 py-2.5 bg-white border border-slate-200/80 rounded-full text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs transition-all"
+                            placeholder="Scan barcode atau cari nama menu favorit..."
+                            class="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200/80 rounded-full text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs transition-all"
                         >
-                        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
-                            F1
-                        </span>
                     </div>
 
                     <button x-show="search || selectedCategory" @click="resetFilters()" class="px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-full text-xs font-bold shadow-xs transition whitespace-nowrap active:scale-95">
@@ -462,7 +456,7 @@
                             class="px-2 py-3 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 border border-slate-200 rounded-full text-xs font-black transition flex items-center justify-center gap-1.5 shadow-xs active:scale-95"
                         >
                             <i class="fa-solid fa-pause text-pastel-peach-500"></i>
-                            <span>Hold (F4)</span>
+                            <span>Hold</span>
                         </button>
 
                         <button
@@ -471,7 +465,7 @@
                             class="col-span-2 px-4 py-3 bg-pastel-mint-500 hover:bg-pastel-mint-600 disabled:opacity-50 text-white rounded-full text-xs font-black tracking-wide shadow-cute transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2 active:scale-95"
                         >
                             <i class="fa-solid fa-credit-card"></i>
-                            <span>BUNGKUS & BAYAR (F9)</span>
+                            <span>BUNGKUS & BAYAR</span>
                         </button>
                     </div>
 
@@ -491,19 +485,19 @@
                         <i class="fa-solid fa-door-open"></i>
                     </div>
                     <div>
-                        <h3 class="font-black text-slate-900 text-base">Buka Kasir Baru (Gas Jualan!)</h3>
-                        <p class="text-xs text-slate-400">Masukin modal kas awal di laci kasir ya.</p>
+                        <h3 class="font-black text-slate-900 text-base">Buka Kasir Baru</h3>
+                        <p class="text-xs text-slate-400">Masukkan modal kas awal di laci kasir.</p>
                     </div>
                 </div>
 
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Modal Kas Awal di Laci (Rp)</label>
-                        <input type="number" x-model="openShiftForm.start_cash" placeholder="e.g. 500000" class="w-full text-lg font-black px-4 py-3 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Modal Kas Awal di Laci</label>
+                        <input type="number" x-model="openShiftForm.start_cash" placeholder="Contoh: 500000" class="w-full text-lg font-black px-4 py-3 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Shift (Boleh Dikosongin)</label>
-                        <input type="text" x-model="openShiftForm.notes" placeholder="e.g. Shift pagi kasir 1" class="w-full text-xs px-4 py-2.5 border border-slate-200 rounded-2xl">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Shift · Opsional</label>
+                        <input type="text" x-model="openShiftForm.notes" placeholder="Contoh: Shift pagi kasir 1" class="w-full text-xs px-4 py-2.5 border border-slate-200 rounded-2xl">
                     </div>
                 </div>
 
@@ -540,20 +534,20 @@
                                 :class="cashTrxForm.type === 'paid_in' ? 'bg-pastel-mint-500 text-white shadow-cute' : 'bg-slate-100 text-slate-700'"
                                 class="py-2.5 text-xs font-bold rounded-2xl transition flex items-center justify-center gap-1.5 active:scale-95"
                             >
-                                <i class="fa-solid fa-arrow-down"></i> Kas Masuk (Paid-In)
+                                <i class="fa-solid fa-arrow-down"></i> Kas Masuk
                             </button>
                             <button
                                 @click="cashTrxForm.type = 'paid_out'"
                                 :class="cashTrxForm.type === 'paid_out' ? 'bg-pastel-coral-500 text-white shadow-cute' : 'bg-slate-100 text-slate-700'"
                                 class="py-2.5 text-xs font-bold rounded-2xl transition flex items-center justify-center gap-1.5 active:scale-95"
                             >
-                                <i class="fa-solid fa-arrow-up"></i> Kas Keluar (Paid-Out)
+                                <i class="fa-solid fa-arrow-up"></i> Kas Keluar
                             </button>
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Nominal Uang (Rp)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Nominal Uang</label>
                         <input type="number" x-model="cashTrxForm.amount" placeholder="e.g. 50000" class="w-full text-base font-black px-4 py-2.5 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500">
                     </div>
 
@@ -592,7 +586,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Total Duit Fisik di Laci Kasir (Rp)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Total Duit Fisik di Laci Kasir</label>
                         <input type="number" x-model="closeShiftForm.end_cash_actual" placeholder="e.g. 1500000" class="w-full text-xl font-black px-4 py-3 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-pastel-coral-100 focus:border-pastel-coral-500">
                     </div>
 
@@ -702,7 +696,7 @@
                     <template x-if="paymentForm.method === 'cash'">
                         <div class="space-y-3">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Uang Tunai Diterima (Rp)</label>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Uang Tunai Diterima</label>
                                 <input
                                     type="number"
                                     x-model="paymentForm.paid_amount"
@@ -789,7 +783,7 @@
                     <!-- Items -->
                     <template x-for="item in lastCompletedOrder?.items" :key="item.id">
                         <div>
-                            <div class="font-semibold" x-text="item.product?.name + (item.variant ? ' (' + item.variant.name + ')' : '')"></div>
+                            <div class="font-semibold" x-text="item.product?.name + (item.variant ? ' — ' + item.variant.name : '')"></div>
                             <div class="flex justify-between text-[10px] text-slate-500">
                                 <span x-text="`${item.qty} x ${formatCurrency(item.unit_price)}`"></span>
                                 <span class="font-bold text-slate-800" x-text="formatCurrency(item.total_price)"></span>
@@ -838,7 +832,7 @@
                         <i class="fa-solid fa-print"></i> Cetak Struk Thermal
                     </button>
                     <a :href="'/invoice/' + lastCompletedOrder?.uuid" target="_blank" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full text-xs font-bold transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Nota Digital (Web)
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Nota Digital
                     </a>
                     <button @click="modals.receipt = false" class="w-full py-2 text-xs font-black text-pastel-mint-800 hover:bg-pastel-mint-50 rounded-full transition flex items-center justify-center gap-1.5">
                         <span>Lanjut Layani Customer Berikutnya</span>
@@ -1221,7 +1215,7 @@
                     const displayName = product.base_name || product.name;
                     if (available <= 0) {
                         this.playAudioFx('warn');
-                        alert('Stok untuk ' + displayName + (variant ? ' (' + variant.name + ')' : '') + ' sedang habis!');
+                        alert('Stok untuk ' + displayName + (variant ? ' — ' + variant.name : '') + ' sedang habis!');
                         return;
                     }
 

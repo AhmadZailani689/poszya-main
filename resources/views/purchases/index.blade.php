@@ -4,7 +4,7 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">
-                        Pembelian & Penerimaan Barang (PO)
+                        Pembelian & Penerimaan Barang
                     </h2>
                     <span class="cute-pill bg-pastel-sky-100 text-pastel-sky-800 text-[10px]">
                         Supplier & HPP <i class="fa-solid fa-truck-ramp-box ml-1"></i>

@@ -72,12 +72,12 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Pajak PPN (%) *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Persentase Pajak PPN *</label>
                         <input type="number" step="0.01" name="tax_percentage" value="{{ old('tax_percentage', 11.00) }}" required class="cute-input font-bold">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Service Charge (%) *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Persentase Biaya Layanan *</label>
                         <input type="number" step="0.01" name="service_charge_percentage" value="{{ old('service_charge_percentage', 0.00) }}" required class="cute-input font-bold">
                     </div>
 
@@ -94,8 +94,8 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">Ukuran Kertas Printer *</label>
                         <select name="printer_type" required class="cute-input">
-                            <option value="thermal_80mm">Thermal 80mm (Standar)</option>
-                            <option value="thermal_58mm">Thermal 58mm (Mobile/Kecil)</option>
+                            <option value="thermal_80mm">Thermal 80mm · Standar</option>
+                            <option value="thermal_58mm">Thermal 58mm · Ringkas</option>
                         </select>
                     </div>
 
@@ -111,12 +111,12 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Header Struk (Teks Atas)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Header Struk Atas</label>
                         <textarea name="receipt_header" rows="2" placeholder="Nama brand & slogan santai..." class="cute-input font-mono text-xs"></textarea>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Footer Struk (Teks Bawah)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Footer Struk Bawah</label>
                         <textarea name="receipt_footer" rows="2" placeholder="Terima kasih, jangan lupa senyum hari ini..." class="cute-input font-mono text-xs"></textarea>
                     </div>
                 </div>

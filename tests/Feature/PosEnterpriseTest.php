@@ -219,7 +219,7 @@ class PosEnterpriseTest extends TestCase
             ->assertDontSee('Daftar Cabang Toko')
             ->assertDontSee('Jejak Aktivitas')
             ->assertDontSee('Stok FEFO & Opname', false)
-            ->assertDontSee('Belanja Kulakan (PO)');
+            ->assertDontSee('Belanja Kulakan');
 
         $supervisor = User::where('email', 'supervisor@poszya.com')->first();
         $this->actingAs($supervisor)->get('/users')->assertStatus(200);
@@ -230,7 +230,7 @@ class PosEnterpriseTest extends TestCase
             ->assertSee('Daftar Cabang Toko')
             ->assertSee('Jejak Aktivitas')
             ->assertSee('Stok FEFO & Opname', false)
-            ->assertSee('Belanja Kulakan (PO)');
+            ->assertSee('Belanja Kulakan');
 
         $admin = User::where('email', 'admin@poszya.com')->first();
         $this->actingAs($admin)->get('/users')->assertStatus(200);
@@ -855,7 +855,7 @@ class PosEnterpriseTest extends TestCase
                 ->assertSee('Laporan & Pembukuan Bulanan', false)
                 ->assertSee('Buku Besar Transaksi Barang & Pembayaran', false)
                 ->assertSee('Modal HPP & Laba', false)
-                ->assertSee('Tunai (Cash)')
+                ->assertSee('Tunai')
                 ->assertSee('QRIS')
                 ->assertDontSee('Kasbon / Piutang')
                 ->assertSee($testProduct->name)
@@ -968,7 +968,7 @@ class PosEnterpriseTest extends TestCase
         $this->actingAs($this->supervisor)->get('/inventory')
             ->assertStatus(200)
             ->assertSee('+ Restok PO')
-            ->assertSee('Belanja Kulakan (PO)');
+            ->assertSee('Belanja Kulakan');
 
         // PO create page preselects variant, supplier, and embeds current outlet stock
         $createRes = $this->actingAs($this->supervisor)

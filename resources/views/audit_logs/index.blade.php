@@ -10,7 +10,7 @@
                         Keamanan & Otorisasi <i class="fa-solid fa-shield-halved ml-1"></i>
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">Jejak audit menyeluruh terhadap aksi sensitif (Void order, penyesuaian stok, buka/tutup shift, login).</p>
+                <p class="text-xs text-slate-400 mt-0.5">Jejak audit menyeluruh terhadap aksi sensitif seperti pembatalan transaksi, penyesuaian stok, buka atau tutup shift, dan login.</p>
             </div>
         </div>
     </x-slot>
@@ -20,7 +20,7 @@
         <!-- Search / Filter -->
         <div class="cute-card p-4 flex items-center justify-between">
             <form action="{{ route('audit-logs.index') }}" method="GET" class="flex items-center gap-3 w-full sm:w-auto">
-                <input type="text" name="action" value="{{ request('action') }}" placeholder="Filter aksi (e.g. order.void, shift)..." class="text-xs py-2.5 px-4 border border-slate-200/80 rounded-full focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 w-72 shadow-xs">
+                <input type="text" name="action" value="{{ request('action') }}" placeholder="Filter aksi, misal order.void atau shift..." class="text-xs py-2.5 px-4 border border-slate-200/80 rounded-full focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 w-72 shadow-xs">
                 <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-bold shadow-cute transition">
                     Cari
                 </button>
@@ -37,7 +37,7 @@
                     <thead class="bg-slate-50/70 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
                         <tr>
                             <th class="py-3.5 px-5">Waktu</th>
-                            <th class="py-3.5 px-4">Aksi (Action)</th>
+                            <th class="py-3.5 px-4">Aksi</th>
                             <th class="py-3.5 px-4">User Pelaksana</th>
                             <th class="py-3.5 px-4">Supervisor Otorisasi</th>
                             <th class="py-3.5 px-4">Cabang</th>
@@ -99,10 +99,10 @@
                                     @elseif ($log->action === 'order.created')
                                         <div class="font-bold text-slate-800">
                                             Struk {{ $new['invoice_number'] ?? '-' }} — Rp {{ number_format((float) ($new['total'] ?? 0), 0, ',', '.') }}
-                                            <span class="uppercase text-[10px] text-slate-500">({{ $new['payment_method'] ?? 'cash' }})</span>
+                                            <span class="uppercase text-[10px] text-slate-500">· {{ $new['payment_method'] ?? 'cash' }}</span>
                                         </div>
                                     @elseif ($log->action === 'order.void')
-                                        <div class="font-bold text-rose-700">Transaksi Dibatalkan (Void)</div>
+                                        <div class="font-bold text-rose-700">Transaksi Dibatalkan</div>
                                         @if (! empty($new['reason']))
                                             <div class="text-[10px] text-slate-500 mt-0.5">Alasan: {{ $new['reason'] }}</div>
                                         @endif

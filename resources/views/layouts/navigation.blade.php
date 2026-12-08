@@ -51,7 +51,7 @@
                     'show' => $isWarehouseOrManager,
                 ],
                 [
-                    'label' => 'Belanja Kulakan (PO)',
+                    'label' => 'Belanja Kulakan',
                     'route' => route('purchases.index'),
                     'active' => request()->routeIs('purchases.*'),
                     'icon' => 'fa-truck-ramp-box',
@@ -101,7 +101,7 @@
                     'icon' => 'fa-user-shield',
                 ],
                 [
-                    'label' => 'Jejak Aktivitas (Audit)',
+                    'label' => 'Jejak Aktivitas',
                     'route' => route('audit-logs.index'),
                     'active' => request()->routeIs('audit-logs.*'),
                     'icon' => 'fa-clock-rotate-left',
@@ -152,7 +152,7 @@
                             </div>
                             <div class="min-w-0">
                                 <div class="font-extrabold text-xs truncate">Meja Kasir Sat-Set</div>
-                                <div class="text-[10px] {{ request()->routeIs('pos.*') ? 'text-[#FDE68A]' : 'text-[#3B683A]' }} font-bold truncate">Gas Layani Order (F9)</div>
+                                <div class="text-[10px] {{ request()->routeIs('pos.*') ? 'text-[#FDE68A]' : 'text-[#3B683A]' }} font-bold truncate">Gas Layani Order</div>
                             </div>
                         </div>
                         <span class="w-2 h-2 rounded-full shrink-0 {{ request()->routeIs('pos.*') ? 'bg-[#F6D377]' : 'bg-[#3B683A]' }} animate-pulse"></span>

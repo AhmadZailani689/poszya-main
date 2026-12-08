@@ -83,7 +83,7 @@
             <!-- 2. Laba Bersih Margin HPP (Peach Pastel Card) -->
             <div class="cute-card p-5 bg-pastel-peach-50/70 border-pastel-peach-100 hover:border-pastel-peach-200 transition-all">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-[11px] font-black uppercase tracking-wider text-pastel-peach-900">Laba Kotor (Margin HPP)</span>
+                    <span class="text-[11px] font-black uppercase tracking-wider text-pastel-peach-900">Laba Kotor · Margin HPP</span>
                     <div class="w-8 h-8 rounded-2xl bg-pastel-peach-200 text-pastel-peach-800 flex items-center justify-center text-xs font-bold shadow-xs">
                         <i class="fa-solid fa-chart-line"></i>
                     </div>
@@ -231,7 +231,7 @@
                                     default => 'fa-wallet'
                                 };
                                 $label = match($pm->payment_method) {
-                                    'cash' => 'Tunai (Cash)',
+                                    'cash' => 'Tunai',
                                     'qris' => 'QRIS Dinamis',
                                     'debit', 'card' => 'Kartu Debit',
                                     'credit' => 'Kartu Kredit',
@@ -274,7 +274,7 @@
                     <div>
                         <h4 class="font-black text-base text-slate-900 flex items-center gap-2">
                             <i class="fa-solid fa-fire text-pastel-peach-600"></i>
-                            <span>Menu Paling Laris Manis (Best Seller)</span>
+                            <span>Menu Paling Laris Manis</span>
                         </h4>
                         <p class="text-xs text-slate-400 mt-0.5">Produk favorit yang kuantitas penjualannya paling tinggi.</p>
                     </div>
@@ -349,7 +349,7 @@
                                     @if ($order->payment_status === 'paid')
                                         <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-800 text-[10px] font-bold">Lunas</span>
                                     @elseif ($order->payment_status === 'void')
-                                        <span class="cute-pill bg-pastel-coral-100 text-pastel-coral-800 text-[10px] font-bold">Batal (Void)</span>
+                                        <span class="cute-pill bg-pastel-coral-100 text-pastel-coral-800 text-[10px] font-bold">Dibatalkan</span>
                                     @else
                                         <span class="cute-pill bg-pastel-butter-100 text-pastel-butter-800 text-[10px] font-bold">{{ $order->payment_status }}</span>
                                     @endif

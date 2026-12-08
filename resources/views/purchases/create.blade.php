@@ -8,7 +8,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="font-extrabold text-xl text-slate-900 tracking-tight">
-                            Buat Purchase Order (PO) Baru
+                            Buat Purchase Order Baru
                         </h2>
                         <span class="cute-pill bg-pastel-sky-100 text-pastel-sky-800 text-[10px]">
                             Restok Gudang <i class="fa-solid fa-truck-ramp-box ml-1"></i>
@@ -62,7 +62,7 @@
                         <option value="">-- Pilih Supplier Rekanan --</option>
                         @foreach ($suppliers as $s)
                             <option value="{{ (string) $s->id }}" {{ old('supplier_id', $preselectedSupplierId) == $s->id ? 'selected' : '' }}>
-                                {{ $s->name }} ({{ $s->contact_person ?? 'Kontak' }})
+                                {{ $s->name }}{{ $s->contact_person ? ' · '.$s->contact_person : '' }}
                             </option>
                         @endforeach
                     </select>
@@ -99,7 +99,8 @@
                             class="px-3.5 py-1.5 bg-pastel-peach-100 hover:bg-pastel-peach-200 text-pastel-peach-900 rounded-full text-xs font-bold flex items-center gap-1.5 transition"
                         >
                             <i class="fa-solid fa-triangle-exclamation text-[10px]"></i>
-                            <span>Isi Stok Kritis (<span x-text="lowStockItems.length"></span>)</span>
+                            <span>Isi Stok Kritis</span>
+                            <span class="px-1.5 py-0.5 rounded-full bg-white/80 text-[10px] font-black" x-text="lowStockItems.length"></span>
                         </button>
                         <button
                             type="button"
@@ -134,7 +135,7 @@
                                         <option
                                             :value="p.key"
                                             :selected="item.selectedKey === p.key"
-                                            x-text="`${p.name} (${p.sku}) · Stok: ${p.current_stock} ${p.unit}${p.current_stock <= 0 ? ' [HABIS]' : (p.is_low_stock ? ' [MENIPIS]' : '')}`"
+                                            x-text="`${p.name} · ${p.sku} · Stok: ${p.current_stock} ${p.unit}${p.current_stock <= 0 ? ' · HABIS' : (p.is_low_stock ? ' · MENIPIS' : '')}`"
                                         ></option>
                                     </template>
                                 </select>
@@ -153,7 +154,7 @@
                             </div>
 
                             <div class="sm:col-span-3">
-                                <label class="block text-[10px] font-bold text-slate-600 mb-1">Harga Beli Satuan (Rp) *</label>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-1">Harga Beli Satuan *</label>
                                 <input
                                     type="number"
                                     min="0"

@@ -14,7 +14,7 @@
                     @hasanyrole('admin|supervisor')
                         Kelola seluruh produk, varian rasa/ukuran, modal HPP produk, dan cetak label barcode siap tempel.
                     @else
-                        Lihat daftar menu, varian, harga jual, dan ketersediaan stok outlet (hanya Admin & Supervisor yang dapat mengubah).
+                        Lihat daftar menu, varian, harga jual, dan ketersediaan stok outlet aktif.
                     @endhasanyrole
                 </p>
             </div>

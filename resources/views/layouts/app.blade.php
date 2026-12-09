@@ -18,37 +18,37 @@
             [x-cloak] { display: none !important; }
         </style>
     </head>
-    <body class="font-sans antialiased text-slate-800 bg-[#FAF8F5] h-screen overflow-hidden flex" x-data="{ mobileSidebarOpen: false }">
-        
-        <!-- CUTE PERMANENT DESKTOP & MOBILE SIDEBAR -->
+    <body class="font-sans antialiased text-slate-800 bg-gradient-to-br from-[#F3FAF4] via-white to-[#EAF6EC] h-screen overflow-hidden flex" x-data="{ mobileSidebarOpen: false }">
+
+        <!-- PERMANENT DESKTOP & MOBILE SIDEBAR -->
         @include('layouts.navigation')
 
         <!-- MAIN CONTENT WORKSPACE -->
         <div class="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
 
             <!-- Mobile Top Bar (Only visible on screens < lg) -->
-            <div class="lg:hidden shrink-0 z-20 shadow-xs bg-[#FFFEFA]/95 backdrop-blur-md border-b border-[#C8963E]/25">
-                <div class="h-1 w-full bg-gradient-to-r from-[#244726] via-[#C8963E] to-[#2F552E]"></div>
+            <div class="lg:hidden shrink-0 z-20 shadow-xs bg-gradient-to-r from-white via-[#F7FCF8] to-[#ECF8EF] backdrop-blur-md border-b border-emerald-200/70">
+                <div class="h-1 w-full bg-gradient-to-r from-[#14532D] via-[#16A34A] to-[#22C55E]"></div>
                 <div class="px-4 py-2.5 flex items-center justify-between gap-2">
                     <div class="flex items-center space-x-2.5 min-w-0">
-                        <button @click="mobileSidebarOpen = true" class="w-9 h-9 rounded-xl bg-[#F3F8F1] hover:bg-[#EAF3E7] border border-[#3B683A]/15 text-[#244726] flex items-center justify-center transition shadow-2xs shrink-0">
+                        <button @click="mobileSidebarOpen = true" class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-emerald-800 flex items-center justify-center transition shadow-2xs shrink-0">
                             <i class="fa-solid fa-bars-staggered text-sm"></i>
                         </button>
                         <div class="flex items-center space-x-2 min-w-0">
-                            <div class="w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#C8963E]/40 bg-white shadow-xs shrink-0">
+                            <div class="w-8 h-8 rounded-full overflow-hidden ring-2 ring-emerald-500/35 bg-white shadow-xs shrink-0">
                                 <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
                             </div>
                             <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="font-black text-[#1D3B1D] text-sm tracking-tight">POSZYA</span>
-                                <span class="px-1.5 py-0.5 rounded-md text-[8px] font-black bg-[#C8963E]/15 text-[#8A5E14] border border-[#C8963E]/30">ETHAM</span>
+                                <span class="font-black text-emerald-950 text-sm tracking-tight">POSZYA</span>
+                                <span class="px-1.5 py-0.5 rounded-md text-[8px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">ETHAM</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="flex items-center space-x-2 shrink-0">
                         @if (Auth::user()->outlet)
-                            <span class="cute-pill bg-[#F3F8F1] text-[#244726] border border-[#C8963E]/30 text-[10px] max-w-[170px] truncate">
-                                <i class="fa-solid fa-location-dot mr-1 text-[#C8963E]"></i>
+                            <span class="cute-pill bg-white text-emerald-900 border border-emerald-200 text-[10px] max-w-[170px] truncate shadow-2xs">
+                                <i class="fa-solid fa-location-dot mr-1 text-emerald-600"></i>
                                 <span class="truncate">{{ Auth::user()->outlet->name }}</span>
                             </span>
                         @endif
@@ -58,14 +58,14 @@
 
             <!-- Page Heading Bar (Desktop/Tablet) -->
             @isset($header)
-                <header class="relative overflow-hidden bg-gradient-to-r from-[#FFFEFA] via-[#FCF9F0] to-[#F4F8F2] backdrop-blur-md border-b border-[#C8963E]/25 shadow-[0_2px_12px_rgba(36,71,38,0.04)] shrink-0">
-                    <!-- Matching Continuous Top Tenun/Rimba Strip (Desktop) -->
-                    <div class="hidden lg:block h-1.5 w-full bg-gradient-to-r from-[#244726] via-[#C8963E] to-[#2F552E]"></div>
+                <header class="relative overflow-hidden bg-gradient-to-r from-white via-[#F7FCF8] to-[#EBF7EE] backdrop-blur-md border-b border-emerald-200/70 shadow-[0_4px_20px_-6px_rgba(22,101,52,0.08)] shrink-0">
+                    <!-- Matching Continuous Top Green Gradient Strip (Desktop) -->
+                    <div class="hidden lg:block h-1.5 w-full bg-gradient-to-r from-[#14532D] via-[#16A34A] to-[#22C55E]"></div>
 
-                    <!-- Subtle East Kalimantan Dayak Geometric Watermark -->
-                    <svg class="hidden sm:block absolute right-6 -bottom-4 w-24 h-24 text-[#C8963E]/10 pointer-events-none" viewBox="0 0 80 80" fill="currentColor" aria-hidden="true">
+                    <!-- Subtle Green-White Geometric Watermark -->
+                    <svg class="hidden sm:block absolute right-6 -bottom-4 w-24 h-24 text-emerald-500/10 pointer-events-none" viewBox="0 0 80 80" fill="currentColor" aria-hidden="true">
                         <path d="M40 6L52 24L70 36L52 48L40 66L28 48L10 36L28 24Z" />
-                        <path d="M40 18L47 29L58 36L47 43L40 54L33 43L22 36L33 29Z" fill="#2F552E" opacity="0.25" />
+                        <path d="M40 18L47 29L58 36L47 43L40 54L33 43L22 36L33 29Z" fill="#14532D" opacity="0.25" />
                     </svg>
 
                     <div class="relative z-10 px-4 sm:px-6 lg:px-8 py-3.5">

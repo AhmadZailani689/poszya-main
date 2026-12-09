@@ -25,116 +25,120 @@
 
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-        <!-- Cute Greeting & Outlet Hero Banner (NO EMOJI - FONTAWESOME) -->
-        <div class="cute-card p-6 bg-gradient-to-r from-pastel-peach-50 via-white to-pastel-mint-50/50 border border-pastel-peach-100/60 relative overflow-hidden">
+        <!-- Greeting & Outlet Hero Banner (Green & White Gradient) -->
+        <div class="relative overflow-hidden rounded-3xl p-6 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] border border-emerald-600/40 shadow-[0_14px_34px_-10px_rgba(22,101,52,0.35)] text-white">
+            <!-- Decorative White Translucent Ornaments -->
+            <div class="absolute -right-8 -top-10 w-44 h-44 rounded-full bg-white/10 pointer-events-none"></div>
+            <div class="absolute right-24 -bottom-12 w-32 h-32 rounded-full bg-white/5 pointer-events-none"></div>
+
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
                 <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 rounded-full overflow-hidden shadow-cute shrink-0">
+                    <div class="w-14 h-14 rounded-full overflow-hidden ring-2 ring-white/60 bg-white shadow-md shrink-0">
                         <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
-                            <h3 class="text-base sm:text-lg font-black text-slate-900">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-base sm:text-lg font-black text-white tracking-tight">
                                 Semangat Cuan Hari Ini, {{ Auth::user()->name }}!
                             </h3>
-                            <span class="cute-pill bg-white/80 text-slate-700 border border-slate-200 text-[10px] font-bold">
-                                <i class="fa-solid fa-store text-[9px] text-pastel-mint-600 mr-1"></i>
+                            <span class="cute-pill bg-white/15 backdrop-blur-xs text-white border border-white/25 text-[10px] font-bold">
+                                <i class="fa-solid fa-store text-[9px] text-emerald-100 mr-1"></i>
                                 {{ $outlet->name }}
                             </span>
                         </div>
-                        <p class="text-xs text-slate-500 mt-1">
+                        <p class="text-xs text-emerald-50/90 mt-1">
                             Toko lagi beroperasi lancar. Pantau menu yang laris manis dan jangan sampai stok menipis ya!
                         </p>
                     </div>
                 </div>
 
-                <!-- Segmented Date Filter Tabs (Tactile & Immersive) -->
-                <div class="inline-flex p-1 bg-white/80 backdrop-blur-sm rounded-full border border-slate-200/80 shadow-xs text-xs font-bold self-start md:self-auto">
-                    <button class="px-4 py-1.5 rounded-full bg-slate-900 text-white shadow-xs active:scale-95 transition">Hari Ini</button>
-                    <button class="px-4 py-1.5 rounded-full text-slate-600 hover:text-slate-900 transition active:scale-95">7 Hari</button>
-                    <button class="px-4 py-1.5 rounded-full text-slate-600 hover:text-slate-900 transition active:scale-95">Bulan Ini</button>
+                <!-- Segmented Date Filter Tabs -->
+                <div class="inline-flex p-1 bg-white/15 backdrop-blur-sm rounded-full border border-white/25 shadow-xs text-xs font-bold self-start md:self-auto">
+                    <button class="px-4 py-1.5 rounded-full bg-white text-emerald-900 shadow-xs active:scale-95 transition">Hari Ini</button>
+                    <button class="px-4 py-1.5 rounded-full text-emerald-50 hover:text-white hover:bg-white/10 transition active:scale-95">7 Hari</button>
+                    <button class="px-4 py-1.5 rounded-full text-emerald-50 hover:text-white hover:bg-white/10 transition active:scale-95">Bulan Ini</button>
                 </div>
             </div>
         </div>
 
-        <!-- 5 Cute Pastel Metric Cards Grid -->
+        <!-- 5 Green & White Gradient Metric Cards Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <!-- 1. Omset Masuk Hari Ini (Mint Pastel Card) -->
-            <div class="cute-card p-5 bg-pastel-mint-50/70 border-pastel-mint-100 hover:border-pastel-mint-200 transition-all">
+            <!-- 1. Omset Masuk Hari Ini -->
+            <div class="rounded-3xl p-5 bg-gradient-to-br from-emerald-50 via-white to-emerald-100/70 border border-emerald-200/80 shadow-[0_10px_28px_-8px_rgba(22,101,52,0.1)] hover:border-emerald-300 transition-all">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-[11px] font-black uppercase tracking-wider text-pastel-mint-900">Omzet Masuk Hari Ini</span>
-                    <div class="w-8 h-8 rounded-2xl bg-pastel-mint-200 text-pastel-mint-800 flex items-center justify-center text-xs font-bold shadow-xs">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-emerald-900">Omzet Masuk Hari Ini</span>
+                    <div class="w-8 h-8 rounded-2xl bg-gradient-to-br from-[#166534] to-[#22C55E] text-white flex items-center justify-center text-xs font-bold shadow-xs">
                         <i class="fa-solid fa-rupiah-sign"></i>
                     </div>
                 </div>
                 <div>
-                    <div class="text-2xl font-black text-slate-900 tracking-tight">
+                    <div class="text-2xl font-black text-emerald-950 tracking-tight">
                         Rp {{ number_format($todayRevenue, 0, ',', '.') }}
                     </div>
                     <div class="flex items-center gap-1.5 mt-2">
-                        <span class="cute-pill bg-white text-pastel-mint-900 text-[10px] font-black border border-pastel-mint-200">
-                            <i class="fa-solid fa-circle-check text-[8px] text-pastel-mint-600 mr-1"></i>
+                        <span class="cute-pill bg-white text-emerald-800 text-[10px] font-black border border-emerald-200">
+                            <i class="fa-solid fa-circle-check text-[8px] text-emerald-600 mr-1"></i>
                             {{ $todayOrderCount }} Transaksi Sukses
                         </span>
                     </div>
                 </div>
             </div>
 
-            <!-- 2. Laba Bersih Margin HPP (Peach Pastel Card) -->
-            <div class="cute-card p-5 bg-pastel-peach-50/70 border-pastel-peach-100 hover:border-pastel-peach-200 transition-all">
+            <!-- 2. Laba Bersih Margin HPP -->
+            <div class="rounded-3xl p-5 bg-gradient-to-br from-white via-[#F6FCF7] to-emerald-50 border border-emerald-200/70 shadow-[0_10px_28px_-8px_rgba(22,101,52,0.08)] hover:border-emerald-300 transition-all">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-[11px] font-black uppercase tracking-wider text-pastel-peach-900">Laba Kotor · Margin HPP</span>
-                    <div class="w-8 h-8 rounded-2xl bg-pastel-peach-200 text-pastel-peach-800 flex items-center justify-center text-xs font-bold shadow-xs">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-emerald-800">Laba Kotor · Margin HPP</span>
+                    <div class="w-8 h-8 rounded-2xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-xs font-bold shadow-xs">
                         <i class="fa-solid fa-chart-line"></i>
                     </div>
                 </div>
                 <div>
-                    <div class="text-2xl font-black text-pastel-peach-950 tracking-tight">
+                    <div class="text-2xl font-black text-emerald-950 tracking-tight">
                         Rp {{ number_format($todayGrossProfit, 0, ',', '.') }}
                     </div>
                     <div class="flex items-center gap-1.5 mt-2">
-                        <span class="cute-pill bg-white text-pastel-peach-900 text-[10px] font-black border border-pastel-peach-200">
+                        <span class="cute-pill bg-white text-emerald-800 text-[10px] font-black border border-emerald-200">
                             Profit Bersih Modal
                         </span>
                     </div>
                 </div>
             </div>
 
-            <!-- 3. Total Omzet Bulan Ini (Butter / Cream Card) -->
-            <div class="cute-card p-5 bg-pastel-butter-50/80 border-pastel-butter-100 hover:border-pastel-butter-200 transition-all">
+            <!-- 3. Total Omzet Bulan Ini -->
+            <div class="rounded-3xl p-5 bg-gradient-to-br from-[#F2FBF4] via-white to-emerald-100/60 border border-emerald-200/80 shadow-[0_10px_28px_-8px_rgba(22,101,52,0.09)] hover:border-emerald-300 transition-all">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-[11px] font-black uppercase tracking-wider text-pastel-butter-900">Total Omzet Bulan Ini</span>
-                    <div class="w-8 h-8 rounded-2xl bg-pastel-butter-200 text-pastel-butter-800 flex items-center justify-center text-xs font-bold shadow-xs">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-emerald-900">Total Omzet Bulan Ini</span>
+                    <div class="w-8 h-8 rounded-2xl bg-gradient-to-br from-[#15803D] to-[#4ADE80] text-white flex items-center justify-center text-xs font-bold shadow-xs">
                         <i class="fa-solid fa-calendar"></i>
                     </div>
                 </div>
                 <div>
-                    <div class="text-2xl font-black text-slate-900 tracking-tight">
+                    <div class="text-2xl font-black text-emerald-950 tracking-tight">
                         Rp {{ number_format($monthRevenue, 0, ',', '.') }}
                     </div>
                     <div class="flex items-center gap-1.5 mt-2">
-                        <span class="cute-pill bg-white text-pastel-butter-900 text-[10px] font-black border border-pastel-butter-200">
+                        <span class="cute-pill bg-white text-emerald-800 text-[10px] font-black border border-emerald-200">
                             {{ now()->translatedFormat('F Y') }}
                         </span>
                     </div>
                 </div>
             </div>
 
-            <!-- 4. Laci Kasir Toko (Sky Blue Card) -->
-            <div class="cute-card p-5 bg-pastel-sky-50/70 border-pastel-sky-100 hover:border-pastel-sky-200 transition-all">
+            <!-- 4. Laci Kasir Toko -->
+            <div class="rounded-3xl p-5 bg-gradient-to-br from-white via-[#F7FCF8] to-teal-50/70 border border-emerald-200/70 shadow-[0_10px_28px_-8px_rgba(22,101,52,0.08)] hover:border-emerald-300 transition-all">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-[11px] font-black uppercase tracking-wider text-pastel-sky-900">Status Laci Kasir</span>
-                    <div class="w-8 h-8 rounded-2xl bg-pastel-sky-200 text-pastel-sky-800 flex items-center justify-center text-xs font-bold shadow-xs">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-emerald-900">Status Laci Kasir</span>
+                    <div class="w-8 h-8 rounded-2xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-xs font-bold shadow-xs">
                         <i class="fa-solid fa-user-clock"></i>
                     </div>
                 </div>
                 <div>
                     @if ($activeShift)
-                        <div class="text-sm font-black text-slate-900 flex items-center gap-1.5 truncate">
-                            <span class="w-2 h-2 rounded-full bg-pastel-mint-500 animate-pulse"></span>
+                        <div class="text-sm font-black text-emerald-950 flex items-center gap-1.5 truncate">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                             {{ $activeShift->user->name }}
                         </div>
-                        <div class="text-[11px] text-pastel-sky-900 mt-2 font-bold">
+                        <div class="text-[11px] text-emerald-800 mt-2 font-bold">
                             Modal Awal: Rp {{ number_format($activeShift->start_cash, 0, ',', '.') }}
                         </div>
                     @else
@@ -144,20 +148,20 @@
                 </div>
             </div>
 
-            <!-- 5. Stok Kritis (Coral / Rose Card) -->
-            <div class="cute-card p-5 bg-pastel-coral-50/70 border-pastel-coral-100 hover:border-pastel-coral-200 transition-all">
+            <!-- 5. Stok Kritis -->
+            <div class="rounded-3xl p-5 bg-gradient-to-br from-white via-white to-{{ $lowStockCount > 0 ? 'rose-50/80 border-rose-200/80 hover:border-rose-300' : 'emerald-50/80 border-emerald-200/70 hover:border-emerald-300' }} border shadow-[0_10px_28px_-8px_rgba(22,101,52,0.08)] transition-all">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-[11px] font-black uppercase tracking-wider text-pastel-coral-900">Waduh, Stok Mau Habis!</span>
-                    <div class="w-8 h-8 rounded-2xl bg-pastel-coral-200 text-pastel-coral-800 flex items-center justify-center text-xs font-bold shadow-xs">
+                    <span class="text-[11px] font-black uppercase tracking-wider {{ $lowStockCount > 0 ? 'text-rose-900' : 'text-emerald-900' }}">Waduh, Stok Mau Habis!</span>
+                    <div class="w-8 h-8 rounded-2xl {{ $lowStockCount > 0 ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-100 text-emerald-700 border border-emerald-200' }} flex items-center justify-center text-xs font-bold shadow-xs">
                         <i class="fa-solid fa-triangle-exclamation"></i>
                     </div>
                 </div>
                 <div>
-                    <div class="text-2xl font-black {{ $lowStockCount > 0 ? 'text-pastel-coral-800' : 'text-slate-900' }} tracking-tight">
+                    <div class="text-2xl font-black {{ $lowStockCount > 0 ? 'text-rose-700' : 'text-emerald-950' }} tracking-tight">
                         {{ $lowStockCount }} <span class="text-xs font-bold text-slate-500">Item</span>
                     </div>
                     <div class="mt-2">
-                        <a href="{{ route('inventory.index', ['low_stock' => 1]) }}" class="cute-pill bg-white text-pastel-coral-800 hover:bg-pastel-coral-100 text-[10px] font-black border border-pastel-coral-200 transition">
+                        <a href="{{ route('inventory.index', ['low_stock' => 1]) }}" class="cute-pill bg-white {{ $lowStockCount > 0 ? 'text-rose-700 hover:bg-rose-50 border-rose-200' : 'text-emerald-800 hover:bg-emerald-50 border-emerald-200' }} text-[10px] font-black border transition">
                             Cek Item Segera &rarr;
                         </a>
                     </div>
@@ -174,7 +178,7 @@
                         <h4 class="font-black text-base text-slate-900">Grafik Cuan 7 Hari Terakhir</h4>
                         <p class="text-xs text-slate-400 mt-0.5">Pantau lonjakan omzet harian seluruh transaksi lunas.</p>
                     </div>
-                    <div class="w-8 h-8 rounded-2xl bg-slate-50 text-slate-400 flex items-center justify-center text-sm">
+                    <div class="w-8 h-8 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm">
                         <i class="fa-solid fa-chart-simple"></i>
                     </div>
                 </div>
@@ -183,19 +187,19 @@
                 @php
                     $maxRev = collect($salesTrend)->max('revenue') ?: 1;
                 @endphp
-                <div class="flex items-end justify-between gap-3 pt-6 pb-2 h-48 border-b border-slate-100">
+                <div class="flex items-end justify-between gap-3 pt-6 pb-2 h-48 border-b border-emerald-100">
                     @foreach ($salesTrend as $day)
                         @php
                             $heightPercent = max(8, round(($day['revenue'] / $maxRev) * 100));
                         @endphp
                         <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
                             <!-- Tooltip on hover -->
-                            <div class="opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-black bg-slate-900 text-white px-2 py-1 rounded-full whitespace-nowrap shadow-cute pointer-events-none mb-1">
+                            <div class="opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-black bg-emerald-900 text-white px-2.5 py-1 rounded-full whitespace-nowrap shadow-cute pointer-events-none mb-1">
                                 Rp {{ number_format($day['revenue'], 0, ',', '.') }}
                             </div>
-                            <!-- Cute Rounded Bar -->
-                            <div class="w-full max-w-[42px] rounded-2xl bg-gradient-to-t from-pastel-mint-400 to-pastel-mint-300 group-hover:from-pastel-mint-500 group-hover:to-pastel-mint-400 transition-all shadow-xs" style="height: {{ $heightPercent }}%;"></div>
-                            <span class="text-[11px] font-bold text-slate-500 group-hover:text-slate-800 transition">{{ $day['date'] }}</span>
+                            <!-- Emerald Gradient Bar -->
+                            <div class="w-full max-w-[42px] rounded-2xl bg-gradient-to-t from-[#15803D] via-[#22C55E] to-[#86EFAC] group-hover:from-[#14532D] group-hover:to-[#4ADE80] transition-all shadow-xs" style="height: {{ $heightPercent }}%;"></div>
+                            <span class="text-[11px] font-bold text-slate-500 group-hover:text-emerald-900 transition">{{ $day['date'] }}</span>
                         </div>
                     @endforeach
                 </div>
@@ -209,7 +213,7 @@
                             <h4 class="font-black text-base text-slate-900">Metode Bayar Favorit</h4>
                             <p class="text-xs text-slate-400 mt-0.5">Cara customer bayar dalam 7 hari terakhir.</p>
                         </div>
-                        <div class="w-8 h-8 rounded-2xl bg-slate-50 text-slate-400 flex items-center justify-center text-sm">
+                        <div class="w-8 h-8 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm">
                             <i class="fa-solid fa-wallet"></i>
                         </div>
                     </div>

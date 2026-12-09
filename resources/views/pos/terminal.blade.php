@@ -7,18 +7,18 @@
         'customers' => $customers,
         'promotions' => $promotions,
         'csrf' => csrf_token(),
-    ]) }})" class="h-full flex-1 flex flex-col bg-[#FAF8F5] overflow-hidden select-none" @keydown.window="handleGlobalKeydown($event)">
+    ]) }})" class="h-full flex-1 flex flex-col bg-gradient-to-br from-[#F3FAF4] via-white to-[#EAF6EC] overflow-hidden select-none" @keydown.window="handleGlobalKeydown($event)">
 
         <!-- POS Top Cute Control Bar -->
-        <header class="bg-gradient-to-r from-[#FFFEFA] via-[#FCF9F0] to-[#F4F8F2] backdrop-blur-md border-b border-[#C8963E]/25 shrink-0 shadow-[0_2px_12px_rgba(36,71,38,0.04)] z-30">
-            <div class="hidden lg:block h-1.5 w-full bg-gradient-to-r from-[#244726] via-[#C8963E] to-[#2F552E]"></div>
+        <header class="bg-gradient-to-r from-white via-[#F7FCF8] to-[#EBF7EE] backdrop-blur-md border-b border-emerald-200/70 shrink-0 shadow-[0_4px_20px_-6px_rgba(22,101,52,0.08)] z-30">
+            <div class="hidden lg:block h-1.5 w-full bg-gradient-to-r from-[#14532D] via-[#16A34A] to-[#22C55E]"></div>
             <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-8 h-8 rounded-xl bg-[#244726]/10 text-[#244726] border border-[#C8963E]/30 flex items-center justify-center text-xs font-bold shadow-xs shrink-0">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-100/80 text-emerald-800 border border-emerald-200 flex items-center justify-center text-xs font-bold shadow-xs shrink-0">
                         <i class="fa-solid fa-store"></i>
                     </div>
-                    <span class="font-extrabold text-[#1D3B1D] text-xs sm:text-sm tracking-tight truncate max-w-[180px] xl:max-w-[260px]">
+                    <span class="font-extrabold text-emerald-950 text-xs sm:text-sm tracking-tight truncate max-w-[180px] xl:max-w-[260px]">
                         {{ $outlet->name }}
                     </span>
                 </div>
@@ -85,22 +85,22 @@
             <div class="flex-1 flex flex-col p-4 overflow-hidden min-w-0">
 
                 <!-- Compact Quick-Action Strip -->
-                <div class="mb-3 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-pastel-peach-50 via-white to-pastel-mint-50 border border-pastel-peach-200/60 shadow-xs shrink-0 flex items-center justify-between gap-3">
+                <div class="mb-3 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] border border-emerald-500/40 shadow-sm shrink-0 flex items-center justify-between gap-3 text-white">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-8 h-8 rounded-xl bg-white shadow-xs border border-pastel-peach-200 flex items-center justify-center text-pastel-peach-600 text-sm shrink-0">
+                        <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-white text-sm shrink-0">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
                         </div>
                         <div class="min-w-0">
-                            <h2 class="text-xs sm:text-sm font-black text-slate-900 tracking-tight truncate">Gaskeun Layani Customer Sat-Set!</h2>
-                            <p class="text-[11px] text-slate-500 truncate">Scan barcode atau klik menu di bawah untuk menambahkan ke keranjang.</p>
+                            <h2 class="text-xs sm:text-sm font-black text-white tracking-tight truncate">Gaskeun Layani Customer Sat-Set!</h2>
+                            <p class="text-[11px] text-emerald-50/90 truncate">Scan barcode atau klik menu di bawah untuk menambahkan ke keranjang.</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" @click="refreshProducts()" title="Sinkronkan Katalog & Stok" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[10px] font-bold text-slate-600 hover:text-[#3B683A] transition flex items-center gap-1">
+                        <button type="button" @click="refreshProducts()" title="Sinkronkan Katalog & Stok" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-[10px] font-bold text-white transition flex items-center gap-1">
                             <i class="fa-solid fa-arrows-rotate"></i>
                             <span class="hidden sm:inline">Sinkron</span>
                         </button>
-                        <a href="{{ route('products.index') }}" class="px-2.5 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[10px] font-bold text-slate-600 hover:text-slate-900 transition">
+                        <a href="{{ route('products.index') }}" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 text-[10px] font-bold text-emerald-900 transition">
                             Katalog
                         </a>
                     </div>

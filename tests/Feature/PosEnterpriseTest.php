@@ -240,7 +240,7 @@ class PosEnterpriseTest extends TestCase
             ->assertSee('Jejak Aktivitas');
     }
 
-    public function test_split_payment_rejects_insufficient_total(): void
+    public function test_split_payment_is_disabled_and_rejected(): void
     {
         $this->actingAs($this->cashier)->postJson('/pos/start-shift', [
             'start_cash' => 200000,
@@ -253,10 +253,7 @@ class PosEnterpriseTest extends TestCase
                 ['product_id' => $product->id, 'qty' => 1],
             ],
             'payment_method' => 'split',
-            'paid_amount' => 1000,
-            'split_payments' => [
-                ['method' => 'cash', 'amount' => 1000],
-            ],
+            'paid_amount' => 100000,
         ]);
 
         $response->assertStatus(422);
@@ -858,6 +855,7 @@ class PosEnterpriseTest extends TestCase
                 ->assertSee('Tunai')
                 ->assertSee('QRIS')
                 ->assertDontSee('Kasbon / Piutang')
+                ->assertDontSee('Pembayaran Split')
                 ->assertSee($testProduct->name)
                 ->assertSee('2 '.$testProduct->unit)
                 ->assertSee('3 '.$testProduct->unit)

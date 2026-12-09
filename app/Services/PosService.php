@@ -246,27 +246,14 @@ class PosService
             $paymentMethod = $data['payment_method'] ?? 'cash';
             $paidAmount = (float) ($data['paid_amount'] ?? $grandTotal);
             $changeAmount = 0;
-            $splitPaymentsData = null;
 
-            if ($paymentMethod === 'split') {
-                $splitPayments = $data['split_payments'] ?? [];
-                $splitTotal = collect($splitPayments)->sum(fn ($s) => (float) ($s['amount'] ?? 0));
-                if (empty($splitPayments) || $splitTotal < $grandTotal) {
-                    throw new Exception('Total pembayaran split kurang dari grand total.');
-                }
-                $splitPaymentsData = collect($splitPayments)->map(fn ($split): array => [
-                    'method' => $split['method'],
-                    'amount' => (float) $split['amount'],
-                    'reference' => $split['reference'] ?? null,
-                ])->values()->all();
-                $paidAmount = $splitTotal;
-            } elseif ($paymentMethod === 'cash') {
+            if ($paymentMethod === 'cash') {
                 if ($paidAmount < $grandTotal) {
                     throw new Exception('Nominal uang tunai yang dibayarkan kurang.');
                 }
                 $changeAmount = $paidAmount - $grandTotal;
-            } elseif ($paymentMethod === 'kasbon') {
-                throw new Exception('Metode pembayaran kasbon tidak tersedia.');
+            } elseif (in_array($paymentMethod, ['kasbon', 'split'], true)) {
+                throw new Exception("Metode pembayaran {$paymentMethod} tidak tersedia.");
             } else {
                 $paidAmount = $grandTotal;
             }
@@ -300,7 +287,7 @@ class PosService
                 'payment_method' => $paymentMethod,
                 'payment_status' => 'paid',
                 'payment_reference' => $data['payment_reference'] ?? null,
-                'split_payments' => $splitPaymentsData,
+                'split_payments' => null,
                 'notes' => $data['notes'] ?? null,
             ]);
 

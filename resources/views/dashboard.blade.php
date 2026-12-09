@@ -240,7 +240,6 @@
                                     'debit', 'card' => 'Kartu Debit',
                                     'credit' => 'Kartu Kredit',
                                     'transfer' => 'Transfer Bank',
-                                    'split' => 'Split Payment',
                                     default => strtoupper($pm->payment_method)
                                 };
                             @endphp

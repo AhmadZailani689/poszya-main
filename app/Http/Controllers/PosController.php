@@ -218,7 +218,7 @@ class PosController extends Controller
             'items.*.product_id' => 'required|integer|exists:products,id',
             'items.*.variant_id' => 'nullable|integer|exists:product_variants,id',
             'items.*.qty' => 'required|integer|min:1',
-            'payment_method' => 'required|string|in:cash,qris,debit,credit,transfer,split',
+            'payment_method' => 'required|string|in:cash,qris,debit,credit,transfer',
             'paid_amount' => 'required|numeric|min:0',
             'customer_id' => 'nullable|integer|exists:customers,id',
             'promo_id' => 'nullable|integer|exists:promotions,id',
@@ -227,9 +227,6 @@ class PosController extends Controller
             'payment_reference' => 'nullable|string|max:100',
             'loyalty_points_redeemed' => 'nullable|integer|min:0',
             'notes' => 'nullable|string',
-            'split_payments' => 'nullable|array',
-            'split_payments.*.method' => 'required_with:split_payments|string',
-            'split_payments.*.amount' => 'required_with:split_payments|numeric|min:0.01',
         ]);
 
         try {

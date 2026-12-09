@@ -160,7 +160,7 @@
                 <div class="p-5 bg-gradient-to-r from-emerald-50/80 via-[#F8FCF9] to-white border-b border-emerald-100 flex items-center justify-between">
                     <div>
                         <h3 class="text-sm font-black text-emerald-950">Rincian Metode Pembayaran</h3>
-                        <p class="text-[11px] text-slate-500">Komposisi transaksi Cash, QRIS, Kartu EDC, Transfer Bank, dan Split.</p>
+                        <p class="text-[11px] text-slate-500">Komposisi transaksi Tunai, QRIS, Kartu EDC, dan Transfer Bank.</p>
                     </div>
                     <span class="cute-pill bg-white text-emerald-800 border border-emerald-200 text-[10px] font-bold shadow-2xs">
                         {{ $summary['transaction_count'] }} Trx
@@ -308,13 +308,6 @@
                                     </span>
                                     @if ($order->payment_reference)
                                         <div class="text-[10px] text-slate-500 mt-1 font-mono">Ref: {{ $order->payment_reference }}</div>
-                                    @endif
-                                    @if ($order->payment_method === 'split' && is_array($order->split_payments))
-                                        <div class="text-[10px] text-slate-500 mt-1">
-                                            @foreach ($order->split_payments as $sp)
-                                                <span class="inline-block mr-1.5">{{ strtoupper($sp['method'] ?? '-') }}: Rp {{ number_format((float) ($sp['amount'] ?? 0), 0, ',', '.') }}</span>
-                                            @endforeach
-                                        </div>
                                     @endif
                                     @if ($order->discount_type)
                                         <div class="text-[10px] text-emerald-700 font-semibold mt-0.5">{{ $order->discount_type }}</div>

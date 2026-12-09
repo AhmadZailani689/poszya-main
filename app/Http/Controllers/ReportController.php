@@ -25,7 +25,6 @@ class ReportController extends Controller
         'qris' => ['label' => 'QRIS', 'badge' => 'bg-sky-100 text-sky-800 border-sky-200', 'icon' => 'fa-qrcode'],
         'debit' => ['label' => 'Kartu EDC / Debit', 'badge' => 'bg-indigo-100 text-indigo-800 border-indigo-200', 'icon' => 'fa-credit-card'],
         'transfer' => ['label' => 'Transfer Bank', 'badge' => 'bg-cyan-100 text-cyan-800 border-cyan-200', 'icon' => 'fa-building-columns'],
-        'split' => ['label' => 'Pembayaran Split', 'badge' => 'bg-violet-100 text-violet-800 border-violet-200', 'icon' => 'fa-code-branch'],
     ];
 
     /**

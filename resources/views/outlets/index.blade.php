@@ -13,7 +13,7 @@
                 <p class="text-xs text-slate-400 mt-0.5">Pengaturan profil cabang, pajak PPN/PB1, biaya layanan, dan printer thermal 58mm atau 80mm.</p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('outlets.create') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-bold shadow-cute transition-all hover:-translate-y-0.5 flex items-center gap-2">
+                <a href="{{ route('outlets.create') }}" class="px-5 py-2.5 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] hover:brightness-105 text-white rounded-full text-xs font-bold shadow-md shadow-emerald-700/20 transition-all hover:-translate-y-0.5 flex items-center gap-2">
                     <i class="fa-solid fa-store text-xs"></i>
                     <span>Tambah Cabang Baru</span>
                 </a>

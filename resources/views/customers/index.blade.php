@@ -13,7 +13,7 @@
                 <p class="text-xs text-slate-400 mt-0.5">Tingkatan member, akumulasi poin loyalty belanja, dan kontrol limit pelanggan.</p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('customers.create') }}" class="px-5 py-2.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-xs font-bold shadow-cute transition-all hover:-translate-y-0.5 flex items-center gap-2">
+                <a href="{{ route('customers.create') }}" class="px-5 py-2.5 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] hover:brightness-105 text-white rounded-full text-xs font-bold shadow-md shadow-emerald-700/20 transition-all hover:-translate-y-0.5 flex items-center gap-2">
                     <i class="fa-solid fa-user-plus text-xs"></i>
                     <span>Tambah Pelanggan Baru</span>
                 </a>
@@ -33,14 +33,14 @@
     }">
 
         <!-- Filter & Search Bar -->
-        <div class="cute-card p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="rounded-3xl p-4 bg-gradient-to-r from-white via-[#F8FCF9] to-emerald-50/70 border border-emerald-200/80 shadow-[0_10px_28px_-8px_rgba(22,101,52,0.08)] flex flex-col sm:flex-row items-center justify-between gap-3">
             <form action="{{ route('customers.index') }}" method="GET" class="flex-1 flex flex-col sm:flex-row items-center gap-3 w-full">
                 <div class="relative w-full sm:w-80">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, no. HP, email member..." class="w-full pl-9 pr-4 py-2.5 border border-slate-200/80 rounded-full text-xs focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600/70 text-xs"></i>
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, no. HP, email member..." class="w-full pl-9 pr-4 py-2.5 bg-white border border-emerald-200/80 rounded-full text-xs focus:ring-4 focus:ring-emerald-100 focus:border-emerald-600 shadow-2xs">
                 </div>
 
-                <select name="tier" class="w-full sm:w-48 py-2.5 px-4 border border-slate-200/80 rounded-full text-xs focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs">
+                <select name="tier" class="w-full sm:w-48 py-2.5 px-4 bg-white border border-emerald-200/80 rounded-full text-xs focus:ring-4 focus:ring-emerald-100 focus:border-emerald-600 shadow-2xs">
                     <option value="">Semua Tiering</option>
                     <option value="Platinum" {{ request('tier') == 'Platinum' ? 'selected' : '' }}>Platinum</option>
                     <option value="Gold" {{ request('tier') == 'Gold' ? 'selected' : '' }}>Gold</option>
@@ -48,20 +48,29 @@
                     <option value="Bronze" {{ request('tier') == 'Bronze' ? 'selected' : '' }}>Bronze</option>
                 </select>
 
-                <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-bold shadow-cute transition">
+                <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] hover:brightness-105 text-white rounded-full text-xs font-bold shadow-md shadow-emerald-700/20 transition">
                     Filter
                 </button>
                 @if (request()->hasAny(['search', 'tier']))
-                    <a href="{{ route('customers.index') }}" class="text-xs text-slate-400 hover:text-slate-700 font-semibold">Reset</a>
+                    <a href="{{ route('customers.index') }}" class="px-4 py-2.5 rounded-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">Reset</a>
                 @endif
             </form>
         </div>
 
         <!-- Customers Table Card -->
         <div class="cute-card overflow-hidden">
+            <div class="px-5 py-4 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] text-white flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-gift"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-black text-white">Daftar Member & Pelanggan</h3>
+                    <p class="text-[11px] text-emerald-50/90">Pantau level member, poin loyalitas, dan riwayat belanja.</p>
+                </div>
+            </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-slate-50/70 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
+                    <thead class="bg-emerald-50/80 uppercase text-[10px] font-bold text-emerald-900 border-b border-emerald-100">
                         <tr>
                             <th class="py-3.5 px-5">Nama Pelanggan</th>
                             <th class="py-3.5 px-4">Kontak</th>

@@ -18,23 +18,32 @@
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
 
         <!-- Search / Filter -->
-        <div class="cute-card p-4 flex items-center justify-between">
+        <div class="rounded-3xl p-4 bg-gradient-to-r from-white via-[#F8FCF9] to-emerald-50/70 border border-emerald-200/80 shadow-[0_10px_28px_-8px_rgba(22,101,52,0.08)] flex items-center justify-between">
             <form action="{{ route('audit-logs.index') }}" method="GET" class="flex items-center gap-3 w-full sm:w-auto">
-                <input type="text" name="action" value="{{ request('action') }}" placeholder="Filter aksi, misal order.void atau shift..." class="text-xs py-2.5 px-4 border border-slate-200/80 rounded-full focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 w-72 shadow-xs">
-                <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-bold shadow-cute transition">
+                <input type="text" name="action" value="{{ request('action') }}" placeholder="Filter aksi, misal order.void atau shift..." class="text-xs py-2.5 px-4 bg-white border border-emerald-200/80 rounded-full focus:ring-4 focus:ring-emerald-100 focus:border-emerald-600 w-72 shadow-2xs">
+                <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] hover:brightness-105 text-white rounded-full text-xs font-bold shadow-md shadow-emerald-700/20 transition">
                     Cari
                 </button>
                 @if (request()->filled('action'))
-                    <a href="{{ route('audit-logs.index') }}" class="text-xs text-slate-400 hover:text-slate-700 font-semibold">Reset</a>
+                    <a href="{{ route('audit-logs.index') }}" class="px-4 py-2.5 rounded-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">Reset</a>
                 @endif
             </form>
         </div>
 
         <!-- Audit Table Card -->
         <div class="cute-card overflow-hidden">
+            <div class="px-5 py-4 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] text-white flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-black text-white">Rekam Jejak Aktivitas Sistem</h3>
+                    <p class="text-[11px] text-emerald-50/90">Catatan lengkap aktivitas sensitif oleh pengguna dan supervisor.</p>
+                </div>
+            </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-slate-50/70 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
+                    <thead class="bg-emerald-50/80 uppercase text-[10px] font-bold text-emerald-900 border-b border-emerald-100">
                         <tr>
                             <th class="py-3.5 px-5">Waktu</th>
                             <th class="py-3.5 px-4">Aksi</th>

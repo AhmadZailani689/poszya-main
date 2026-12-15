@@ -49,23 +49,8 @@
                     </div>
                 </div>
 
-                <div class="relative z-10 space-y-4 pt-6 border-t border-white/15">
-                    <ul class="space-y-2.5 text-xs text-emerald-50/90">
-                        <li class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-check text-[10px] text-emerald-300 w-3.5"></i>
-                            <span>Transaksi Kasir & Rekap Shift Terukur</span>
-                        </li>
-                        <li class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-check text-[10px] text-emerald-300 w-3.5"></i>
-                            <span>Kontrol Stok FEFO & Purchase Order</span>
-                        </li>
-                        <li class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-check text-[10px] text-emerald-300 w-3.5"></i>
-                            <span>Pembukuan & Laporan Keuangan Bulanan</span>
-                        </li>
-                    </ul>
-
-                    <div class="text-[11px] text-emerald-200/60 pt-2">
+                <div class="relative z-10 pt-6 border-t border-white/15">
+                    <div class="text-[11px] text-emerald-200/70">
                         &copy; {{ date('Y') }} Galeri Etham Nusantara
                     </div>
                 </div>

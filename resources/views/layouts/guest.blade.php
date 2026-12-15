@@ -19,27 +19,37 @@
         <div class="w-full max-w-4xl bg-white rounded-2xl border border-slate-200/90 shadow-[0_18px_45px_-18px_rgba(15,23,42,0.14)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
 
             <!-- Left Brand & Identity Panel (Desktop) -->
-            <div class="hidden lg:flex lg:col-span-5 bg-[#154326] text-white p-9 flex-col justify-between relative overflow-hidden">
-                <div class="relative z-10 flex items-center gap-3.5">
-                    <div class="w-12 h-12 rounded-xl bg-white p-0.5 shadow-sm shrink-0 overflow-hidden">
-                        <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center rounded-[10px]">
+            <div class="hidden lg:flex lg:col-span-5 bg-gradient-to-b from-[#133A22] via-[#174A2B] to-[#1D5B35] text-white p-9 flex-col justify-between relative overflow-hidden">
+                <div
+                    class="absolute inset-0 opacity-[0.07] pointer-events-none"
+                    style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 28px 28px;"
+                ></div>
+
+                <div class="relative z-10 space-y-6">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-white p-0.5 shadow-sm shrink-0 overflow-hidden">
+                            <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center rounded-[10px]">
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-base font-extrabold tracking-tight text-white leading-tight">POSZYA</div>
+                            <div class="text-xs font-medium text-emerald-100/90 truncate">Galeri Etham Nusantara</div>
+                        </div>
                     </div>
-                    <div class="min-w-0">
-                        <div class="text-base font-extrabold tracking-tight text-white leading-tight">POSZYA</div>
-                        <div class="text-xs font-medium text-emerald-100/90 truncate">Galeri Etham Nusantara</div>
+
+                    <div class="pt-4 border-t border-white/15 space-y-2.5">
+                        <p class="text-[11px] font-semibold uppercase tracking-widest text-emerald-200/80">
+                            Oleh-Oleh Khas Kalimantan Timur
+                        </p>
+                        <h2 class="text-xl font-bold leading-snug text-white">
+                            Sistem Kasir & Manajemen Operasional Toko
+                        </h2>
+                        <p class="text-xs leading-relaxed text-emerald-100/80">
+                            Kelola transaksi penjualan kasir, pemantauan stok batch FEFO, pengadaan supplier, hingga pembukuan bulanan cabang secara terstruktur.
+                        </p>
                     </div>
                 </div>
 
-                <!-- Centered East Kalimantan Heritage Emblem -->
-                <div class="relative z-10 flex-1 flex flex-col items-center justify-center py-6">
-                    <img
-                        src="{{ asset('images/kaltim-emblem.jpg') }}"
-                        alt="Ornamen Khas Kalimantan Timur"
-                        class="w-60 h-60 object-contain select-none"
-                    >
-                </div>
-
-                <div class="relative z-10 pt-4 border-t border-white/15">
+                <div class="relative z-10 pt-6 border-t border-white/15">
                     <div class="text-[11px] text-emerald-200/70">
                         &copy; {{ date('Y') }} Galeri Etham Nusantara
                     </div>

@@ -13,16 +13,16 @@
                 <p class="text-xs text-slate-400 mt-0.5">Pantau kuantitas fisik, peringatan stok minimum, dan masa kedaluwarsa batch rotasi FEFO.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('purchases.index') }}" class="px-4 py-2 bg-[#154326] hover:bg-[#10351D] text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-1.5">
+                <a href="{{ route('purchases.index') }}" class="px-4 py-2 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-1.5">
                     <i class="fa-solid fa-truck-ramp-box text-xs"></i>
                     <span>Belanja Kulakan</span>
                 </a>
-                <a href="{{ route('inventory.adjustment') }}" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-sliders text-xs text-slate-500"></i>
+                <a href="{{ route('inventory.adjustment') }}" class="px-4 py-2 bg-white hover:bg-emerald-50 border border-emerald-200 text-[#166534] rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders text-xs text-[#15803D]"></i>
                     <span>Penyesuaian Stok</span>
                 </a>
-                <a href="{{ route('inventory.movements') }}" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-clock-rotate-left text-xs text-slate-500"></i>
+                <a href="{{ route('inventory.movements') }}" class="px-4 py-2 bg-white hover:bg-emerald-50 border border-emerald-200 text-[#166534] rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left text-xs text-[#15803D]"></i>
                     <span>Kartu Stok</span>
                 </a>
             </div>
@@ -59,17 +59,17 @@
         <div class="cute-card p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
             <form action="{{ route('inventory.index') }}" method="GET" class="flex-1 flex flex-col sm:flex-row items-center gap-3 w-full">
                 <div class="relative w-full sm:w-80">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama produk atau SKU..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B]">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600/70 text-xs"></i>
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama produk atau SKU..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-[#15803D]/15 focus:border-[#15803D]">
                 </div>
 
                 <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                    <input type="checkbox" name="low_stock" value="1" {{ request('low_stock') ? 'checked' : '' }} onchange="this.form.submit()" class="w-4 h-4 rounded border-slate-300 text-[#154326] focus:ring-[#154326]/25">
+                    <input type="checkbox" name="low_stock" value="1" {{ request('low_stock') ? 'checked' : '' }} onchange="this.form.submit()" class="w-4 h-4 rounded border-slate-300 text-[#15803D] focus:ring-[#15803D]/25">
                     <span>Hanya Tampilkan Stok Kritis</span>
                     <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">{{ $lowStockTotal }}</span>
                 </label>
 
-                <button type="submit" class="px-4 py-2 bg-[#154326] hover:bg-[#10351D] text-white rounded-lg text-xs font-semibold transition">
+                <button type="submit" class="px-4 py-2 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 text-white rounded-lg text-xs font-semibold transition">
                     Cari
                 </button>
                 @if (request()->hasAny(['search', 'low_stock']))
@@ -80,7 +80,7 @@
 
         <!-- Stock Table Card -->
         <div class="cute-card overflow-hidden">
-            <div class="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-50/80 via-white to-emerald-50/30 border-b border-emerald-200/75 flex items-center justify-between gap-2">
                 <div>
                     <h3 class="text-sm font-bold text-slate-900">Daftar Stok & Pengawasan FEFO</h3>
                     <p class="text-[11px] text-slate-500">Pantau kuantitas fisik dan stok menipis per cabang secara real-time.</p>
@@ -88,7 +88,7 @@
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-slate-50/90 uppercase text-[10px] font-bold text-slate-500 border-b border-slate-200">
+                    <thead class="bg-emerald-50/60 uppercase text-[10px] font-bold text-[#166534] border-b border-emerald-200/80">
                         <tr>
                             <th class="py-3.5 px-5">Produk</th>
                             <th class="py-3.5 px-4">Kategori</th>

@@ -14,7 +14,7 @@
             </div>
             @role('cashier')
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('pos.terminal') }}" class="px-4 py-2 bg-[#154326] hover:bg-[#10351D] text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2">
+                    <a href="{{ route('pos.terminal') }}" class="px-4 py-2 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2">
                         <i class="fa-solid fa-desktop text-xs"></i>
                         <span>Buka Terminal POS</span>
                     </a>
@@ -25,13 +25,13 @@
 
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
         <div class="cute-card overflow-hidden">
-            <div class="px-5 py-3.5 bg-white border-b border-slate-200">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-50/80 via-white to-emerald-50/30 border-b border-emerald-200/75">
                 <h3 class="text-sm font-bold text-slate-900">Rekap Shift & Laci Kasir</h3>
                 <p class="text-[11px] text-slate-500">Pantau pembukaan modal awal, uang masuk sistem, dan selisih kas per shift.</p>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-slate-50/90 uppercase text-[10px] font-bold text-slate-500 border-b border-slate-200">
+                    <thead class="bg-emerald-50/60 uppercase text-[10px] font-bold text-[#166534] border-b border-emerald-200/80">
                         <tr>
                             <th class="py-3.5 px-5">ID Shift</th>
                             <th class="py-3.5 px-4">Kasir</th>

@@ -7,15 +7,15 @@
         'customers' => $customers,
         'promotions' => $promotions,
         'csrf' => csrf_token(),
-    ]) }})" class="h-full flex-1 flex flex-col bg-[#F4F6F5] overflow-hidden select-none" @keydown.window="handleGlobalKeydown($event)">
+    ]) }})" class="h-full flex-1 flex flex-col bg-gradient-to-br from-[#F7FCF8] via-white to-[#EDF7F0] overflow-hidden select-none" @keydown.window="handleGlobalKeydown($event)">
 
         <!-- POS Header Bar -->
-        <header class="bg-white border-b border-slate-200/90 shrink-0 z-30">
-            <div class="hidden lg:block h-[3px] w-full bg-[#154326]"></div>
+        <header class="bg-gradient-to-r from-white via-[#FAFDFA] to-emerald-50/50 border-b border-emerald-200/80 shrink-0 z-30">
+            <div class="hidden lg:block h-[3px] w-full bg-gradient-to-r from-[#166534] via-[#15803D] to-[#16A34A]"></div>
             <div class="px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-8 h-8 rounded-lg bg-[#154326] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#166534] to-[#15803D] text-white flex items-center justify-center text-xs font-bold shrink-0">
                             <i class="fa-solid fa-store"></i>
                         </div>
                         <span class="font-bold text-slate-900 text-xs sm:text-sm tracking-tight truncate max-w-[180px] xl:max-w-[260px]">
@@ -25,8 +25,8 @@
 
                     <!-- Active Shift Indicator Badge -->
                     <template x-if="shift">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-[#154326] border border-emerald-200/80 text-[11px] font-semibold whitespace-nowrap shrink-0">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-[#166534] border border-emerald-200 text-[11px] font-semibold whitespace-nowrap shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                             <span>Shift #<span x-text="shift.id"></span> · <span x-text="shift.user?.name"></span></span>
                         </span>
                     </template>
@@ -44,22 +44,22 @@
                     <button
                         @click="soundEnabled = !soundEnabled"
                         :title="soundEnabled ? 'Suara Kasir: Aktif' : 'Suara Kasir: Bisu'"
-                        class="w-8 h-8 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center transition shrink-0"
+                        class="w-8 h-8 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200/80 text-slate-600 flex items-center justify-center transition shrink-0"
                     >
-                        <i :class="soundEnabled ? 'fa-solid fa-volume-high text-[#154326]' : 'fa-solid fa-volume-xmark text-slate-400'" class="text-xs"></i>
+                        <i :class="soundEnabled ? 'fa-solid fa-volume-high text-[#15803D]' : 'fa-solid fa-volume-xmark text-slate-400'" class="text-xs"></i>
                     </button>
 
                     <!-- Shift Buttons -->
                     <template x-if="!shift">
-                        <button @click="modals.openShift = true" class="px-3.5 py-1.5 bg-[#154326] hover:bg-[#10341D] text-white rounded-lg text-[11px] font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
+                        <button @click="modals.openShift = true" class="px-3.5 py-1.5 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 text-white rounded-lg text-[11px] font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
                             <i class="fa-solid fa-door-open text-xs"></i> Buka Kasir
                         </button>
                     </template>
 
                     <template x-if="shift">
                         <div class="flex items-center gap-1.5">
-                            <button @click="modals.cashTransaction = true" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-[11px] font-semibold transition border border-slate-200 flex items-center gap-1.5 whitespace-nowrap">
-                                <i class="fa-solid fa-money-bill-transfer text-[#154326]"></i>
+                            <button @click="modals.cashTransaction = true" class="px-3 py-1.5 bg-white hover:bg-emerald-50 text-[#166534] rounded-lg text-[11px] font-semibold transition border border-emerald-200/80 flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-money-bill-transfer text-[#15803D]"></i>
                                 <span>Tarik / Tambah Kas</span>
                             </button>
                             <button @click="modals.closeShift = true" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-800 rounded-lg text-[11px] font-semibold transition border border-rose-200 flex items-center gap-1.5 whitespace-nowrap">
@@ -70,8 +70,8 @@
                     </template>
 
                     <!-- Recent Orders / Void Button -->
-                    <button @click="openRecentOrders()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-[11px] font-semibold transition border border-slate-200 flex items-center gap-1.5 whitespace-nowrap">
-                        <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>
+                    <button @click="openRecentOrders()" class="px-3 py-1.5 bg-white hover:bg-emerald-50 text-slate-700 rounded-lg text-[11px] font-semibold transition border border-emerald-200/80 flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-clock-rotate-left text-emerald-600/80"></i>
                         <span>Riwayat Transaksi</span>
                     </button>
                 </div>
@@ -87,7 +87,7 @@
                 <!-- Search & Quick Tools Bar -->
                 <div class="flex items-center gap-2 mb-3 shrink-0">
                     <div class="relative flex-1">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600/70 text-sm">
                             <i class="fa-solid fa-barcode text-base"></i>
                         </div>
                         <input
@@ -96,19 +96,19 @@
                             x-model="search"
                             @keydown.enter.prevent="handleBarcodeOrSearch()"
                             placeholder="Scan barcode atau cari nama produk..."
-                            class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300/90 rounded-lg text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B] transition-all"
+                            class="w-full pl-10 pr-4 py-2.5 bg-white border border-emerald-200/90 rounded-lg text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-[#15803D]/15 focus:border-[#15803D] transition-all"
                         >
                     </div>
 
-                    <button type="button" @click="refreshProducts()" title="Sinkronkan Katalog & Stok" class="px-3 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
-                        <i class="fa-solid fa-arrows-rotate text-[#154326]"></i>
+                    <button type="button" @click="refreshProducts()" title="Sinkronkan Katalog & Stok" class="px-3 py-2.5 bg-white hover:bg-emerald-50 text-[#166534] border border-emerald-200 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-arrows-rotate text-[#15803D]"></i>
                         <span class="hidden sm:inline">Sinkron</span>
                     </button>
-                    <a href="{{ route('products.index') }}" class="px-3 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
-                        <i class="fa-solid fa-box-open text-slate-500"></i>
+                    <a href="{{ route('products.index') }}" class="px-3 py-2.5 bg-white hover:bg-emerald-50 text-[#166534] border border-emerald-200 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-box-open text-[#15803D]"></i>
                         <span class="hidden sm:inline">Katalog</span>
                     </a>
-                    <button x-show="search || selectedCategory" @click="resetFilters()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition whitespace-nowrap">
+                    <button x-show="search || selectedCategory" @click="resetFilters()" class="px-3 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-[#166534] border border-emerald-200 rounded-lg text-xs font-semibold transition whitespace-nowrap">
                         Reset
                     </button>
                 </div>
@@ -117,13 +117,13 @@
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2 shrink-0">
                     <button
                         @click="selectedCategory = null; playAudioFx('pop')"
-                        :class="selectedCategory === null ? 'bg-[#154326] text-white border-[#154326]' : 'bg-white text-slate-600 hover:bg-slate-50 border-slate-200'"
+                        :class="selectedCategory === null ? 'bg-gradient-to-r from-[#166534] to-[#15803D] text-white border-[#166534] shadow-xs' : 'bg-white text-slate-600 hover:bg-emerald-50/80 hover:text-[#166534] border-emerald-200/80'"
                         class="px-3 py-1.5 rounded-lg border text-[11px] font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0"
                     >
                         <i class="fa-solid fa-border-all text-[10px]"></i>
                         <span>Semua Produk</span>
                         <span
-                            :class="selectedCategory === null ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'"
+                            :class="selectedCategory === null ? 'bg-white/20 text-white' : 'bg-emerald-50 text-[#166534]'"
                             class="px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums"
                             x-text="products.length"
                         ></span>
@@ -132,13 +132,13 @@
                     <template x-for="cat in categories" :key="cat.id">
                         <button
                             @click="selectedCategory = cat.id; playAudioFx('pop')"
-                            :class="selectedCategory === cat.id ? 'bg-[#154326] text-white border-[#154326]' : 'bg-white text-slate-600 hover:bg-slate-50 border-slate-200'"
+                            :class="selectedCategory === cat.id ? 'bg-gradient-to-r from-[#166534] to-[#15803D] text-white border-[#166534] shadow-xs' : 'bg-white text-slate-600 hover:bg-emerald-50/80 hover:text-[#166534] border-emerald-200/80'"
                             class="px-3 py-1.5 rounded-lg border text-[11px] font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0"
                         >
                             <i :class="'fa-solid ' + getCategoryIcon(cat.name)" class="text-[10px]"></i>
                             <span x-text="cat.name"></span>
                             <span
-                                :class="selectedCategory === cat.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'"
+                                :class="selectedCategory === cat.id ? 'bg-white/20 text-white' : 'bg-emerald-50 text-[#166534]'"
                                 class="px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums"
                                 x-text="products.filter(p => p.category_id === cat.id).length"
                             ></span>
@@ -152,11 +152,11 @@
 
                         @hasanyrole('admin|supervisor')
                             <!-- Add New Product Card -->
-                            <a href="{{ route('products.create') }}" class="rounded-xl border border-dashed border-slate-300 hover:border-[#174A2B] bg-white hover:bg-emerald-50/30 p-4 flex flex-col items-center justify-center text-center transition group min-h-[190px]">
-                                <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#154326] border border-emerald-200 flex items-center justify-center text-sm group-hover:bg-[#154326] group-hover:text-white transition mb-2.5">
+                            <a href="{{ route('products.create') }}" class="rounded-xl border border-dashed border-emerald-300 hover:border-[#15803D] bg-white hover:bg-emerald-50/40 p-4 flex flex-col items-center justify-center text-center transition group min-h-[190px]">
+                                <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#166534] border border-emerald-200 flex items-center justify-center text-sm group-hover:bg-gradient-to-br group-hover:from-[#166534] group-hover:to-[#15803D] group-hover:text-white transition mb-2.5">
                                     <i class="fa-solid fa-plus"></i>
                                 </div>
-                                <span class="font-bold text-xs text-slate-800 group-hover:text-[#154326]">Tambah Produk</span>
+                                <span class="font-bold text-xs text-slate-800 group-hover:text-[#166534]">Tambah Produk</span>
                                 <span class="text-[10px] text-slate-400 mt-0.5">Produk & Varian Baru</span>
                             </a>
                         @endhasanyrole
@@ -165,22 +165,22 @@
                         <template x-for="product in filteredProducts" :key="product.key || product.id">
                             <div
                                 @click="handleProductClick(product)"
-                                class="bg-white rounded-xl border border-slate-200/90 hover:border-[#174A2B] hover:shadow-md p-3.5 flex flex-col justify-between cursor-pointer group relative select-none transition-all"
+                                class="bg-white rounded-xl border border-emerald-200/75 hover:border-[#15803D] hover:shadow-md p-3.5 flex flex-col justify-between cursor-pointer group relative select-none transition-all"
                                 :class="{'opacity-50 grayscale cursor-not-allowed': product.total_stock <= 0}"
                             >
                                 <div>
                                     <!-- Thumbnail Box -->
-                                    <div class="w-full aspect-[4/3] rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-3xl mb-2.5 overflow-hidden relative">
+                                    <div class="w-full aspect-[4/3] rounded-lg bg-gradient-to-br from-emerald-50/50 via-white to-emerald-50/80 border border-emerald-100/80 flex items-center justify-center text-3xl mb-2.5 overflow-hidden relative">
                                         <template x-if="product.image">
                                             <img :src="product.image" :alt="product.name" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
                                         </template>
                                         <template x-if="!product.image">
-                                            <i :class="'fa-solid ' + getProductIcon(product.name, product.category_id)" class="text-[#154326]/70 text-3xl group-hover:scale-105 transition-transform"></i>
+                                            <i :class="'fa-solid ' + getProductIcon(product.name, product.category_id)" class="text-[#15803D]/80 text-3xl group-hover:scale-105 transition-transform"></i>
                                         </template>
 
                                         <!-- Top-right stock badge -->
                                         <span
-                                            :class="product.total_stock > 5 ? 'bg-emerald-50 text-[#154326] border-emerald-200' : (product.total_stock > 0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-800 border-rose-200')"
+                                            :class="product.total_stock > 5 ? 'bg-emerald-50 text-[#166534] border-emerald-200' : (product.total_stock > 0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-800 border-rose-200')"
                                             class="absolute top-2 right-2 px-2 py-0.5 rounded-md text-[10px] border font-semibold whitespace-nowrap tabular-nums"
                                         >
                                             • <span x-text="product.total_stock"></span> <span x-text="product.unit_symbol || 'pcs'"></span>
@@ -191,18 +191,18 @@
                                     <div class="flex items-center justify-between gap-1.5 mb-1">
                                         <span class="text-[10px] font-mono text-slate-400 tracking-wider truncate" x-text="product.sku"></span>
                                         <template x-if="product.variant_name">
-                                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200/80 text-[9px] font-semibold whitespace-nowrap shrink-0" x-text="product.variant_name"></span>
+                                            <span class="px-2 py-0.5 rounded bg-emerald-50 text-[#166534] border border-emerald-200/70 text-[9px] font-semibold whitespace-nowrap shrink-0" x-text="product.variant_name"></span>
                                         </template>
                                     </div>
 
                                     <!-- Product Name -->
-                                    <h4 class="font-bold text-slate-900 text-xs leading-snug line-clamp-2 group-hover:text-[#154326] transition min-h-[2rem]" x-text="product.base_name || product.name"></h4>
+                                    <h4 class="font-bold text-slate-900 text-xs leading-snug line-clamp-2 group-hover:text-[#166534] transition min-h-[2rem]" x-text="product.base_name || product.name"></h4>
                                 </div>
 
                                 <!-- Price & Add Button -->
-                                <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <div class="mt-2.5 pt-2 border-t border-emerald-100/70 flex items-center justify-between gap-2">
                                     <div class="text-xs sm:text-sm font-bold text-slate-900 truncate tabular-nums" x-text="formatCurrency(product.selling_price)"></div>
-                                    <div class="w-7 h-7 rounded-lg bg-emerald-50 text-[#154326] border border-emerald-200/70 flex items-center justify-center text-xs group-hover:bg-[#154326] group-hover:text-white group-hover:border-[#154326] transition shrink-0">
+                                    <div class="w-7 h-7 rounded-lg bg-emerald-50 text-[#166534] border border-emerald-200 flex items-center justify-center text-xs group-hover:bg-gradient-to-br group-hover:from-[#166534] group-hover:to-[#15803D] group-hover:text-white group-hover:border-[#166534] transition shrink-0">
                                         <i class="fa-solid fa-plus text-[10px]"></i>
                                     </div>
                                 </div>
@@ -223,19 +223,19 @@
             </div>
 
             <!-- COLUMN 2: RIGHT SIDE CART / ORDER LINE TICKET -->
-            <div class="w-80 lg:w-[355px] xl:w-[385px] bg-white border-l border-slate-200/90 flex flex-col z-20 shrink-0">
+            <div class="w-80 lg:w-[355px] xl:w-[385px] bg-white border-l border-emerald-200/80 flex flex-col z-20 shrink-0">
 
                 <!-- Cart Header -->
-                <div class="px-4 py-3 border-b border-slate-200/80 bg-slate-50/70">
+                <div class="px-4 py-3 border-b border-emerald-200/75 bg-gradient-to-r from-emerald-50/70 via-white to-emerald-50/40">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <div class="w-7 h-7 rounded-lg bg-[#154326] text-white flex items-center justify-center text-xs">
+                            <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#166534] to-[#15803D] text-white flex items-center justify-center text-xs">
                                 <i class="fa-solid fa-bag-shopping"></i>
                             </div>
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-800">
                                 Pesanan Pelanggan
                             </span>
-                            <span class="px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 text-[10px] font-semibold tabular-nums" x-text="cart.length + ' item'"></span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-100/80 text-[#166534] text-[10px] font-semibold tabular-nums" x-text="cart.length + ' item'"></span>
                         </div>
                         <button x-show="cart.length > 0" @click="clearCart(); playAudioFx('warn')" class="text-[11px] font-semibold text-rose-600 hover:text-rose-800 transition">
                             Kosongkan
@@ -247,7 +247,7 @@
                 <div class="flex-1 overflow-y-auto p-3.5 space-y-2.5">
                     <template x-if="cart.length === 0">
                         <div class="h-full flex flex-col items-center justify-center text-slate-400 text-center py-6">
-                            <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-xl text-slate-300 mb-2.5">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-50/70 border border-emerald-200/70 flex items-center justify-center text-xl text-emerald-500/70 mb-2.5">
                                 <i class="fa-solid fa-cart-shopping"></i>
                             </div>
                             <p class="text-xs font-bold text-slate-700">Keranjang Masih Kosong</p>
@@ -256,12 +256,12 @@
                     </template>
 
                     <template x-for="(item, index) in cart" :key="index">
-                        <div class="p-3 bg-white border border-slate-200/90 rounded-xl flex flex-col space-y-2 hover:border-slate-300 transition">
+                        <div class="p-3 bg-white border border-emerald-200/70 rounded-xl flex flex-col space-y-2 hover:border-emerald-300 transition">
                             <div class="flex items-start justify-between">
                                 <div class="flex-1 pr-2">
                                     <div class="font-bold text-slate-900 text-xs leading-snug" x-text="item.name"></div>
                                     <template x-if="item.variant_name">
-                                        <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[9px] font-semibold mt-1" x-text="item.variant_name"></span>
+                                        <span class="inline-block px-2 py-0.5 rounded bg-emerald-50 text-[#166534] text-[9px] font-semibold mt-1" x-text="item.variant_name"></span>
                                     </template>
                                 </div>
                                 <button @click="removeFromCart(index); playAudioFx('warn')" class="text-slate-400 hover:text-rose-600 transition text-xs p-1">
@@ -277,7 +277,7 @@
                                 </div>
 
                                 <!-- Quantity Stepper -->
-                                <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg p-0.5">
+                                <div class="flex items-center bg-emerald-50/50 border border-emerald-200/80 rounded-lg p-0.5">
                                     <button type="button" @click="decreaseQty(index)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-white rounded text-xs font-bold transition">-</button>
                                     <input
                                         type="number"
@@ -296,20 +296,20 @@
                 </div>
 
                 <!-- Cart Calculations & Footer Checkout -->
-                <div class="p-4 border-t border-slate-200/80 bg-slate-50/80 shrink-0 space-y-2.5">
+                <div class="p-4 border-t border-emerald-200/75 bg-emerald-50/35 shrink-0 space-y-2.5">
 
                     <!-- Filter Diskon / Promo Sedang Berlaku -->
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                                <i class="fa-solid fa-tag text-[#154326] text-[10px]"></i>
+                                <i class="fa-solid fa-tag text-[#15803D] text-[10px]"></i>
                                 Promo Berlaku
                             </span>
-                            <div class="inline-flex items-center bg-white border border-slate-200 rounded-lg p-0.5 text-[10px] font-semibold">
+                            <div class="inline-flex items-center bg-white border border-emerald-200 rounded-lg p-0.5 text-[10px] font-semibold">
                                 <button
                                     type="button"
                                     @click="promoFilter = 'all'"
-                                    :class="promoFilter === 'all' ? 'bg-[#154326] text-white' : 'text-slate-500 hover:text-slate-800'"
+                                    :class="promoFilter === 'all' ? 'bg-gradient-to-r from-[#166534] to-[#15803D] text-white' : 'text-slate-500 hover:text-[#166534]'"
                                     class="px-2.5 py-0.5 rounded-md transition"
                                 >
                                     Semua <span x-text="availablePromotions.length"></span>
@@ -317,7 +317,7 @@
                                 <button
                                     type="button"
                                     @click="promoFilter = 'eligible'"
-                                    :class="promoFilter === 'eligible' ? 'bg-[#154326] text-white' : 'text-slate-500 hover:text-slate-800'"
+                                    :class="promoFilter === 'eligible' ? 'bg-gradient-to-r from-[#166534] to-[#15803D] text-white' : 'text-slate-500 hover:text-[#166534]'"
                                     class="px-2.5 py-0.5 rounded-md transition"
                                 >
                                     Siap Pakai <span x-text="eligiblePromotionsCount"></span>
@@ -329,7 +329,7 @@
                             :value="matchedPromo ? String(matchedPromo.id) : ''"
                             @change="selectPromoById($event.target.value)"
                             aria-label="Filter promo dan diskon berlaku"
-                            class="w-full text-xs py-2 px-3 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B] font-medium text-slate-700"
+                            class="w-full text-xs py-2 px-3 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#15803D]/15 focus:border-[#15803D] font-medium text-slate-700"
                         >
                             <option value="" x-text="filteredPromotions.length ? '-- Pilih diskon / promo berlaku --' : (promoFilter === 'eligible' && availablePromotions.length ? '-- Belum ada promo yang memenuhi syarat --' : '-- Tidak ada promo berlaku saat ini --')"></option>
                             <template x-for="promo in filteredPromotions" :key="promo.id">
@@ -351,7 +351,7 @@
                                 @input="syncPromoFromInput()"
                                 @keydown.enter.prevent="applyPromo()"
                                 placeholder="Masukkan kode voucher..."
-                                class="w-full text-xs py-2 pl-3 pr-8 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B] font-medium uppercase placeholder:normal-case"
+                                class="w-full text-xs py-2 pl-3 pr-8 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#15803D]/15 focus:border-[#15803D] font-medium uppercase placeholder:normal-case"
                             >
                             <button
                                 type="button"
@@ -371,7 +371,7 @@
                     <template x-if="matchedPromo">
                         <div
                             class="text-[11px] font-semibold px-3 py-1.5 rounded-lg flex items-center justify-between gap-2"
-                            :class="calculateDiscount() > 0 ? 'bg-emerald-50 text-[#154326] border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'"
+                            :class="calculateDiscount() > 0 ? 'bg-emerald-50 text-[#166534] border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'"
                         >
                             <span x-text="calculateDiscount() > 0 ? ('Promo ' + (matchedPromo.code || matchedPromo.name) + ' aktif -' + formatCurrency(calculateDiscount())) : ('Promo ' + (matchedPromo.code || matchedPromo.name) + ': ' + promoRequirementHint(matchedPromo))"></span>
                             <button type="button" @click="clearPromo()" class="text-[10px] font-bold underline shrink-0">Lepas</button>
@@ -387,20 +387,20 @@
                     <!-- Loyalty Redemption Checkbox -->
                     <template x-if="selectedCustomer && selectedCustomer.loyalty_points > 0">
                         <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 cursor-pointer p-2.5 bg-amber-50 rounded-lg border border-amber-200">
-                            <input type="checkbox" x-model="redeemLoyalty" class="w-4 h-4 rounded border-slate-300 text-[#154326] focus:ring-[#174A2B]">
+                            <input type="checkbox" x-model="redeemLoyalty" class="w-4 h-4 rounded border-slate-300 text-[#15803D] focus:ring-[#15803D]">
                             <span>Tukarkan <strong x-text="selectedCustomer.loyalty_points"></strong> Poin — <span x-text="formatCurrency(selectedCustomer.loyalty_points * 100)"></span></span>
                         </label>
                     </template>
 
                     <!-- Financial Summary Breakdown -->
-                    <div class="space-y-1.5 text-xs text-slate-600 pt-1.5 border-t border-slate-200">
+                    <div class="space-y-1.5 text-xs text-slate-600 pt-1.5 border-t border-emerald-200/70">
                         <div class="flex justify-between">
                             <span>Subtotal</span>
                             <span class="font-semibold text-slate-800 tabular-nums" x-text="formatCurrency(calculateSubtotal())"></span>
                         </div>
 
                         <template x-if="calculateDiscount() > 0">
-                            <div class="flex justify-between text-[#154326] font-semibold">
+                            <div class="flex justify-between text-[#166534] font-semibold">
                                 <span>Potongan Promo</span>
                                 <span class="tabular-nums" x-text="'-' + formatCurrency(calculateDiscount())"></span>
                             </div>
@@ -428,9 +428,9 @@
                         </template>
 
                         <!-- Grand Total -->
-                        <div class="flex justify-between items-center text-sm font-bold text-slate-900 pt-2 border-t border-slate-200">
+                        <div class="flex justify-between items-center text-sm font-bold text-slate-900 pt-2 border-t border-emerald-200/70">
                             <span class="uppercase tracking-wide text-xs font-bold text-slate-700">Total Tagihan</span>
-                            <span class="text-xl font-bold text-slate-900 tabular-nums" x-text="formatCurrency(calculateGrandTotal())"></span>
+                            <span class="text-xl font-bold text-[#166534] tabular-nums" x-text="formatCurrency(calculateGrandTotal())"></span>
                         </div>
                     </div>
 
@@ -439,7 +439,7 @@
                         <button
                             @click="parkActiveOrder()"
                             :disabled="cart.length === 0"
-                            class="px-2 py-2.5 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5"
+                            class="px-2 py-2.5 bg-white hover:bg-emerald-50 disabled:opacity-50 text-slate-700 border border-emerald-200 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5"
                         >
                             <i class="fa-solid fa-pause text-amber-600"></i>
                             <span>Tahan</span>
@@ -448,7 +448,7 @@
                         <button
                             @click="openPaymentModal()"
                             :disabled="cart.length === 0 || !shift"
-                            class="col-span-2 px-4 py-2.5 bg-[#154326] hover:bg-[#10341D] disabled:opacity-50 text-white rounded-lg text-xs font-semibold tracking-wide transition flex items-center justify-center gap-2"
+                            class="col-span-2 px-4 py-2.5 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 disabled:opacity-50 text-white rounded-lg text-xs font-semibold tracking-wide shadow-xs transition flex items-center justify-center gap-2"
                         >
                             <i class="fa-solid fa-credit-card"></i>
                             <span>Proses Pembayaran</span>

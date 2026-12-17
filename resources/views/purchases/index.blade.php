@@ -19,15 +19,15 @@
                         <span>{{ $lowStockCount }} Stok Kritis</span>
                     </a>
                 @endif
-                <a href="{{ route('inventory.index') }}" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-boxes-stacked text-slate-500 text-xs"></i>
+                <a href="{{ route('inventory.index') }}" class="px-3.5 py-2 bg-white hover:bg-emerald-50 border border-emerald-200 text-[#166534] rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-boxes-stacked text-[#15803D] text-xs"></i>
                     <span>Stok FEFO</span>
                 </a>
-                <a href="{{ route('products.index') }}" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-utensils text-slate-500 text-xs"></i>
+                <a href="{{ route('products.index') }}" class="px-3.5 py-2 bg-white hover:bg-emerald-50 border border-emerald-200 text-[#166534] rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-utensils text-[#15803D] text-xs"></i>
                     <span>Katalog</span>
                 </a>
-                <a href="{{ route('purchases.create') }}" class="px-4 py-2 bg-[#154326] hover:bg-[#10351D] text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2">
+                <a href="{{ route('purchases.create') }}" class="px-4 py-2 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2">
                     <i class="fa-solid fa-plus text-xs"></i>
                     <span>Buat PO Baru</span>
                 </a>
@@ -37,7 +37,7 @@
 
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
         <div class="cute-card overflow-hidden">
-            <div class="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-50/80 via-white to-emerald-50/30 border-b border-emerald-200/75 flex items-center justify-between gap-2">
                 <div>
                     <h3 class="text-sm font-bold text-slate-900">Daftar Purchase Order Kulakan</h3>
                     <p class="text-[11px] text-slate-500">Pantau status pesanan ke rekanan supplier dan verifikasi barang masuk gudang.</p>
@@ -45,7 +45,7 @@
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-slate-50/90 uppercase text-[10px] font-bold text-slate-500 border-b border-slate-200">
+                    <thead class="bg-emerald-50/60 uppercase text-[10px] font-bold text-[#166534] border-b border-emerald-200/80">
                         <tr>
                             <th class="py-3.5 px-5">No. PO</th>
                             <th class="py-3.5 px-4">Tanggal Order</th>

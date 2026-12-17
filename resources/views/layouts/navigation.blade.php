@@ -111,37 +111,37 @@
 @endphp
 
 <!-- DESKTOP SIDEBAR -->
-<aside class="hidden lg:flex w-64 xl:w-[260px] bg-white border-r border-slate-200/90 flex-col h-screen sticky top-0 shrink-0 z-30 select-none overflow-hidden">
+<aside class="hidden lg:flex w-64 xl:w-[260px] bg-white border-r border-emerald-200/75 flex-col h-screen sticky top-0 shrink-0 z-30 select-none overflow-hidden">
 
-    <!-- Top Forest Green Trim -->
-    <div class="h-[3px] w-full shrink-0 bg-[#154326]"></div>
+    <!-- Top Emerald Green Trim -->
+    <div class="h-[3px] w-full shrink-0 bg-gradient-to-r from-[#166534] via-[#15803D] to-[#16A34A]"></div>
 
     <div class="flex-1 min-h-0 flex flex-col px-3 pt-3 pb-2.5 justify-between gap-2">
 
         <!-- Brand Identity Header -->
         <div class="shrink-0">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-3 p-2.5 rounded-xl bg-[#154326] text-white transition-colors hover:bg-[#194F2D]">
-                <div class="w-9 h-9 rounded-lg bg-white p-0.5 shrink-0 overflow-hidden">
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-3 p-2.5 rounded-xl bg-gradient-to-br from-[#166534] via-[#15803D] to-[#16A34A] text-white shadow-sm transition-all hover:brightness-105">
+                <div class="w-9 h-9 rounded-lg bg-white p-0.5 shadow-xs shrink-0 overflow-hidden">
                     <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center rounded-[6px]">
                 </div>
                 <div class="flex flex-col min-w-0">
                     <span class="text-white font-bold text-sm tracking-tight leading-tight">POSZYA</span>
-                    <span class="text-[11px] font-medium text-emerald-100/90 truncate">Galeri Etham Nusantara</span>
+                    <span class="text-[11px] font-medium text-emerald-50/95 truncate">Galeri Etham Nusantara</span>
                 </div>
             </a>
 
             <!-- Highlighted POS Terminal Button (Cashier Only) -->
             @role('cashier')
                 <div class="mt-2.5">
-                    <a href="{{ route('pos.terminal') }}" class="w-full px-3 py-2.5 rounded-lg transition-colors flex items-center justify-between {{ request()->routeIs('pos.*') ? 'bg-[#154326] text-white font-semibold shadow-xs' : 'bg-emerald-50 hover:bg-emerald-100/80 text-[#154326] border border-emerald-200 font-semibold' }}">
+                    <a href="{{ route('pos.terminal') }}" class="w-full px-3 py-2.5 rounded-lg transition-all flex items-center justify-between {{ request()->routeIs('pos.*') ? 'bg-gradient-to-r from-[#166534] to-[#15803D] text-white font-semibold shadow-sm' : 'bg-emerald-50 hover:bg-emerald-100/80 text-[#166534] border border-emerald-200 font-semibold' }}">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <i class="fa-solid fa-cash-register text-xs shrink-0 {{ request()->routeIs('pos.*') ? 'text-emerald-200' : 'text-[#154326]' }}"></i>
+                            <i class="fa-solid fa-cash-register text-xs shrink-0 {{ request()->routeIs('pos.*') ? 'text-emerald-100' : 'text-[#15803D]' }}"></i>
                             <div class="min-w-0">
                                 <div class="text-xs leading-tight truncate">Terminal Kasir</div>
-                                <div class="text-[10px] {{ request()->routeIs('pos.*') ? 'text-emerald-200' : 'text-emerald-700' }} font-medium truncate">Proses Transaksi</div>
+                                <div class="text-[10px] {{ request()->routeIs('pos.*') ? 'text-emerald-100' : 'text-emerald-700' }} font-medium truncate">Proses Transaksi</div>
                             </div>
                         </div>
-                        <i class="fa-solid fa-chevron-right text-[10px] opacity-70 shrink-0"></i>
+                        <i class="fa-solid fa-chevron-right text-[10px] opacity-75 shrink-0"></i>
                     </a>
                 </div>
             @endrole
@@ -152,7 +152,7 @@
             @foreach ($navGroups as $group)
                 <div>
                     <div class="px-2.5 mb-1">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700/70">
                             {{ $group['title'] }}
                         </span>
                     </div>
@@ -161,9 +161,9 @@
                         @foreach ($group['items'] as $item)
                             <a
                                 href="{{ $item['route'] }}"
-                                class="group w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] transition-colors {{ $item['active'] ? 'bg-[#154326] text-white font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 font-medium' }}"
+                                class="group w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] transition-all {{ $item['active'] ? 'bg-gradient-to-r from-[#166534] to-[#15803D] text-white font-semibold shadow-xs' : 'text-slate-600 hover:text-[#166534] hover:bg-emerald-50/80 font-medium' }}"
                             >
-                                <i class="fa-solid {{ $item['icon'] }} w-4 text-center text-xs shrink-0 {{ $item['active'] ? 'text-emerald-200' : 'text-slate-400 group-hover:text-[#154326]' }}"></i>
+                                <i class="fa-solid {{ $item['icon'] }} w-4 text-center text-xs shrink-0 {{ $item['active'] ? 'text-emerald-100' : 'text-slate-400 group-hover:text-[#15803D]' }}"></i>
                                 <span class="truncate">{!! $item['label'] !!}</span>
                             </a>
                         @endforeach
@@ -173,15 +173,15 @@
         </nav>
 
         <!-- Bottom Section: User Profile & Quick Logout -->
-        <div class="pt-2 border-t border-slate-200/80 shrink-0">
-            <div class="flex items-center justify-between gap-2 p-2 bg-slate-50 rounded-xl border border-slate-200/80">
+        <div class="pt-2 border-t border-emerald-100 shrink-0">
+            <div class="flex items-center justify-between gap-2 p-2 bg-emerald-50/60 rounded-xl border border-emerald-200/75">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-8 h-8 rounded-lg bg-[#154326] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#166534] to-[#15803D] text-white flex items-center justify-center font-bold text-xs shrink-0">
                         {{ strtoupper(substr($user->name, 0, 1)) }}
                     </div>
                     <div class="min-w-0">
                         <div class="text-xs font-bold text-slate-900 truncate leading-tight">{{ $user->name }}</div>
-                        <div class="text-[10px] font-medium text-slate-500 truncate leading-tight">{{ $roleDisplay }}</div>
+                        <div class="text-[10px] font-medium text-emerald-700 truncate leading-tight">{{ $roleDisplay }}</div>
                     </div>
                 </div>
 
@@ -190,7 +190,7 @@
                     <button
                         type="submit"
                         title="Keluar Akun"
-                        class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-400 hover:text-rose-600 flex items-center justify-center transition"
+                        class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 border border-emerald-200/80 hover:border-rose-200 text-slate-400 hover:text-rose-600 flex items-center justify-center transition"
                     >
                         <i class="fa-solid fa-arrow-right-from-bracket text-[11px]"></i>
                     </button>
@@ -225,29 +225,29 @@
              class="relative mr-14 flex w-full max-w-xs flex-1">
 
             <div class="w-full bg-white flex flex-col justify-between h-full shadow-xl overflow-hidden">
-                <div class="h-[3px] w-full shrink-0 bg-[#154326]"></div>
+                <div class="h-[3px] w-full shrink-0 bg-gradient-to-r from-[#166534] via-[#15803D] to-[#16A34A]"></div>
 
                 <div class="flex-1 min-h-0 flex flex-col p-4 justify-between gap-3">
                     <!-- Mobile Header -->
                     <div class="shrink-0">
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#154326] text-white">
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-gradient-to-br from-[#166534] via-[#15803D] to-[#16A34A] text-white shadow-sm">
                             <div class="flex items-center space-x-2.5 min-w-0">
                                 <div class="w-9 h-9 rounded-lg bg-white p-0.5 shrink-0 overflow-hidden">
                                     <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center rounded-[6px]">
                                 </div>
                                 <div class="min-w-0">
                                     <span class="text-white font-bold text-sm block leading-tight">POSZYA</span>
-                                    <p class="text-[10px] text-emerald-100 font-medium truncate">Galeri Etham Nusantara</p>
+                                    <p class="text-[10px] text-emerald-50 font-medium truncate">Galeri Etham Nusantara</p>
                                 </div>
                             </div>
-                            <button @click="mobileSidebarOpen = false" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0">
+                            <button @click="mobileSidebarOpen = false" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0">
                                 <i class="fa-solid fa-xmark text-sm"></i>
                             </button>
                         </div>
 
                         @role('cashier')
                             <div class="mt-3">
-                                <a href="{{ route('pos.terminal') }}" class="w-full px-3 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[#154326] font-semibold text-xs flex items-center justify-between">
+                                <a href="{{ route('pos.terminal') }}" class="w-full px-3 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[#166534] font-semibold text-xs flex items-center justify-between">
                                     <span class="flex items-center gap-2"><i class="fa-solid fa-cash-register"></i> Terminal Kasir</span>
                                     <i class="fa-solid fa-chevron-right text-[10px]"></i>
                                 </a>
@@ -260,12 +260,12 @@
                         @foreach ($navGroups as $group)
                             <div>
                                 <div class="px-2.5 mb-1">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $group['title'] }}</span>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700/70">{{ $group['title'] }}</span>
                                 </div>
                                 <div class="space-y-0.5">
                                     @foreach ($group['items'] as $item)
-                                        <a href="{{ $item['route'] }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs {{ $item['active'] ? 'bg-[#154326] text-white font-semibold' : 'text-slate-700 hover:bg-slate-100 font-medium' }}">
-                                            <i class="fa-solid {{ $item['icon'] }} w-4 text-center {{ $item['active'] ? 'text-emerald-200' : 'text-slate-400' }}"></i>
+                                        <a href="{{ $item['route'] }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs {{ $item['active'] ? 'bg-gradient-to-r from-[#166534] to-[#15803D] text-white font-semibold' : 'text-slate-700 hover:bg-emerald-50/80 hover:text-[#166534] font-medium' }}">
+                                            <i class="fa-solid {{ $item['icon'] }} w-4 text-center {{ $item['active'] ? 'text-emerald-100' : 'text-slate-400' }}"></i>
                                             <span class="truncate">{!! $item['label'] !!}</span>
                                         </a>
                                     @endforeach
@@ -275,15 +275,15 @@
                     </nav>
 
                     <!-- Mobile User Bottom -->
-                    <div class="pt-3 border-t border-slate-200 shrink-0">
-                        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 mb-2.5">
+                    <div class="pt-3 border-t border-emerald-100 shrink-0">
+                        <div class="flex items-center justify-between p-2 rounded-xl bg-emerald-50/60 border border-emerald-200/75 mb-2.5">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                <div class="w-8 h-8 rounded-lg bg-[#154326] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#166534] to-[#15803D] text-white flex items-center justify-center font-bold text-xs shrink-0">
                                     {{ strtoupper(substr($user->name, 0, 1)) }}
                                 </div>
                                 <div class="min-w-0">
                                     <div class="font-bold text-xs text-slate-900 truncate">{{ $user->name }}</div>
-                                    <div class="text-[10px] text-slate-500 font-medium">{{ $roleDisplay }}</div>
+                                    <div class="text-[10px] text-emerald-700 font-medium">{{ $roleDisplay }}</div>
                                 </div>
                             </div>
                         </div>

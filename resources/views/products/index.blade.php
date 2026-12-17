@@ -6,7 +6,7 @@
                     <h2 class="font-bold text-xl text-slate-900 tracking-tight">
                         Katalog Produk & Menu
                     </h2>
-                    <span class="cute-pill bg-emerald-50 text-[#154326] border border-emerald-200/80 text-[10px] font-bold">
+                    <span class="cute-pill bg-emerald-50 text-[#166534] border border-emerald-200 text-[10px] font-bold">
                         Katalog
                     </span>
                 </div>
@@ -20,13 +20,13 @@
             </div>
             <div class="flex items-center gap-2">
                 @role('cashier')
-                    <a href="{{ route('pos.terminal') }}" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold transition flex items-center gap-2">
-                        <i class="fa-solid fa-cash-register text-[#154326] text-xs"></i>
+                    <a href="{{ route('pos.terminal') }}" class="px-4 py-2 bg-white hover:bg-emerald-50 text-[#166534] border border-emerald-200 rounded-lg text-xs font-semibold transition flex items-center gap-2">
+                        <i class="fa-solid fa-cash-register text-[#15803D] text-xs"></i>
                         <span>Buka Terminal Kasir</span>
                     </a>
                 @endrole
                 @hasanyrole('admin|supervisor')
-                    <a href="{{ route('products.create') }}" class="px-4 py-2 bg-[#154326] hover:bg-[#10351D] text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2">
+                    <a href="{{ route('products.create') }}" class="px-4 py-2 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2">
                         <i class="fa-solid fa-plus text-xs"></i>
                         <span>+ Tambah Menu Baru</span>
                     </a>
@@ -41,18 +41,18 @@
         <div class="cute-card p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
             <form action="{{ route('products.index') }}" method="GET" class="flex-1 flex flex-col sm:flex-row items-center gap-3 w-full">
                 <div class="relative w-full sm:w-80">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama produk, SKU, atau barcode..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B]">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600/70 text-xs"></i>
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama produk, SKU, atau barcode..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-[#15803D]/15 focus:border-[#15803D]">
                 </div>
 
-                <select name="category_id" class="w-full sm:w-56 py-2 px-3.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B]">
+                <select name="category_id" class="w-full sm:w-56 py-2 px-3.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-[#15803D]/15 focus:border-[#15803D]">
                     <option value="">Semua Kategori</option>
                     @foreach ($categories as $cat)
                         <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                     @endforeach
                 </select>
 
-                <button type="submit" class="px-4 py-2 bg-[#154326] hover:bg-[#10351D] text-white rounded-lg text-xs font-semibold transition">
+                <button type="submit" class="px-4 py-2 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 text-white rounded-lg text-xs font-semibold transition">
                     Filter Menu
                 </button>
                 @if (request()->hasAny(['search', 'category_id']))
@@ -63,19 +63,19 @@
 
         <!-- Products Table Card -->
         <div class="cute-card overflow-hidden">
-            <div class="px-5 py-3.5 bg-white border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-50/80 via-white to-emerald-50/30 border-b border-emerald-200/75 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                     <h3 class="text-sm font-bold text-slate-900">Daftar Produk & Varian</h3>
                     <p class="text-[11px] text-slate-500">Tersinkronisasi otomatis dengan stok outlet, HPP, supplier, dan kasir.</p>
                 </div>
-                <span class="cute-pill bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold shrink-0 whitespace-nowrap">
+                <span class="cute-pill bg-emerald-50 text-[#166534] border border-emerald-200 text-[11px] font-semibold shrink-0 whitespace-nowrap">
                     {{ $products->total() }} Produk Terdaftar
                 </span>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-slate-50/90 uppercase text-[10px] font-bold text-slate-500 border-b border-slate-200">
+                    <thead class="bg-emerald-50/60 uppercase text-[10px] font-bold text-[#166534] border-b border-emerald-200/80">
                         <tr>
                             <th class="py-3 px-5">Produk</th>
                             <th class="py-3 px-4">Kategori & Supplier</th>

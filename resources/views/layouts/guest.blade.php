@@ -15,11 +15,11 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased text-slate-800 bg-[#F3F6F4] min-h-screen flex items-center justify-center p-4 sm:p-6 selection:bg-emerald-100 selection:text-emerald-950">
-        <div class="w-full max-w-4xl bg-white rounded-2xl border border-slate-200/90 shadow-[0_18px_45px_-18px_rgba(15,23,42,0.14)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+    <body class="font-sans antialiased text-slate-800 bg-gradient-to-br from-[#F4FAF6] via-white to-[#EAF5EE] min-h-screen flex items-center justify-center p-4 sm:p-6 selection:bg-emerald-100 selection:text-emerald-950">
+        <div class="w-full max-w-4xl bg-white rounded-2xl border border-emerald-200/80 shadow-[0_20px_50px_-18px_rgba(22,101,52,0.14)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
 
             <!-- Left Brand & Identity Panel (Desktop) -->
-            <div class="hidden lg:flex lg:col-span-5 bg-gradient-to-b from-[#133A22] via-[#174A2B] to-[#1D5B35] text-white p-9 flex-col justify-between relative overflow-hidden">
+            <div class="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-[#166534] via-[#15803D] to-[#16A34A] text-white p-9 flex-col justify-between relative overflow-hidden">
                 <div
                     class="absolute inset-0 opacity-[0.07] pointer-events-none"
                     style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 28px 28px;"

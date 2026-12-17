@@ -4,7 +4,7 @@
 
 @layer base {
     body {
-        @apply bg-[#F4F6F5] text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-950;
+        @apply bg-[#F4FAF6] text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-950;
         font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
 }
@@ -18,15 +18,15 @@
     background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-    @apply bg-slate-300/80 rounded-full hover:bg-slate-400;
+    @apply bg-emerald-300/70 rounded-full hover:bg-emerald-400;
 }
 
-/* Structured enterprise white cards & inputs */
+/* Bright & structured enterprise white cards & inputs */
 .cute-card {
-    @apply bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.04),0_6px_16px_-6px_rgba(15,23,42,0.05)] transition-all duration-150;
+    @apply bg-white rounded-xl border border-emerald-200/75 shadow-[0_2px_10px_-4px_rgba(22,101,52,0.07),0_1px_3px_rgba(15,23,42,0.03)] transition-all duration-150;
 }
 .cute-card-interactive {
-    @apply bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-[#174A2B]/40 hover:shadow-md transition-all duration-150;
+    @apply bg-white rounded-xl border border-emerald-200/75 shadow-[0_2px_8px_-3px_rgba(22,101,52,0.06)] hover:border-emerald-500/60 hover:shadow-md transition-all duration-150;
 }
 
 .cute-pill {
@@ -34,7 +34,7 @@
 }
 
 .cute-input {
-    @apply rounded-lg border-slate-300 bg-white px-3.5 py-2 text-sm transition focus:border-[#174A2B] focus:bg-white focus:ring-2 focus:ring-[#174A2B]/15;
+    @apply rounded-lg border-emerald-200/90 bg-white px-3.5 py-2 text-sm transition focus:border-[#15803D] focus:bg-white focus:ring-2 focus:ring-[#15803D]/15;
 }
 
 /* Hide scrollbar utility */

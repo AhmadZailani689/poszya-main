@@ -6,8 +6,8 @@
                     <h2 class="font-bold text-xl text-slate-900 tracking-tight">
                         Ringkasan Bisnis & Performa Toko
                     </h2>
-                    <span class="cute-pill bg-emerald-50 text-[#154326] text-[10px] font-bold border border-emerald-200/80">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                    <span class="cute-pill bg-emerald-50 text-[#166534] text-[10px] font-bold border border-emerald-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                         LIVE
                     </span>
                 </div>
@@ -15,7 +15,7 @@
             </div>
             @role('cashier')
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('pos.terminal') }}" class="px-4 py-2 bg-[#154326] hover:bg-[#10351D] text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2">
+                    <a href="{{ route('pos.terminal') }}" class="px-4 py-2 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2">
                         <i class="fa-solid fa-cash-register text-xs"></i>
                         <span>Buka Terminal Kasir</span>
                     </a>
@@ -27,7 +27,7 @@
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
 
         <!-- Hero Welcome Strip -->
-        <div class="relative overflow-hidden rounded-xl px-6 py-5 bg-gradient-to-r from-[#133A22] via-[#174A2B] to-[#1D5B35] border border-[#143D23] shadow-sm text-white">
+        <div class="relative overflow-hidden rounded-xl px-6 py-5 bg-gradient-to-r from-[#166534] via-[#15803D] to-[#16A34A] border border-emerald-700/30 shadow-sm text-white">
             <div
                 class="absolute inset-0 opacity-[0.06] pointer-events-none"
                 style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 28px 28px;"
@@ -66,14 +66,14 @@
             <div class="cute-card p-5">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Penjualan Hari Ini</span>
-                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#154326] border border-emerald-200/70 flex items-center justify-center text-xs">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#166534] border border-emerald-200 flex items-center justify-center text-xs">
                         <i class="fa-solid fa-rupiah-sign"></i>
                     </div>
                 </div>
                 <div class="text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
                     Rp {{ number_format($todayRevenue, 0, ',', '.') }}
                 </div>
-                <div class="mt-2 text-[11px] text-slate-500 font-medium">
+                <div class="mt-2 text-[11px] text-emerald-700 font-medium">
                     {{ $todayOrderCount }} transaksi lunas
                 </div>
             </div>
@@ -82,7 +82,7 @@
             <div class="cute-card p-5">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Laba Kotor Hari Ini</span>
-                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#154326] border border-emerald-200/70 flex items-center justify-center text-xs">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#166534] border border-emerald-200 flex items-center justify-center text-xs">
                         <i class="fa-solid fa-chart-line"></i>
                     </div>
                 </div>
@@ -98,7 +98,7 @@
             <div class="cute-card p-5">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Penjualan Bulan Ini</span>
-                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#154326] border border-emerald-200/70 flex items-center justify-center text-xs">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#166534] border border-emerald-200 flex items-center justify-center text-xs">
                         <i class="fa-regular fa-calendar"></i>
                     </div>
                 </div>
@@ -114,13 +114,13 @@
             <div class="cute-card p-5">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Status Shift Kasir</span>
-                    <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 border border-slate-200/80 flex items-center justify-center text-xs">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#166534] border border-emerald-200 flex items-center justify-center text-xs">
                         <i class="fa-solid fa-user-clock"></i>
                     </div>
                 </div>
                 @if ($activeShift)
                     <div class="text-sm font-bold text-slate-900 flex items-center gap-2 truncate">
-                        <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                         <span class="truncate">{{ $activeShift->user->name }}</span>
                     </div>
                     <div class="text-[11px] text-slate-500 mt-2 font-medium tabular-nums">
@@ -136,7 +136,7 @@
             <div class="cute-card p-5 {{ $lowStockCount > 0 ? 'border-rose-200/90' : '' }}">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-[11px] font-semibold uppercase tracking-wider {{ $lowStockCount > 0 ? 'text-rose-700' : 'text-slate-500' }}">Stok Menipis</span>
-                    <div class="w-8 h-8 rounded-lg {{ $lowStockCount > 0 ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-50 text-[#154326] border border-emerald-200/70' }} flex items-center justify-center text-xs">
+                    <div class="w-8 h-8 rounded-lg {{ $lowStockCount > 0 ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-50 text-[#166534] border border-emerald-200' }} flex items-center justify-center text-xs">
                         <i class="fa-solid fa-triangle-exclamation"></i>
                     </div>
                 </div>
@@ -144,7 +144,7 @@
                     {{ $lowStockCount }} <span class="text-xs font-medium text-slate-500">Item</span>
                 </div>
                 <div class="mt-2">
-                    <a href="{{ route('inventory.index', ['low_stock' => 1]) }}" class="inline-flex items-center gap-1 text-[11px] font-semibold {{ $lowStockCount > 0 ? 'text-rose-700 hover:text-rose-900' : 'text-[#154326] hover:underline' }}">
+                    <a href="{{ route('inventory.index', ['low_stock' => 1]) }}" class="inline-flex items-center gap-1 text-[11px] font-semibold {{ $lowStockCount > 0 ? 'text-rose-700 hover:text-rose-900' : 'text-[#166534] hover:underline' }}">
                         <span>Lihat daftar stok</span>
                         <i class="fa-solid fa-arrow-right text-[9px]"></i>
                     </a>
@@ -185,7 +185,7 @@
                                 Rp {{ number_format($day['revenue'], 0, ',', '.') }}
                             </div>
                             <div
-                                class="w-full max-w-[38px] rounded-t-md transition-all {{ $hasRevenue ? 'bg-[#174A2B] group-hover:bg-[#1E5F37]' : 'bg-slate-200' }}"
+                                class="w-full max-w-[38px] rounded-t-md transition-all {{ $hasRevenue ? 'bg-gradient-to-t from-[#166534] to-[#16A34A] group-hover:brightness-110' : 'bg-emerald-100' }}"
                                 style="height: {{ $heightPercent }}%;"
                             ></div>
                             <span class="text-[11px] font-medium text-slate-500 group-hover:text-slate-900 transition">{{ $day['date'] }}</span>
@@ -202,7 +202,7 @@
                             <h4 class="font-bold text-sm text-slate-900">Metode Pembayaran</h4>
                             <p class="text-xs text-slate-500 mt-0.5">Komposisi pembayaran 7 hari terakhir.</p>
                         </div>
-                        <div class="w-8 h-8 rounded-lg bg-slate-50 text-slate-500 border border-slate-200/80 flex items-center justify-center text-xs">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#166534] border border-emerald-200 flex items-center justify-center text-xs">
                             <i class="fa-solid fa-wallet"></i>
                         </div>
                     </div>
@@ -262,19 +262,19 @@
 
         <!-- Top Selling Products -->
         <div class="cute-card overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div class="px-6 py-4 bg-gradient-to-r from-emerald-50/80 via-white to-emerald-50/30 border-b border-emerald-200/75 flex items-center justify-between">
                 <div>
                     <h4 class="font-bold text-sm text-slate-900">Produk Terlaris</h4>
                     <p class="text-xs text-slate-500 mt-0.5">Daftar produk dengan kuantitas penjualan tertinggi.</p>
                 </div>
-                <span class="cute-pill bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold">Top 5</span>
+                <span class="cute-pill bg-emerald-50 text-[#166534] border border-emerald-200 text-[10px] font-bold">Top 5</span>
             </div>
 
             <div class="divide-y divide-slate-100 px-6">
                 @forelse ($topProducts as $idx => $item)
                     <div class="py-3.5 flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#154326] border border-emerald-200/70 flex items-center justify-center font-bold text-xs tabular-nums">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#166534] border border-emerald-200 flex items-center justify-center font-bold text-xs tabular-nums">
                                 #{{ $idx + 1 }}
                             </div>
                             <div>
@@ -284,7 +284,7 @@
                         </div>
                         <div class="text-right tabular-nums">
                             <div class="text-xs font-bold text-slate-900">{{ $item->total_qty }} Terjual</div>
-                            <div class="text-[11px] text-[#154326] font-semibold">Rp {{ number_format($item->total_revenue, 0, ',', '.') }}</div>
+                            <div class="text-[11px] text-[#15803D] font-semibold">Rp {{ number_format($item->total_revenue, 0, ',', '.') }}</div>
                         </div>
                     </div>
                 @empty
@@ -295,13 +295,13 @@
 
         <!-- Recent Transactions Table -->
         <div class="cute-card overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div class="px-6 py-4 bg-gradient-to-r from-emerald-50/80 via-white to-emerald-50/30 border-b border-emerald-200/75 flex items-center justify-between">
                 <div>
                     <h4 class="font-bold text-sm text-slate-900">Transaksi Kasir Terbaru</h4>
                     <p class="text-xs text-slate-500 mt-0.5">8 transaksi terakhir yang diproses di kasir.</p>
                 </div>
                 @role('cashier')
-                    <a href="{{ route('pos.terminal') }}" class="text-xs font-semibold text-[#154326] hover:underline">
+                    <a href="{{ route('pos.terminal') }}" class="text-xs font-semibold text-[#166534] hover:underline">
                         Buka Terminal Kasir &rarr;
                     </a>
                 @endrole
@@ -310,7 +310,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead>
-                        <tr class="bg-slate-50/90 text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-200">
+                        <tr class="bg-emerald-50/60 text-[#166534] uppercase text-[10px] tracking-wider border-b border-emerald-200/80">
                             <th class="py-3 px-6 font-bold">No. Invoice</th>
                             <th class="py-3 px-4 font-bold">Waktu</th>
                             <th class="py-3 px-4 font-bold">Pelanggan</th>
@@ -336,7 +336,7 @@
                                 <td class="py-3 px-4 font-bold text-slate-900 text-right whitespace-nowrap tabular-nums">Rp {{ number_format($order->total, 0, ',', '.') }}</td>
                                 <td class="py-3 px-4 text-center whitespace-nowrap">
                                     @if ($order->payment_status === 'paid')
-                                        <span class="cute-pill bg-emerald-50 text-[#154326] border border-emerald-200/80 text-[10px] font-bold">Lunas</span>
+                                        <span class="cute-pill bg-emerald-50 text-[#166534] border border-emerald-200 text-[10px] font-bold">Lunas</span>
                                     @elseif ($order->payment_status === 'void')
                                         <span class="cute-pill bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">Dibatalkan</span>
                                     @else

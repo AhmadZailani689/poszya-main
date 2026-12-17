@@ -14,7 +14,7 @@
             </div>
             @hasanyrole('admin|supervisor')
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('promotions.create') }}" class="px-4 py-2 bg-[#154326] hover:bg-[#10351D] text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2">
+                    <a href="{{ route('promotions.create') }}" class="px-4 py-2 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2">
                         <i class="fa-solid fa-plus text-xs"></i>
                         <span>Buat Promo Baru</span>
                     </a>
@@ -25,13 +25,13 @@
 
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
         <div class="cute-card overflow-hidden">
-            <div class="px-5 py-3.5 bg-white border-b border-slate-200">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-50/80 via-white to-emerald-50/30 border-b border-emerald-200/75">
                 <h3 class="text-sm font-bold text-slate-900">Daftar Promosi & Kode Voucher</h3>
                 <p class="text-[11px] text-slate-500">Promo aktif dan kode diskon yang siap dipakai pelanggan di kasir.</p>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-slate-50/90 uppercase text-[10px] font-bold text-slate-500 border-b border-slate-200">
+                    <thead class="bg-emerald-50/60 uppercase text-[10px] font-bold text-[#166534] border-b border-emerald-200/80">
                         <tr>
                             <th class="py-3.5 px-5">Nama Promosi</th>
                             <th class="py-3.5 px-4 font-mono">Kode Voucher</th>

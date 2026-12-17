@@ -13,7 +13,7 @@
                 <p class="text-xs text-slate-400 mt-0.5">Kelola hak akses peran Admin, Supervisor, Kasir, dan Gudang, penetapan cabang, serta 6-digit PIN otorisasi.</p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('users.create') }}" class="px-4 py-2.5 bg-[#154326] hover:bg-[#10341D] text-white rounded-lg text-xs font-semibold transition flex items-center gap-2">
+                <a href="{{ route('users.create') }}" class="px-4 py-2.5 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2">
                     <i class="fa-solid fa-user-plus text-xs"></i>
                     <span>Tambah Karyawan Baru</span>
                 </a>
@@ -23,8 +23,8 @@
 
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
         <div class="cute-card overflow-hidden">
-            <div class="px-5 py-4 bg-white border-b border-slate-200/80 flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-[#154326] text-white flex items-center justify-center text-xs shrink-0">
+            <div class="px-5 py-4 bg-gradient-to-r from-emerald-50/80 via-white to-emerald-50/30 border-b border-emerald-200/75 flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#166534] to-[#15803D] text-white flex items-center justify-center text-xs shrink-0">
                     <i class="fa-solid fa-users"></i>
                 </div>
                 <div>
@@ -34,7 +34,7 @@
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-slate-50/90 uppercase text-[10px] font-bold text-slate-600 border-b border-slate-200/80">
+                    <thead class="bg-emerald-50/60 uppercase text-[10px] font-bold text-[#166534] border-b border-emerald-200/80">
                         <tr>
                             <th class="py-3.5 px-5">Nama Karyawan</th>
                             <th class="py-3.5 px-4">Email / Akun</th>

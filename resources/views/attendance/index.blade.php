@@ -39,16 +39,16 @@
                                 <i class="fa-solid fa-camera"></i>
                             </div>
                             <p class="text-xs font-semibold">Kamera Belum Aktif</p>
-                            <button @click="startCamera()" class="mt-2.5 px-4 py-2 bg-[#154326] hover:bg-[#10341D] rounded-lg text-xs font-semibold transition">
+                            <button @click="startCamera()" class="mt-2.5 px-4 py-2 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 rounded-lg text-xs font-semibold transition">
                                 Nyalakan Kamera
                             </button>
                         </div>
                     </div>
 
                     <!-- GPS Coordinates Pill -->
-                    <div class="p-3 bg-slate-50 rounded-lg text-[11px] text-slate-600 mb-4 flex items-center justify-between border border-slate-200">
+                    <div class="p-3 bg-emerald-50/50 rounded-lg text-[11px] text-slate-600 mb-4 flex items-center justify-between border border-emerald-200/75">
                         <span class="flex items-center">
-                            <i class="fa-solid fa-location-crosshairs mr-1.5 text-[#154326]"></i>
+                            <i class="fa-solid fa-location-crosshairs mr-1.5 text-[#15803D]"></i>
                             GPS: <strong class="ml-1 text-slate-800" x-text="lat && lng ? `${lat.toFixed(4)}, ${lng.toFixed(4)}` : 'Mendeteksi...'"></strong>
                         </span>
                         <button @click="detectLocation()" class="w-6 h-6 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
@@ -225,13 +225,13 @@
 
                         @if ($canViewTeam)
                             <div class="flex flex-wrap items-center gap-2">
-                                <div class="inline-flex p-0.5 bg-white rounded-lg border border-slate-200 text-[11px] font-semibold">
+                                <div class="inline-flex p-0.5 bg-white rounded-lg border border-emerald-200 text-[11px] font-semibold">
                                     <a href="{{ route('attendance.index') }}"
-                                        class="px-3 py-1 rounded-md transition {{ $scope === 'self' ? 'bg-[#154326] text-white' : 'text-slate-600 hover:text-slate-900' }}">
+                                        class="px-3 py-1 rounded-md transition {{ $scope === 'self' ? 'bg-gradient-to-r from-[#166534] to-[#15803D] text-white' : 'text-slate-600 hover:text-[#166534]' }}">
                                         Absensi Saya
                                     </a>
                                     <a href="{{ route('attendance.index', ['scope' => 'team']) }}"
-                                        class="px-3 py-1 rounded-md transition {{ $scope === 'team' ? 'bg-[#154326] text-white' : 'text-slate-600 hover:text-slate-900' }}">
+                                        class="px-3 py-1 rounded-md transition {{ $scope === 'team' ? 'bg-gradient-to-r from-[#166534] to-[#15803D] text-white' : 'text-slate-600 hover:text-[#166534]' }}">
                                         Semua Anggota
                                     </a>
                                 </div>
@@ -239,7 +239,7 @@
                                 @if ($scope === 'team')
                                     <form method="GET" action="{{ route('attendance.index') }}" class="flex items-center gap-1.5">
                                         <input type="hidden" name="scope" value="team">
-                                        <select name="user_id" onchange="this.form.submit()" class="text-[11px] font-semibold py-1.5 pl-3 pr-7 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B]">
+                                        <select name="user_id" onchange="this.form.submit()" class="text-[11px] font-semibold py-1.5 pl-3 pr-7 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#15803D]/15 focus:border-[#15803D]">
                                             <option value="">Semua Anggota</option>
                                             @foreach ($outletUsers as $u)
                                                 <option value="{{ $u->id }}" {{ $selectedUserId === $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
@@ -252,7 +252,7 @@
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs text-slate-600">
-                            <thead class="bg-slate-50/90 uppercase text-[10px] font-bold text-slate-600 border-b border-slate-200/80">
+                            <thead class="bg-emerald-50/60 uppercase text-[10px] font-bold text-[#166534] border-b border-emerald-200/80">
                                 <tr>
                                     <th class="py-3.5 px-5">Tanggal</th>
                                     <th class="py-3.5 px-4">Karyawan</th>

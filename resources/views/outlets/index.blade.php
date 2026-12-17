@@ -13,7 +13,7 @@
                 <p class="text-xs text-slate-400 mt-0.5">Pengaturan profil cabang, pajak PPN/PB1, biaya layanan, dan printer thermal 58mm atau 80mm.</p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('outlets.create') }}" class="px-4 py-2.5 bg-[#154326] hover:bg-[#10341D] text-white rounded-lg text-xs font-semibold transition flex items-center gap-2">
+                <a href="{{ route('outlets.create') }}" class="px-4 py-2.5 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2">
                     <i class="fa-solid fa-store text-xs"></i>
                     <span>Tambah Cabang Baru</span>
                 </a>
@@ -28,7 +28,7 @@
                     <div>
                         <div class="flex items-start justify-between">
                             <div class="flex items-start gap-3">
-                                <div class="w-11 h-11 rounded-lg bg-[#154326] text-white flex items-center justify-center text-lg shrink-0">
+                                <div class="w-11 h-11 rounded-lg bg-gradient-to-br from-[#166534] to-[#15803D] text-white flex items-center justify-center text-lg shrink-0">
                                     <i class="fa-solid fa-store"></i>
                                 </div>
                                 <div>
@@ -66,7 +66,7 @@
                         <div class="text-[11px] text-slate-400 font-medium">
                             <strong class="text-slate-700">{{ $outlet->users_count }}</strong> Karyawan | <strong class="text-slate-700">{{ $outlet->orders_count }}</strong> Transaksi
                         </div>
-                        <a href="{{ route('outlets.edit', $outlet->id) }}" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <a href="{{ route('outlets.edit', $outlet->id) }}" class="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-[#166534] border border-emerald-200 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
                             <i class="fa-solid fa-gear text-xs"></i>
                             <span>Pengaturan</span>
                         </a>

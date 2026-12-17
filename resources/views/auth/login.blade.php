@@ -39,7 +39,7 @@
                         autofocus
                         autocomplete="username"
                         placeholder="nama@galerietham.id"
-                        class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:border-[#174A2B] focus:ring-2 focus:ring-[#174A2B]/15 transition"
+                        class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15 transition"
                     />
                 </div>
                 <x-input-error :messages="$errors->get('email')" class="mt-1.5 text-xs text-rose-600" />
@@ -52,7 +52,7 @@
                         Kata Sandi
                     </label>
                     @if (Route::has('password.request'))
-                        <a class="text-xs font-medium text-[#174A2B] hover:text-[#113A20] hover:underline transition" href="{{ route('password.request') }}">
+                        <a class="text-xs font-medium text-[#15803D] hover:text-[#166534] hover:underline transition" href="{{ route('password.request') }}">
                             Lupa kata sandi?
                         </a>
                     @endif
@@ -68,7 +68,7 @@
                         required
                         autocomplete="current-password"
                         placeholder="Masukkan kata sandi"
-                        class="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:border-[#174A2B] focus:ring-2 focus:ring-[#174A2B]/15 transition"
+                        class="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15 transition"
                     />
                     <button
                         type="button"
@@ -85,14 +85,14 @@
             <!-- Remember Me -->
             <div class="flex items-center pt-0.5">
                 <label for="remember_me" class="inline-flex items-center cursor-pointer select-none">
-                    <input id="remember_me" type="checkbox" name="remember" class="w-4 h-4 rounded border-slate-300 text-[#174A2B] focus:ring-[#174A2B]/25">
+                    <input id="remember_me" type="checkbox" name="remember" class="w-4 h-4 rounded border-slate-300 text-[#15803D] focus:ring-[#15803D]/25">
                     <span class="ms-2 text-xs font-medium text-slate-600">Pertahankan sesi masuk</span>
                 </label>
             </div>
 
             <!-- Submit Button -->
             <div class="pt-1">
-                <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-[#143D23] to-[#1D5B35] hover:from-[#10321D] hover:to-[#174A2B] text-white font-semibold text-sm shadow-sm transition active:scale-[0.99]">
+                <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-[#166534] to-[#15803D] hover:from-[#14532D] hover:to-[#166534] text-white font-semibold text-sm shadow-sm transition active:scale-[0.99]">
                     Masuk
                 </button>
             </div>

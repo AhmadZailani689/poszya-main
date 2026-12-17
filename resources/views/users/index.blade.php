@@ -13,7 +13,7 @@
                 <p class="text-xs text-slate-400 mt-0.5">Kelola hak akses peran Admin, Supervisor, Kasir, dan Gudang, penetapan cabang, serta 6-digit PIN otorisasi.</p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('users.create') }}" class="px-5 py-2.5 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] hover:brightness-105 text-white rounded-full text-xs font-bold shadow-md shadow-emerald-700/20 transition-all hover:-translate-y-0.5 flex items-center gap-2">
+                <a href="{{ route('users.create') }}" class="px-4 py-2.5 bg-[#154326] hover:bg-[#10341D] text-white rounded-lg text-xs font-semibold transition flex items-center gap-2">
                     <i class="fa-solid fa-user-plus text-xs"></i>
                     <span>Tambah Karyawan Baru</span>
                 </a>
@@ -23,18 +23,18 @@
 
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
         <div class="cute-card overflow-hidden">
-            <div class="px-5 py-4 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] text-white flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-xs">
+            <div class="px-5 py-4 bg-white border-b border-slate-200/80 flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-[#154326] text-white flex items-center justify-center text-xs shrink-0">
                     <i class="fa-solid fa-users"></i>
                 </div>
                 <div>
-                    <h3 class="text-sm font-black text-white">Daftar Akun Tim & Pengelola</h3>
-                    <p class="text-[11px] text-emerald-50/90">Atur akses peran dan penempatan cabang seluruh tim.</p>
+                    <h3 class="text-sm font-bold text-slate-900">Daftar Akun Tim & Pengelola</h3>
+                    <p class="text-[11px] text-slate-500">Atur akses peran dan penempatan cabang seluruh tim.</p>
                 </div>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-emerald-50/80 uppercase text-[10px] font-bold text-emerald-900 border-b border-emerald-100">
+                    <thead class="bg-slate-50/90 uppercase text-[10px] font-bold text-slate-600 border-b border-slate-200/80">
                         <tr>
                             <th class="py-3.5 px-5">Nama Karyawan</th>
                             <th class="py-3.5 px-4">Email / Akun</th>
@@ -108,7 +108,7 @@
             </div>
 
             @if ($users->hasPages())
-                <div class="p-4 border-t border-slate-100 bg-[#FAF8F5]/50">
+                <div class="p-4 border-t border-slate-200/80 bg-slate-50/70">
                     {{ $users->links() }}
                 </div>
             @endif

@@ -18,7 +18,7 @@
             [x-cloak] { display: none !important; }
         </style>
     </head>
-    <body class="font-sans antialiased text-slate-800 bg-gradient-to-br from-[#F3FAF4] via-white to-[#EAF6EC] h-screen overflow-hidden flex" x-data="{ mobileSidebarOpen: false }">
+    <body class="font-sans antialiased text-slate-800 bg-[#F4F6F5] h-screen overflow-hidden flex" x-data="{ mobileSidebarOpen: false }">
 
         <!-- PERMANENT DESKTOP & MOBILE SIDEBAR -->
         @include('layouts.navigation')
@@ -27,28 +27,25 @@
         <div class="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
 
             <!-- Mobile Top Bar (Only visible on screens < lg) -->
-            <div class="lg:hidden shrink-0 z-20 shadow-xs bg-gradient-to-r from-white via-[#F7FCF8] to-[#ECF8EF] backdrop-blur-md border-b border-emerald-200/70">
-                <div class="h-1 w-full bg-gradient-to-r from-[#14532D] via-[#16A34A] to-[#22C55E]"></div>
+            <div class="lg:hidden shrink-0 z-20 bg-white border-b border-slate-200">
+                <div class="h-[3px] w-full bg-[#154326]"></div>
                 <div class="px-4 py-2.5 flex items-center justify-between gap-2">
                     <div class="flex items-center space-x-2.5 min-w-0">
-                        <button @click="mobileSidebarOpen = true" class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-emerald-800 flex items-center justify-center transition shadow-2xs shrink-0">
-                            <i class="fa-solid fa-bars-staggered text-sm"></i>
+                        <button @click="mobileSidebarOpen = true" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 flex items-center justify-center transition shrink-0">
+                            <i class="fa-solid fa-bars text-sm"></i>
                         </button>
                         <div class="flex items-center space-x-2 min-w-0">
-                            <div class="w-8 h-8 rounded-full overflow-hidden ring-2 ring-emerald-500/35 bg-white shadow-xs shrink-0">
-                                <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
+                            <div class="w-8 h-8 rounded-lg border border-slate-200 bg-white overflow-hidden shrink-0">
+                                <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center">
                             </div>
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="font-black text-emerald-950 text-sm tracking-tight">POSZYA</span>
-                                <span class="px-1.5 py-0.5 rounded-md text-[8px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">ETHAM</span>
-                            </div>
+                            <span class="font-bold text-slate-900 text-sm tracking-tight">POSZYA</span>
                         </div>
                     </div>
 
                     <div class="flex items-center space-x-2 shrink-0">
                         @if (Auth::user()->outlet)
-                            <span class="cute-pill bg-white text-emerald-900 border border-emerald-200 text-[10px] max-w-[170px] truncate shadow-2xs">
-                                <i class="fa-solid fa-location-dot mr-1 text-emerald-600"></i>
+                            <span class="cute-pill bg-emerald-50 text-[#154326] border border-emerald-200/80 text-[11px] max-w-[180px] truncate">
+                                <i class="fa-solid fa-location-dot text-[10px]"></i>
                                 <span class="truncate">{{ Auth::user()->outlet->name }}</span>
                             </span>
                         @endif
@@ -58,17 +55,9 @@
 
             <!-- Page Heading Bar (Desktop/Tablet) -->
             @isset($header)
-                <header class="relative overflow-hidden bg-gradient-to-r from-white via-[#F7FCF8] to-[#EBF7EE] backdrop-blur-md border-b border-emerald-200/70 shadow-[0_4px_20px_-6px_rgba(22,101,52,0.08)] shrink-0">
-                    <!-- Matching Continuous Top Green Gradient Strip (Desktop) -->
-                    <div class="hidden lg:block h-1.5 w-full bg-gradient-to-r from-[#14532D] via-[#16A34A] to-[#22C55E]"></div>
-
-                    <!-- Subtle Green-White Geometric Watermark -->
-                    <svg class="hidden sm:block absolute right-6 -bottom-4 w-24 h-24 text-emerald-500/10 pointer-events-none" viewBox="0 0 80 80" fill="currentColor" aria-hidden="true">
-                        <path d="M40 6L52 24L70 36L52 48L40 66L28 48L10 36L28 24Z" />
-                        <path d="M40 18L47 29L58 36L47 43L40 54L33 43L22 36L33 29Z" fill="#14532D" opacity="0.25" />
-                    </svg>
-
-                    <div class="relative z-10 px-4 sm:px-6 lg:px-8 py-3.5">
+                <header class="bg-white border-b border-slate-200/90 shrink-0">
+                    <div class="hidden lg:block h-[3px] w-full bg-[#154326]"></div>
+                    <div class="px-4 sm:px-6 lg:px-8 py-4">
                         {{ $header }}
                     </div>
                 </header>

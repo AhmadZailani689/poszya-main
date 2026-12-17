@@ -16,7 +16,7 @@
             <div class="flex items-center gap-2 print:hidden">
                 <a
                     href="{{ route('reports.monthly.export', request()->query()) }}"
-                    class="px-4 py-2.5 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] hover:brightness-105 text-white rounded-full text-xs font-black shadow-md shadow-emerald-700/20 transition flex items-center gap-2 active:scale-95"
+                    class="px-4 py-2 bg-[#154326] hover:bg-[#10351D] text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2"
                 >
                     <i class="fa-solid fa-file-csv text-sm"></i>
                     <span>Export Excel CSV</span>
@@ -24,9 +24,9 @@
                 <button
                     type="button"
                     onclick="window.print()"
-                    class="px-4 py-2.5 bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-black shadow-xs transition flex items-center gap-2 active:scale-95"
+                    class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold transition flex items-center gap-2"
                 >
-                    <i class="fa-solid fa-print text-xs text-emerald-700"></i>
+                    <i class="fa-solid fa-print text-xs text-slate-500"></i>
                     <span>Cetak Laporan</span>
                 </button>
             </div>
@@ -36,21 +36,21 @@
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
         <!-- Filter Bar -->
-        <div class="rounded-3xl p-4 bg-gradient-to-r from-white via-[#F8FCF9] to-emerald-50/70 border border-emerald-200/80 shadow-[0_10px_28px_-8px_rgba(22,101,52,0.08)] print:hidden">
+        <div class="cute-card p-4 print:hidden">
             <form action="{{ route('reports.monthly') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                 <div>
-                    <label class="block text-[10px] font-black uppercase tracking-wider text-emerald-800/80 mb-1">Bulan Pembukuan</label>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Bulan Pembukuan</label>
                     <input
                         type="month"
                         name="month"
                         value="{{ $filters['month'] }}"
-                        class="w-full py-2.5 px-4 bg-white border border-emerald-200/80 rounded-full text-xs font-bold focus:ring-4 focus:ring-emerald-100 focus:border-emerald-600 shadow-2xs"
+                        class="w-full py-2 px-3.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B]"
                     >
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-black uppercase tracking-wider text-emerald-800/80 mb-1">Cabang Toko</label>
-                    <select name="outlet_id" class="w-full py-2.5 px-4 bg-white border border-emerald-200/80 rounded-full text-xs font-bold focus:ring-4 focus:ring-emerald-100 focus:border-emerald-600 shadow-2xs">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cabang Toko</label>
+                    <select name="outlet_id" class="w-full py-2 px-3.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B]">
                         <option value="all">Semua Cabang</option>
                         @foreach ($outlets as $o)
                             <option value="{{ $o->id }}" {{ (int) $filters['outlet_id'] === $o->id ? 'selected' : '' }}>{{ $o->name }}</option>
@@ -59,8 +59,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-black uppercase tracking-wider text-emerald-800/80 mb-1">Metode Pembayaran</label>
-                    <select name="payment_method" class="w-full py-2.5 px-4 bg-white border border-emerald-200/80 rounded-full text-xs font-bold focus:ring-4 focus:ring-emerald-100 focus:border-emerald-600 shadow-2xs">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Metode Pembayaran</label>
+                    <select name="payment_method" class="w-full py-2 px-3.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B]">
                         <option value="all">Semua Metode Pembayaran</option>
                         @foreach ($paymentMethodsMeta as $key => $meta)
                             <option value="{{ $key }}" {{ $filters['payment_method'] === $key ? 'selected' : '' }}>{{ $meta['label'] }}</option>
@@ -69,8 +69,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-black uppercase tracking-wider text-emerald-800/80 mb-1">Status Transaksi</label>
-                    <select name="status" class="w-full py-2.5 px-4 bg-white border border-emerald-200/80 rounded-full text-xs font-bold focus:ring-4 focus:ring-emerald-100 focus:border-emerald-600 shadow-2xs">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Status Transaksi</label>
+                    <select name="status" class="w-full py-2 px-3.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B]">
                         <option value="paid" {{ $filters['status'] === 'paid' ? 'selected' : '' }}>Lunas · Pembukuan Sah</option>
                         <option value="void" {{ $filters['status'] === 'void' ? 'selected' : '' }}>Void / Dibatalkan</option>
                         <option value="all" {{ $filters['status'] === 'all' ? 'selected' : '' }}>Semua Status</option>
@@ -78,10 +78,10 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button type="submit" class="flex-1 py-2.5 px-5 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] hover:brightness-105 text-white rounded-full text-xs font-black shadow-md shadow-emerald-700/20 transition active:scale-95">
+                    <button type="submit" class="flex-1 py-2 px-4 bg-[#154326] hover:bg-[#10351D] text-white rounded-lg text-xs font-semibold transition">
                         Tampilkan
                     </button>
-                    <a href="{{ route('reports.monthly') }}" class="px-3.5 py-2.5 rounded-full bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold transition">
+                    <a href="{{ route('reports.monthly') }}" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold transition">
                         Reset
                     </a>
                 </div>
@@ -90,66 +90,66 @@
 
         <!-- Summary Bookkeeping Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div class="relative overflow-hidden rounded-3xl p-5 bg-gradient-to-br from-[#14532D] via-[#166534] to-[#22C55E] border border-emerald-600/40 shadow-[0_12px_28px_-8px_rgba(22,101,52,0.35)] text-white">
+            <div class="rounded-xl p-5 bg-gradient-to-br from-[#133A22] via-[#174A2B] to-[#1D5B35] border border-[#143D23] shadow-sm text-white">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[10px] font-black uppercase tracking-wider text-emerald-100">Total Omzet Lunas</span>
-                    <div class="w-8 h-8 rounded-2xl bg-white/20 text-white border border-white/25 flex items-center justify-center text-xs">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-100">Total Omzet Lunas</span>
+                    <div class="w-8 h-8 rounded-lg bg-white/15 text-white border border-white/20 flex items-center justify-center text-xs">
                         <i class="fa-solid fa-coins"></i>
                     </div>
                 </div>
-                <div class="text-xl font-black text-white">Rp {{ number_format($summary['total_revenue'], 0, ',', '.') }}</div>
-                <div class="text-[10px] text-emerald-100 font-semibold mt-1">
+                <div class="text-xl font-bold text-white tabular-nums">Rp {{ number_format($summary['total_revenue'], 0, ',', '.') }}</div>
+                <div class="text-[11px] text-emerald-100/90 font-medium mt-1">
                     {{ $summary['transaction_count'] }} transaksi · {{ $summary['total_items_sold'] }} barang terjual
                     @if ($summary['void_count'] > 0)
-                        · <span class="text-rose-200 font-bold">{{ $summary['void_count'] }} void</span>
+                        · <span class="text-rose-200 font-semibold">{{ $summary['void_count'] }} void</span>
                     @endif
                 </div>
             </div>
 
-            <div class="rounded-3xl p-5 bg-gradient-to-br from-emerald-50 via-white to-emerald-100/60 border border-emerald-200/80 shadow-[0_10px_28px_-8px_rgba(22,101,52,0.09)]">
+            <div class="cute-card p-5">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[10px] font-black uppercase tracking-wider text-emerald-900">Estimasi Laba Kotor</span>
-                    <div class="w-8 h-8 rounded-2xl bg-gradient-to-br from-[#166534] to-[#22C55E] text-white flex items-center justify-center text-xs shadow-xs">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Estimasi Laba Kotor</span>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#154326] border border-emerald-200/70 flex items-center justify-center text-xs">
                         <i class="fa-solid fa-chart-line"></i>
                     </div>
                 </div>
-                <div class="text-xl font-black text-emerald-950">Rp {{ number_format($summary['gross_profit'], 0, ',', '.') }}</div>
-                <div class="text-[10px] text-emerald-800/80 font-semibold mt-1">Modal HPP: Rp {{ number_format($summary['total_cogs'], 0, ',', '.') }}</div>
+                <div class="text-xl font-bold text-slate-900 tabular-nums">Rp {{ number_format($summary['gross_profit'], 0, ',', '.') }}</div>
+                <div class="text-[11px] text-slate-500 font-medium mt-1 tabular-nums">Modal HPP: Rp {{ number_format($summary['total_cogs'], 0, ',', '.') }}</div>
             </div>
 
-            <div class="rounded-3xl p-5 bg-gradient-to-br from-white via-[#F6FCF7] to-emerald-50 border border-emerald-200/70 shadow-[0_10px_28px_-8px_rgba(22,101,52,0.08)]">
+            <div class="cute-card p-5">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[10px] font-black uppercase tracking-wider text-emerald-800">Diskon & PPN Pajak</span>
-                    <div class="w-8 h-8 rounded-2xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-xs">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Diskon & PPN Pajak</span>
+                    <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 border border-slate-200/80 flex items-center justify-center text-xs">
                         <i class="fa-solid fa-percent"></i>
                     </div>
                 </div>
-                <div class="text-xl font-black text-emerald-950">Rp {{ number_format($summary['total_tax'], 0, ',', '.') }}</div>
-                <div class="text-[10px] text-slate-500 font-semibold mt-1">Total Diskon: -Rp {{ number_format($summary['total_discount'], 0, ',', '.') }}</div>
+                <div class="text-xl font-bold text-slate-900 tabular-nums">Rp {{ number_format($summary['total_tax'], 0, ',', '.') }}</div>
+                <div class="text-[11px] text-slate-500 font-medium mt-1 tabular-nums">Total Diskon: -Rp {{ number_format($summary['total_discount'], 0, ',', '.') }}</div>
             </div>
 
-            <div class="rounded-3xl p-5 bg-gradient-to-br from-[#F4FBF5] via-white to-emerald-100/50 border border-emerald-200/80 shadow-[0_10px_28px_-8px_rgba(22,101,52,0.08)]">
+            <div class="cute-card p-5">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[10px] font-black uppercase tracking-wider text-emerald-900">Belanja Kulakan</span>
-                    <div class="w-8 h-8 rounded-2xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-xs">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Belanja Kulakan</span>
+                    <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 border border-slate-200/80 flex items-center justify-center text-xs">
                         <i class="fa-solid fa-truck-ramp-box"></i>
                     </div>
                 </div>
-                <div class="text-xl font-black text-emerald-950">Rp {{ number_format($summary['total_purchasing'], 0, ',', '.') }}</div>
-                <div class="text-[10px] text-slate-500 font-semibold mt-1">Kas Shift Keluar: Rp {{ number_format($summary['total_paid_out'], 0, ',', '.') }}</div>
+                <div class="text-xl font-bold text-slate-900 tabular-nums">Rp {{ number_format($summary['total_purchasing'], 0, ',', '.') }}</div>
+                <div class="text-[11px] text-slate-500 font-medium mt-1 tabular-nums">Kas Shift Keluar: Rp {{ number_format($summary['total_paid_out'], 0, ',', '.') }}</div>
             </div>
 
-            <div class="rounded-3xl p-5 bg-gradient-to-br from-white via-[#F6FCF7] to-teal-50/80 border border-emerald-200/80 shadow-[0_10px_28px_-8px_rgba(22,101,52,0.09)]">
+            <div class="cute-card p-5">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[10px] font-black uppercase tracking-wider text-emerald-900">Arus Kas Bersih</span>
-                    <div class="w-8 h-8 rounded-2xl bg-gradient-to-br from-[#15803D] to-[#4ADE80] text-white flex items-center justify-center text-xs shadow-xs">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Arus Kas Bersih</span>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#154326] border border-emerald-200/70 flex items-center justify-center text-xs">
                         <i class="fa-solid fa-scale-balanced"></i>
                     </div>
                 </div>
-                <div class="text-xl font-black {{ $summary['net_cashflow'] >= 0 ? 'text-emerald-950' : 'text-rose-700' }}">
+                <div class="text-xl font-bold tabular-nums {{ $summary['net_cashflow'] >= 0 ? 'text-slate-900' : 'text-rose-700' }}">
                     {{ $summary['net_cashflow'] < 0 ? '-' : '' }}Rp {{ number_format(abs($summary['net_cashflow']), 0, ',', '.') }}
                 </div>
-                <div class="text-[10px] text-slate-500 font-semibold mt-1">Kas Shift Masuk: +Rp {{ number_format($summary['total_paid_in'], 0, ',', '.') }}</div>
+                <div class="text-[11px] text-slate-500 font-medium mt-1 tabular-nums">Kas Shift Masuk: +Rp {{ number_format($summary['total_paid_in'], 0, ',', '.') }}</div>
             </div>
         </div>
 
@@ -157,34 +157,34 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <!-- Payment Method Breakdown -->
             <div class="lg:col-span-5 cute-card overflow-hidden flex flex-col">
-                <div class="p-5 bg-gradient-to-r from-emerald-50/80 via-[#F8FCF9] to-white border-b border-emerald-100 flex items-center justify-between">
+                <div class="px-5 py-4 bg-white border-b border-slate-200 flex items-center justify-between">
                     <div>
-                        <h3 class="text-sm font-black text-emerald-950">Rincian Metode Pembayaran</h3>
+                        <h3 class="text-sm font-bold text-slate-900">Rincian Metode Pembayaran</h3>
                         <p class="text-[11px] text-slate-500">Komposisi transaksi Tunai, QRIS, Kartu EDC, dan Transfer Bank.</p>
                     </div>
-                    <span class="cute-pill bg-white text-emerald-800 border border-emerald-200 text-[10px] font-bold shadow-2xs">
+                    <span class="cute-pill bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold">
                         {{ $summary['transaction_count'] }} Trx
                     </span>
                 </div>
 
-                <div class="p-5 space-y-3">
+                <div class="p-5 space-y-2.5">
                     @foreach ($paymentBreakdown as $pm)
-                        <div class="p-3 rounded-2xl bg-gradient-to-r from-[#F7FCF8] to-white border border-emerald-100/90 space-y-1.5">
+                        <div class="p-3 rounded-lg bg-slate-50/70 border border-slate-200/70 space-y-1.5">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2">
                                     <span class="cute-pill {{ $pm['badge'] }} border text-[10px] font-bold">
                                         <i class="fa-solid {{ $pm['icon'] }} text-[10px]"></i>
                                         <span>{{ $pm['label'] }}</span>
                                     </span>
-                                    <span class="text-[11px] font-bold text-slate-500">{{ $pm['count'] }}x</span>
+                                    <span class="text-[11px] font-semibold text-slate-500">{{ $pm['count'] }}x</span>
                                 </div>
-                                <div class="text-right">
-                                    <span class="text-xs font-black text-emerald-950">Rp {{ number_format($pm['amount'], 0, ',', '.') }}</span>
-                                    <span class="text-[10px] text-emerald-700 font-bold ml-1">· {{ $pm['percentage'] }}%</span>
+                                <div class="text-right tabular-nums">
+                                    <span class="text-xs font-bold text-slate-900">Rp {{ number_format($pm['amount'], 0, ',', '.') }}</span>
+                                    <span class="text-[10px] text-slate-500 font-semibold ml-1">· {{ $pm['percentage'] }}%</span>
                                 </div>
                             </div>
-                            <div class="w-full h-1.5 bg-emerald-100/80 rounded-full overflow-hidden">
-                                <div class="h-full bg-gradient-to-r from-[#15803D] via-[#22C55E] to-[#4ADE80] rounded-full" style="width: {{ min(100, $pm['percentage']) }}%"></div>
+                            <div class="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                                <div class="h-full bg-[#174A2B] rounded-full" style="width: {{ min(100, $pm['percentage']) }}%"></div>
                             </div>
                         </div>
                     @endforeach
@@ -193,15 +193,15 @@
 
             <!-- Daily Bookkeeping Recap Table -->
             <div class="lg:col-span-7 cute-card overflow-hidden flex flex-col">
-                <div class="p-5 bg-gradient-to-r from-emerald-50/80 via-[#F8FCF9] to-white border-b border-emerald-100 flex items-center justify-between">
+                <div class="px-5 py-4 bg-white border-b border-slate-200 flex items-center justify-between">
                     <div>
-                        <h3 class="text-sm font-black text-emerald-950">Rekap Buku Kas Harian · {{ $filters['start']->translatedFormat('F Y') }}</h3>
+                        <h3 class="text-sm font-bold text-slate-900">Rekap Buku Kas Harian · {{ $filters['start']->translatedFormat('F Y') }}</h3>
                         <p class="text-[11px] text-slate-500">Ringkasan pemasukan harian dipisahkan antara Tunai, QRIS, dan metode lainnya.</p>
                     </div>
                 </div>
                 <div class="overflow-x-auto flex-1">
                     <table class="w-full text-left text-xs text-slate-600">
-                        <thead class="bg-emerald-50/70 uppercase text-[10px] font-bold text-emerald-800 border-b border-emerald-100">
+                        <thead class="bg-slate-50/90 uppercase text-[10px] font-bold text-slate-500 border-b border-slate-200">
                             <tr>
                                 <th class="py-3 px-4">Tanggal</th>
                                 <th class="py-3 px-3 text-center">Trx</th>
@@ -211,17 +211,17 @@
                                 <th class="py-3 px-4 text-right">Total Harian</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-emerald-100/70 font-medium">
+                        <tbody class="divide-y divide-slate-100 font-medium">
                             @forelse ($dailyRecap as $day)
-                                <tr class="hover:bg-emerald-50/40 transition">
-                                    <td class="py-3 px-4 font-bold text-slate-800">{{ $day['date'] }}</td>
+                                <tr class="hover:bg-slate-50/70 transition">
+                                    <td class="py-3 px-4 font-semibold text-slate-800 whitespace-nowrap">{{ $day['date'] }}</td>
                                     <td class="py-3 px-3 text-center">
-                                        <span class="cute-pill bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px]">{{ $day['count'] }}</span>
+                                        <span class="cute-pill bg-slate-100 text-slate-700 text-[10px]">{{ $day['count'] }}</span>
                                     </td>
-                                    <td class="py-3 px-3 text-right font-semibold text-emerald-700">Rp {{ number_format($day['cash'], 0, ',', '.') }}</td>
-                                    <td class="py-3 px-3 text-right font-semibold text-sky-700">Rp {{ number_format($day['qris'], 0, ',', '.') }}</td>
-                                    <td class="py-3 px-3 text-right font-semibold text-slate-600">Rp {{ number_format($day['other'], 0, ',', '.') }}</td>
-                                    <td class="py-3 px-4 text-right font-black text-emerald-950">Rp {{ number_format($day['total'], 0, ',', '.') }}</td>
+                                    <td class="py-3 px-3 text-right font-semibold text-[#154326] whitespace-nowrap tabular-nums">Rp {{ number_format($day['cash'], 0, ',', '.') }}</td>
+                                    <td class="py-3 px-3 text-right font-semibold text-sky-700 whitespace-nowrap tabular-nums">Rp {{ number_format($day['qris'], 0, ',', '.') }}</td>
+                                    <td class="py-3 px-3 text-right font-semibold text-slate-600 whitespace-nowrap tabular-nums">Rp {{ number_format($day['other'], 0, ',', '.') }}</td>
+                                    <td class="py-3 px-4 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums">Rp {{ number_format($day['total'], 0, ',', '.') }}</td>
                                 </tr>
                             @empty
                                 <tr>
@@ -236,19 +236,19 @@
 
         <!-- Unified Monthly Transaction & Product Bookkeeping Table -->
         <div class="cute-card overflow-hidden">
-            <div class="p-5 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="px-5 py-4 bg-white border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                    <h3 class="text-sm font-black text-white">Buku Besar Transaksi Barang & Pembayaran · {{ $filters['start']->translatedFormat('F Y') }}</h3>
-                    <p class="text-[11px] text-emerald-50/90">Ringkasan lengkap transaksi, rincian barang terjual, modal HPP, laba kotor, serta metode pembayaran Cash, QRIS, EDC, dan Transfer dalam satu tabel.</p>
+                    <h3 class="text-sm font-bold text-slate-900">Buku Besar Transaksi Barang & Pembayaran · {{ $filters['start']->translatedFormat('F Y') }}</h3>
+                    <p class="text-[11px] text-slate-500">Ringkasan lengkap transaksi, rincian barang terjual, modal HPP, laba kotor, serta metode pembayaran Cash, QRIS, EDC, dan Transfer dalam satu tabel.</p>
                 </div>
-                <span class="cute-pill bg-white/15 backdrop-blur-xs text-white border border-white/25 text-[10px] font-bold shrink-0">
+                <span class="cute-pill bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold shrink-0 whitespace-nowrap">
                     {{ $summary['transaction_count'] }} Transaksi · {{ $summary['total_items_sold'] }} Barang Terjual
                 </span>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-emerald-50/80 uppercase text-[10px] font-bold text-emerald-900 border-b border-emerald-100">
+                    <thead class="bg-slate-50/90 uppercase text-[10px] font-bold text-slate-500 border-b border-slate-200">
                         <tr>
                             <th class="py-3.5 px-4">Waktu & Invoice</th>
                             <th class="py-3.5 px-4">Barang Terjual</th>

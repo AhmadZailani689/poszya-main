@@ -54,7 +54,7 @@ class PosEnterpriseTest extends TestCase
     {
         $response = $this->actingAs($this->cashier)->get('/pos');
         $response->assertStatus(200);
-        $response->assertSee('Terminal POS');
+        $response->assertSee('Terminal Kasir');
         $response->assertSee($this->outlet->name);
     }
 
@@ -519,17 +519,17 @@ class PosEnterpriseTest extends TestCase
     public function test_pos_terminal_menu_and_route_are_only_for_cashier(): void
     {
         $this->actingAs($this->cashier)->get('/dashboard')
-            ->assertSee('Gas Buka Meja Kasir')
-            ->assertSee('Meja Kasir Sat-Set');
+            ->assertSee('Buka Terminal Kasir')
+            ->assertSee('Terminal Kasir');
 
         $this->actingAs($this->supervisor)->get('/dashboard')
-            ->assertDontSee('Gas Buka Meja Kasir')
-            ->assertDontSee('Meja Kasir Sat-Set');
+            ->assertDontSee('Buka Terminal Kasir')
+            ->assertDontSee('Terminal Kasir');
         $this->actingAs($this->supervisor)->get('/pos')->assertStatus(403);
 
         $this->actingAs($this->admin)->get('/dashboard')
-            ->assertDontSee('Gas Buka Meja Kasir')
-            ->assertDontSee('Meja Kasir Sat-Set');
+            ->assertDontSee('Buka Terminal Kasir')
+            ->assertDontSee('Terminal Kasir');
         $this->actingAs($this->admin)->get('/pos')->assertStatus(403);
     }
 

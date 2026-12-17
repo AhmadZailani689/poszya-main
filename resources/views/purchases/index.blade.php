@@ -19,15 +19,15 @@
                         <span>{{ $lowStockCount }} Stok Kritis</span>
                     </a>
                 @endif
-                <a href="{{ route('inventory.index') }}" class="px-4 py-2.5 bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-full text-xs font-bold shadow-2xs transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-boxes-stacked text-emerald-700 text-xs"></i>
+                <a href="{{ route('inventory.index') }}" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-boxes-stacked text-slate-500 text-xs"></i>
                     <span>Stok FEFO</span>
                 </a>
-                <a href="{{ route('products.index') }}" class="px-4 py-2.5 bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-full text-xs font-bold shadow-2xs transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-utensils text-emerald-700 text-xs"></i>
+                <a href="{{ route('products.index') }}" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-utensils text-slate-500 text-xs"></i>
                     <span>Katalog</span>
                 </a>
-                <a href="{{ route('purchases.create') }}" class="px-5 py-2.5 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] hover:brightness-105 text-white rounded-full text-xs font-bold shadow-md shadow-emerald-700/20 transition-all hover:-translate-y-0.5 flex items-center gap-2">
+                <a href="{{ route('purchases.create') }}" class="px-4 py-2 bg-[#154326] hover:bg-[#10351D] text-white rounded-lg text-xs font-semibold shadow-xs transition flex items-center gap-2">
                     <i class="fa-solid fa-plus text-xs"></i>
                     <span>Buat PO Baru</span>
                 </a>
@@ -37,20 +37,15 @@
 
     <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
         <div class="cute-card overflow-hidden">
-            <div class="px-5 py-4 bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] text-white flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-xs">
-                        <i class="fa-solid fa-truck-ramp-box"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-black text-white">Daftar Purchase Order Kulakan</h3>
-                        <p class="text-[11px] text-emerald-50/90">Pantau status pesanan ke rekanan supplier dan verifikasi barang masuk gudang.</p>
-                    </div>
+            <div class="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900">Daftar Purchase Order Kulakan</h3>
+                    <p class="text-[11px] text-slate-500">Pantau status pesanan ke rekanan supplier dan verifikasi barang masuk gudang.</p>
                 </div>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-emerald-50/80 uppercase text-[10px] font-bold text-emerald-900 border-b border-emerald-100">
+                    <thead class="bg-slate-50/90 uppercase text-[10px] font-bold text-slate-500 border-b border-slate-200">
                         <tr>
                             <th class="py-3.5 px-5">No. PO</th>
                             <th class="py-3.5 px-4">Tanggal Order</th>
@@ -109,7 +104,7 @@
             </div>
 
             @if ($orders->hasPages())
-                <div class="p-4 border-t border-slate-100 bg-[#FAF8F5]/50">
+                <div class="p-4 border-t border-slate-200/80 bg-slate-50/70">
                     {{ $orders->links() }}
                 </div>
             @endif

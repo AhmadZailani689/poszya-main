@@ -29,29 +29,29 @@
                     </div>
 
                     <!-- Webcam Preview / Canvas -->
-                    <div class="relative w-full aspect-4/3 bg-slate-900 rounded-3xl overflow-hidden mb-4 flex items-center justify-center shadow-cute">
+                    <div class="relative w-full aspect-4/3 bg-slate-900 rounded-xl overflow-hidden mb-4 flex items-center justify-center">
                         <video x-ref="video" autoplay playsinline class="w-full h-full object-cover" :class="{'hidden': photoCaptured}"></video>
                         <canvas x-ref="canvas" class="w-full h-full object-cover" :class="{'hidden': !photoCaptured}"></canvas>
 
                         <!-- Camera Placeholder / Overlay -->
                         <div x-show="!isStreaming && !photoCaptured" class="absolute inset-0 flex flex-col items-center justify-center text-white p-4 text-center">
-                            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-xl mb-2">
+                            <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-xl mb-2">
                                 <i class="fa-solid fa-camera"></i>
                             </div>
-                            <p class="text-xs font-bold">Kamera Belum Aktif</p>
-                            <button @click="startCamera()" class="mt-2.5 px-4 py-2 bg-pastel-mint-500 hover:bg-pastel-mint-600 rounded-full text-xs font-bold transition shadow-cute">
+                            <p class="text-xs font-semibold">Kamera Belum Aktif</p>
+                            <button @click="startCamera()" class="mt-2.5 px-4 py-2 bg-[#154326] hover:bg-[#10341D] rounded-lg text-xs font-semibold transition">
                                 Nyalakan Kamera
                             </button>
                         </div>
                     </div>
 
                     <!-- GPS Coordinates Pill -->
-                    <div class="p-3 bg-[#FAF8F5] rounded-2xl text-[11px] text-slate-600 mb-4 flex items-center justify-between border border-slate-100 shadow-xs">
+                    <div class="p-3 bg-slate-50 rounded-lg text-[11px] text-slate-600 mb-4 flex items-center justify-between border border-slate-200">
                         <span class="flex items-center">
-                            <i class="fa-solid fa-location-crosshairs mr-1.5 text-pastel-sky-600"></i>
+                            <i class="fa-solid fa-location-crosshairs mr-1.5 text-[#154326]"></i>
                             GPS: <strong class="ml-1 text-slate-800" x-text="lat && lng ? `${lat.toFixed(4)}, ${lng.toFixed(4)}` : 'Mendeteksi...'"></strong>
                         </span>
-                        <button @click="detectLocation()" class="w-6 h-6 rounded-full hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                        <button @click="detectLocation()" class="w-6 h-6 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
                             <i class="fa-solid fa-rotate-right text-xs"></i>
                         </button>
                     </div>
@@ -225,13 +225,13 @@
 
                         @if ($canViewTeam)
                             <div class="flex flex-wrap items-center gap-2">
-                                <div class="inline-flex p-0.5 bg-white rounded-full border border-slate-200 text-[11px] font-bold">
+                                <div class="inline-flex p-0.5 bg-white rounded-lg border border-slate-200 text-[11px] font-semibold">
                                     <a href="{{ route('attendance.index') }}"
-                                        class="px-3 py-1 rounded-full transition {{ $scope === 'self' ? 'bg-[#3B683A] text-white' : 'text-slate-600 hover:text-slate-900' }}">
+                                        class="px-3 py-1 rounded-md transition {{ $scope === 'self' ? 'bg-[#154326] text-white' : 'text-slate-600 hover:text-slate-900' }}">
                                         Absensi Saya
                                     </a>
                                     <a href="{{ route('attendance.index', ['scope' => 'team']) }}"
-                                        class="px-3 py-1 rounded-full transition {{ $scope === 'team' ? 'bg-[#3B683A] text-white' : 'text-slate-600 hover:text-slate-900' }}">
+                                        class="px-3 py-1 rounded-md transition {{ $scope === 'team' ? 'bg-[#154326] text-white' : 'text-slate-600 hover:text-slate-900' }}">
                                         Semua Anggota
                                     </a>
                                 </div>
@@ -239,7 +239,7 @@
                                 @if ($scope === 'team')
                                     <form method="GET" action="{{ route('attendance.index') }}" class="flex items-center gap-1.5">
                                         <input type="hidden" name="scope" value="team">
-                                        <select name="user_id" onchange="this.form.submit()" class="text-[11px] font-bold py-1 pl-3 pr-7 border border-slate-200 rounded-full bg-white focus:ring-2 focus:ring-[#3B683A]/20">
+                                        <select name="user_id" onchange="this.form.submit()" class="text-[11px] font-semibold py-1.5 pl-3 pr-7 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B]">
                                             <option value="">Semua Anggota</option>
                                             @foreach ($outletUsers as $u)
                                                 <option value="{{ $u->id }}" {{ $selectedUserId === $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
@@ -252,7 +252,7 @@
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs text-slate-600">
-                            <thead class="bg-slate-50/40 uppercase text-[10px] font-bold text-slate-400 border-b border-slate-100">
+                            <thead class="bg-slate-50/90 uppercase text-[10px] font-bold text-slate-600 border-b border-slate-200/80">
                                 <tr>
                                     <th class="py-3.5 px-5">Tanggal</th>
                                     <th class="py-3.5 px-4">Karyawan</th>
@@ -337,7 +337,7 @@
                     </div>
 
                     @if ($attendances->hasPages())
-                        <div class="p-4 border-t border-slate-100 bg-[#FAF8F5]/50">
+                        <div class="p-4 border-t border-slate-200/80 bg-slate-50/70">
                             {{ $attendances->links() }}
                         </div>
                     @endif

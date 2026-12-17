@@ -1,12 +1,11 @@
 @php
     $user = Auth::user();
     $role = $user?->role ?? 'staff';
-    $isCashier = $role === 'cashier';
     $isManager = in_array($role, ['admin', 'supervisor'], true);
     $isWarehouseOrManager = in_array($role, ['admin', 'supervisor', 'warehouse'], true);
 
     $roleLabels = [
-        'admin' => 'Admin Utama',
+        'admin' => 'Administrator',
         'supervisor' => 'Supervisor',
         'cashier' => 'Kasir',
         'warehouse' => 'Staf Gudang',
@@ -15,10 +14,10 @@
 
     $navGroups = [
         [
-            'title' => 'Pantau Bisnis',
+            'title' => 'Utama',
             'items' => array_values(array_filter([
                 [
-                    'label' => 'Cek Cuan & Omzet',
+                    'label' => 'Ringkasan Bisnis',
                     'route' => route('dashboard'),
                     'active' => request()->routeIs('dashboard'),
                     'icon' => 'fa-chart-pie',
@@ -34,13 +33,13 @@
             ], fn (array $item): bool => $item['show'])),
         ],
         [
-            'title' => 'Katalog & Gudang',
+            'title' => 'Katalog & Inventori',
             'items' => array_values(array_filter([
                 [
-                    'label' => 'Katalog Menu Jualan',
+                    'label' => 'Katalog Produk',
                     'route' => route('products.index'),
                     'active' => request()->routeIs('products.*'),
-                    'icon' => 'fa-utensils',
+                    'icon' => 'fa-box-open',
                     'show' => true,
                 ],
                 [
@@ -60,22 +59,22 @@
             ], fn (array $item): bool => $item['show'])),
         ],
         [
-            'title' => 'Operasional Kasir',
+            'title' => 'Operasional',
             'items' => [
                 [
-                    'label' => 'Shift & Rekap Cuan',
+                    'label' => 'Shift & Rekap Kas',
                     'route' => route('shifts.index'),
                     'active' => request()->routeIs('shifts.*'),
                     'icon' => 'fa-receipt',
                 ],
                 [
-                    'label' => 'Absen Selfie Tim',
+                    'label' => 'Presensi Tim',
                     'route' => route('attendance.index'),
                     'active' => request()->routeIs('attendance.*'),
-                    'icon' => 'fa-camera',
+                    'icon' => 'fa-user-check',
                 ],
                 [
-                    'label' => 'Voucher & Diskonan',
+                    'label' => 'Promo & Voucher',
                     'route' => route('promotions.index'),
                     'active' => request()->routeIs('promotions.*'),
                     'icon' => 'fa-tags',
@@ -86,7 +85,7 @@
 
     if ($isManager) {
         $navGroups[] = [
-            'title' => 'Pengaturan Toko',
+            'title' => 'Pengaturan',
             'items' => [
                 [
                     'label' => 'Daftar Cabang Toko',
@@ -111,83 +110,61 @@
     }
 @endphp
 
-<!-- DESKTOP SIDEBAR: TEMA HIJAU & PUTIH GALERI ETHAM NUSANTARA -->
-<aside class="hidden lg:flex w-64 xl:w-[272px] bg-gradient-to-b from-white via-[#F9FDFA] to-[#EEF8F0] border-r border-emerald-200/70 flex-col h-screen sticky top-0 shrink-0 z-30 shadow-[6px_0_28px_rgba(22,101,52,0.06)] select-none overflow-hidden">
+<!-- DESKTOP SIDEBAR -->
+<aside class="hidden lg:flex w-64 xl:w-[260px] bg-white border-r border-slate-200/90 flex-col h-screen sticky top-0 shrink-0 z-30 select-none overflow-hidden">
 
-    <!-- Top Green Gradient Accent Strip -->
-    <div class="h-1.5 w-full shrink-0 bg-gradient-to-r from-[#14532D] via-[#16A34A] to-[#22C55E]"></div>
+    <!-- Top Forest Green Trim -->
+    <div class="h-[3px] w-full shrink-0 bg-[#154326]"></div>
 
-    <div class="flex-1 min-h-0 flex flex-col px-3.5 pt-3.5 pb-3 justify-between gap-2.5">
+    <div class="flex-1 min-h-0 flex flex-col px-3 pt-3 pb-2.5 justify-between gap-2">
 
-        <!-- Brand Logo & Identity Card -->
+        <!-- Brand Identity Header -->
         <div class="shrink-0">
-            <a href="{{ route('dashboard') }}" class="relative overflow-hidden flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-br from-[#14532D] via-[#166534] to-[#16A34A] border border-emerald-700/40 shadow-[0_10px_24px_-8px_rgba(22,101,52,0.45)] group transition-all hover:shadow-[0_14px_28px_-8px_rgba(22,101,52,0.55)]">
-                <!-- Subtle White Geometric Watermark -->
-                <svg class="absolute -right-3 -bottom-3 w-16 h-16 text-white/10 pointer-events-none" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
-                    <path d="M32 4L42 18L56 28L42 38L32 52L22 38L8 28L22 18Z" />
-                    <circle cx="32" cy="28" r="5" fill="#FFFFFF" opacity="0.3" />
-                </svg>
-
-                <div class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-white/60 bg-white shadow-sm group-hover:scale-105 transition-transform shrink-0">
-                    <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-3 p-2.5 rounded-xl bg-[#154326] text-white transition-colors hover:bg-[#194F2D]">
+                <div class="w-9 h-9 rounded-lg bg-white p-0.5 shrink-0 overflow-hidden">
+                    <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center rounded-[6px]">
                 </div>
-
-                <div class="flex flex-col min-w-0 relative z-10">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-white font-black text-[15px] tracking-tight leading-none">POSZYA</span>
-                        <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black tracking-wider bg-white/20 text-white border border-white/30">ETHAM</span>
-                    </div>
-                    <span class="text-[11px] font-bold text-emerald-50 truncate mt-0.5">Galeri Etham Nusantara</span>
-                    <span class="text-[9px] font-semibold tracking-wide text-emerald-100/90 uppercase truncate">Oleh-Oleh Khas Kaltim</span>
+                <div class="flex flex-col min-w-0">
+                    <span class="text-white font-bold text-sm tracking-tight leading-tight">POSZYA</span>
+                    <span class="text-[11px] font-medium text-emerald-100/90 truncate">Galeri Etham Nusantara</span>
                 </div>
             </a>
 
-            <!-- Highlighted Terminal POS Primary Button (Cashier Only) -->
+            <!-- Highlighted POS Terminal Button (Cashier Only) -->
             @role('cashier')
                 <div class="mt-2.5">
-                    <a href="{{ route('pos.terminal') }}" class="w-full p-2.5 rounded-2xl transition-all duration-200 flex items-center justify-between group active:scale-95 {{ request()->routeIs('pos.*') ? 'bg-gradient-to-r from-[#14532D] via-[#15803D] to-[#22C55E] text-white shadow-md shadow-emerald-700/25 ring-1 ring-emerald-400/40' : 'bg-gradient-to-r from-emerald-50 to-white hover:from-emerald-100/80 hover:to-emerald-50 text-emerald-950 border border-emerald-200/80' }}">
+                    <a href="{{ route('pos.terminal') }}" class="w-full px-3 py-2.5 rounded-lg transition-colors flex items-center justify-between {{ request()->routeIs('pos.*') ? 'bg-[#154326] text-white font-semibold shadow-xs' : 'bg-emerald-50 hover:bg-emerald-100/80 text-[#154326] border border-emerald-200 font-semibold' }}">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs transition-transform group-hover:scale-105 shrink-0 {{ request()->routeIs('pos.*') ? 'bg-white/20 text-white' : 'bg-white text-emerald-700 shadow-xs border border-emerald-200' }}">
-                                <i class="fa-solid fa-cash-register"></i>
-                            </div>
+                            <i class="fa-solid fa-cash-register text-xs shrink-0 {{ request()->routeIs('pos.*') ? 'text-emerald-200' : 'text-[#154326]' }}"></i>
                             <div class="min-w-0">
-                                <div class="font-extrabold text-xs truncate">Meja Kasir Sat-Set</div>
-                                <div class="text-[10px] {{ request()->routeIs('pos.*') ? 'text-emerald-100' : 'text-emerald-700' }} font-bold truncate">Gas Layani Order</div>
+                                <div class="text-xs leading-tight truncate">Terminal Kasir</div>
+                                <div class="text-[10px] {{ request()->routeIs('pos.*') ? 'text-emerald-200' : 'text-emerald-700' }} font-medium truncate">Proses Transaksi</div>
                             </div>
                         </div>
-                        <span class="w-2 h-2 rounded-full shrink-0 {{ request()->routeIs('pos.*') ? 'bg-white' : 'bg-emerald-500' }} animate-pulse"></span>
+                        <i class="fa-solid fa-chevron-right text-[10px] opacity-70 shrink-0"></i>
                     </a>
                 </div>
             @endrole
         </div>
 
         <!-- Scrollable Navigation Menu -->
-        <nav aria-label="Menu Navigasi Utama" class="flex-1 min-h-0 overflow-y-auto sidebar-scroll pr-1 space-y-2.5 pb-1">
+        <nav aria-label="Menu Navigasi Utama" class="flex-1 min-h-0 overflow-y-auto sidebar-scroll pr-1 space-y-2.5 py-1">
             @foreach ($navGroups as $group)
                 <div>
-                    <div class="flex items-center gap-1.5 px-2 mb-1">
-                        <span class="w-1.5 h-1.5 rotate-45 bg-emerald-500 rounded-[1px] shrink-0"></span>
-                        <span class="text-[10px] font-extrabold uppercase tracking-[0.11em] text-emerald-800/80 truncate">
+                    <div class="px-2.5 mb-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                             {{ $group['title'] }}
                         </span>
-                        <span class="flex-1 h-px bg-gradient-to-r from-emerald-300/60 to-transparent"></span>
                     </div>
 
                     <div class="space-y-0.5">
                         @foreach ($group['items'] as $item)
                             <a
                                 href="{{ $item['route'] }}"
-                                class="group w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[12px] transition-all duration-150 active:scale-[0.98] {{ $item['active'] ? 'bg-gradient-to-r from-[#14532D] via-[#15803D] to-[#22C55E] text-white font-bold shadow-sm shadow-emerald-700/20' : 'text-slate-600 hover:text-emerald-950 hover:bg-gradient-to-r hover:from-emerald-50 hover:to-white font-semibold' }}"
+                                class="group w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] transition-colors {{ $item['active'] ? 'bg-[#154326] text-white font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 font-medium' }}"
                             >
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-[26px] h-[26px] rounded-lg flex items-center justify-center text-[11px] transition-colors shrink-0 {{ $item['active'] ? 'bg-white/20 text-white' : 'bg-emerald-50/90 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white' }}">
-                                        <i class="fa-solid {{ $item['icon'] }}"></i>
-                                    </div>
-                                    <span class="truncate">{!! $item['label'] !!}</span>
-                                </div>
-                                @if ($item['active'])
-                                    <span class="w-1.5 h-1.5 rotate-45 bg-white rounded-[1px] shrink-0 mr-0.5"></span>
-                                @endif
+                                <i class="fa-solid {{ $item['icon'] }} w-4 text-center text-xs shrink-0 {{ $item['active'] ? 'text-emerald-200' : 'text-slate-400 group-hover:text-[#154326]' }}"></i>
+                                <span class="truncate">{!! $item['label'] !!}</span>
                             </a>
                         @endforeach
                     </div>
@@ -196,18 +173,15 @@
         </nav>
 
         <!-- Bottom Section: User Profile & Quick Logout -->
-        <div class="pt-2 border-t border-emerald-200/60 shrink-0">
-            <div class="flex items-center justify-between gap-2 p-2 bg-gradient-to-r from-emerald-50/90 to-white rounded-2xl border border-emerald-200/70 shadow-2xs">
+        <div class="pt-2 border-t border-slate-200/80 shrink-0">
+            <div class="flex items-center justify-between gap-2 p-2 bg-slate-50 rounded-xl border border-slate-200/80">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#14532D] to-[#22C55E] text-white ring-2 ring-emerald-200 flex items-center justify-center font-black text-xs shadow-xs shrink-0">
+                    <div class="w-8 h-8 rounded-lg bg-[#154326] text-white flex items-center justify-center font-bold text-xs shrink-0">
                         {{ strtoupper(substr($user->name, 0, 1)) }}
                     </div>
                     <div class="min-w-0">
-                        <div class="text-xs font-black text-emerald-950 truncate leading-tight">{{ $user->name }}</div>
-                        <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 leading-tight">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            {{ $roleDisplay }}
-                        </span>
+                        <div class="text-xs font-bold text-slate-900 truncate leading-tight">{{ $user->name }}</div>
+                        <div class="text-[10px] font-medium text-slate-500 truncate leading-tight">{{ $roleDisplay }}</div>
                     </div>
                 </div>
 
@@ -216,9 +190,9 @@
                     <button
                         type="submit"
                         title="Keluar Akun"
-                        class="w-8 h-8 rounded-xl bg-white hover:bg-rose-50 border border-emerald-200/80 hover:border-rose-200 text-emerald-600 hover:text-rose-600 flex items-center justify-center transition shadow-2xs"
+                        class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-400 hover:text-rose-600 flex items-center justify-center transition"
                     >
-                        <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                        <i class="fa-solid fa-arrow-right-from-bracket text-[11px]"></i>
                     </button>
                 </form>
             </div>
@@ -228,7 +202,7 @@
 </aside>
 
 
-<!-- MOBILE SLIDE-OVER SIDEBAR (Responsive Drawer) -->
+<!-- MOBILE SLIDE-OVER SIDEBAR -->
 <div x-show="mobileSidebarOpen" x-cloak class="relative z-50 lg:hidden" role="dialog" aria-modal="true">
     <div x-show="mobileSidebarOpen"
          x-transition:enter="transition-opacity ease-linear duration-200"
@@ -238,7 +212,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @click="mobileSidebarOpen = false"
-         class="fixed inset-0 bg-emerald-950/30 backdrop-blur-xs"></div>
+         class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"></div>
 
     <div class="fixed inset-0 flex z-50">
         <div x-show="mobileSidebarOpen"
@@ -250,36 +224,32 @@
              x-transition:leave-end="-translate-x-full"
              class="relative mr-14 flex w-full max-w-xs flex-1">
 
-            <div class="w-full bg-gradient-to-b from-white via-[#F9FDFA] to-[#EEF8F0] flex flex-col justify-between h-full shadow-cute-lg overflow-hidden">
-                <div class="h-1.5 w-full shrink-0 bg-gradient-to-r from-[#14532D] via-[#16A34A] to-[#22C55E]"></div>
+            <div class="w-full bg-white flex flex-col justify-between h-full shadow-xl overflow-hidden">
+                <div class="h-[3px] w-full shrink-0 bg-[#154326]"></div>
 
                 <div class="flex-1 min-h-0 flex flex-col p-4 justify-between gap-3">
-                    <!-- Mobile Logo & Close Button -->
+                    <!-- Mobile Header -->
                     <div class="shrink-0">
-                        <div class="flex items-center justify-between p-2.5 rounded-2xl bg-gradient-to-br from-[#14532D] via-[#166534] to-[#16A34A] border border-emerald-700/40 shadow-sm">
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#154326] text-white">
                             <div class="flex items-center space-x-2.5 min-w-0">
-                                <div class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-white/50 bg-white shadow-xs shrink-0">
-                                    <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center scale-105">
+                                <div class="w-9 h-9 rounded-lg bg-white p-0.5 shrink-0 overflow-hidden">
+                                    <img src="{{ asset('images/logo-en.png') }}" alt="Galeri Etham Nusantara" class="w-full h-full object-cover object-center rounded-[6px]">
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="text-white font-black text-sm">POSZYA</span>
-                                        <span class="px-1.5 py-0.5 rounded-md text-[8px] font-black bg-white/20 text-white border border-white/30">ETHAM</span>
-                                    </div>
-                                    <p class="text-[10px] text-emerald-50 font-bold truncate">Galeri Etham Nusantara · Kaltim</p>
+                                    <span class="text-white font-bold text-sm block leading-tight">POSZYA</span>
+                                    <p class="text-[10px] text-emerald-100 font-medium truncate">Galeri Etham Nusantara</p>
                                 </div>
                             </div>
-                            <button @click="mobileSidebarOpen = false" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center shrink-0">
+                            <button @click="mobileSidebarOpen = false" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0">
                                 <i class="fa-solid fa-xmark text-sm"></i>
                             </button>
                         </div>
 
-                        <!-- Terminal Highlight Mobile (Cashier Only) -->
                         @role('cashier')
                             <div class="mt-3">
-                                <a href="{{ route('pos.terminal') }}" class="w-full p-2.5 rounded-2xl bg-gradient-to-r from-[#14532D] to-[#22C55E] text-white font-extrabold text-xs shadow-sm flex items-center justify-between">
-                                    <span class="flex items-center gap-2"><i class="fa-solid fa-cash-register text-emerald-100"></i> Meja Kasir Sat-Set</span>
-                                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                                <a href="{{ route('pos.terminal') }}" class="w-full px-3 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[#154326] font-semibold text-xs flex items-center justify-between">
+                                    <span class="flex items-center gap-2"><i class="fa-solid fa-cash-register"></i> Terminal Kasir</span>
+                                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
                                 </a>
                             </div>
                         @endrole
@@ -289,15 +259,13 @@
                     <nav class="flex-1 min-h-0 overflow-y-auto sidebar-scroll pr-1 space-y-3 py-1">
                         @foreach ($navGroups as $group)
                             <div>
-                                <div class="flex items-center gap-1.5 px-2 mb-1">
-                                    <span class="w-1.5 h-1.5 rotate-45 bg-emerald-500 rounded-[1px] shrink-0"></span>
-                                    <span class="text-[10px] font-extrabold uppercase tracking-[0.11em] text-emerald-800/80">{{ $group['title'] }}</span>
-                                    <span class="flex-1 h-px bg-gradient-to-r from-emerald-300/60 to-transparent"></span>
+                                <div class="px-2.5 mb-1">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $group['title'] }}</span>
                                 </div>
                                 <div class="space-y-0.5">
                                     @foreach ($group['items'] as $item)
-                                        <a href="{{ $item['route'] }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs {{ $item['active'] ? 'bg-gradient-to-r from-[#14532D] to-[#22C55E] text-white font-bold shadow-xs' : 'text-slate-700 hover:bg-emerald-50 font-semibold' }}">
-                                            <i class="fa-solid {{ $item['icon'] }} w-4 text-center {{ $item['active'] ? 'text-white' : 'text-emerald-700' }}"></i>
+                                        <a href="{{ $item['route'] }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs {{ $item['active'] ? 'bg-[#154326] text-white font-semibold' : 'text-slate-700 hover:bg-slate-100 font-medium' }}">
+                                            <i class="fa-solid {{ $item['icon'] }} w-4 text-center {{ $item['active'] ? 'text-emerald-200' : 'text-slate-400' }}"></i>
                                             <span class="truncate">{!! $item['label'] !!}</span>
                                         </a>
                                     @endforeach
@@ -307,21 +275,21 @@
                     </nav>
 
                     <!-- Mobile User Bottom -->
-                    <div class="pt-3 border-t border-emerald-200/60 shrink-0">
-                        <div class="flex items-center justify-between p-2 rounded-2xl bg-gradient-to-r from-emerald-50/90 to-white border border-emerald-200/70 mb-2.5">
+                    <div class="pt-3 border-t border-slate-200 shrink-0">
+                        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 mb-2.5">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#14532D] to-[#22C55E] text-white ring-2 ring-emerald-200 flex items-center justify-center font-bold text-xs shrink-0">
+                                <div class="w-8 h-8 rounded-lg bg-[#154326] text-white flex items-center justify-center font-bold text-xs shrink-0">
                                     {{ strtoupper(substr($user->name, 0, 1)) }}
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="font-black text-xs text-emerald-950 truncate">{{ $user->name }}</div>
-                                    <div class="text-[10px] text-emerald-700 font-bold">{{ $roleDisplay }}</div>
+                                    <div class="font-bold text-xs text-slate-900 truncate">{{ $user->name }}</div>
+                                    <div class="text-[10px] text-slate-500 font-medium">{{ $roleDisplay }}</div>
                                 </div>
                             </div>
                         </div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="w-full py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-2">
+                            <button type="submit" class="w-full py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs rounded-lg transition flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar Akun
                             </button>
                         </form>

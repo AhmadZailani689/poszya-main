@@ -7,109 +7,87 @@
         'customers' => $customers,
         'promotions' => $promotions,
         'csrf' => csrf_token(),
-    ]) }})" class="h-full flex-1 flex flex-col bg-gradient-to-br from-[#F3FAF4] via-white to-[#EAF6EC] overflow-hidden select-none" @keydown.window="handleGlobalKeydown($event)">
+    ]) }})" class="h-full flex-1 flex flex-col bg-[#F4F6F5] overflow-hidden select-none" @keydown.window="handleGlobalKeydown($event)">
 
-        <!-- POS Top Cute Control Bar -->
-        <header class="bg-gradient-to-r from-white via-[#F7FCF8] to-[#EBF7EE] backdrop-blur-md border-b border-emerald-200/70 shrink-0 shadow-[0_4px_20px_-6px_rgba(22,101,52,0.08)] z-30">
-            <div class="hidden lg:block h-1.5 w-full bg-gradient-to-r from-[#14532D] via-[#16A34A] to-[#22C55E]"></div>
-            <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-8 h-8 rounded-xl bg-emerald-100/80 text-emerald-800 border border-emerald-200 flex items-center justify-center text-xs font-bold shadow-xs shrink-0">
-                        <i class="fa-solid fa-store"></i>
+        <!-- POS Header Bar -->
+        <header class="bg-white border-b border-slate-200/90 shrink-0 z-30">
+            <div class="hidden lg:block h-[3px] w-full bg-[#154326]"></div>
+            <div class="px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-lg bg-[#154326] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <span class="font-bold text-slate-900 text-xs sm:text-sm tracking-tight truncate max-w-[180px] xl:max-w-[260px]">
+                            {{ $outlet->name }}
+                        </span>
                     </div>
-                    <span class="font-extrabold text-emerald-950 text-xs sm:text-sm tracking-tight truncate max-w-[180px] xl:max-w-[260px]">
-                        {{ $outlet->name }}
-                    </span>
+
+                    <!-- Active Shift Indicator Badge -->
+                    <template x-if="shift">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-[#154326] border border-emerald-200/80 text-[11px] font-semibold whitespace-nowrap shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
+                            <span>Shift #<span x-text="shift.id"></span> · <span x-text="shift.user?.name"></span></span>
+                        </span>
+                    </template>
+                    <template x-if="!shift">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-50 text-rose-800 border border-rose-200/80 text-[11px] font-semibold whitespace-nowrap shrink-0">
+                            <i class="fa-solid fa-lock text-[10px]"></i>
+                            <span>Shift Terkunci</span>
+                        </span>
+                    </template>
                 </div>
 
-                <!-- Active Shift Indicator Pill -->
-                <template x-if="shift">
-                    <span class="cute-pill bg-pastel-mint-100 text-pastel-mint-900 border border-pastel-mint-200 text-[11px] whitespace-nowrap shrink-0">
-                        <span class="w-2 h-2 rounded-full bg-pastel-mint-500 animate-pulse shrink-0"></span>
-                        <span>Shift #<span x-text="shift.id"></span> · <span x-text="shift.user?.name"></span></span>
-                    </span>
-                </template>
-                <template x-if="!shift">
-                    <span class="cute-pill bg-pastel-coral-100 text-pastel-coral-900 border border-pastel-coral-200 text-[11px] whitespace-nowrap shrink-0">
-                        <i class="fa-solid fa-lock text-[10px]"></i>
-                        <span>Shift Terkunci</span>
-                    </span>
-                </template>
-            </div>
-
-            <!-- Top Action Controls -->
-            <div class="flex items-center gap-1.5 flex-wrap">
-                <!-- Sound FX Toggle Button -->
-                <button
-                    @click="soundEnabled = !soundEnabled"
-                    :title="soundEnabled ? 'Suara Kasir: Aktif' : 'Suara Kasir: Bisu'"
-                    class="w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center transition shadow-xs shrink-0"
-                >
-                    <i :class="soundEnabled ? 'fa-solid fa-volume-high text-pastel-mint-700' : 'fa-solid fa-volume-xmark text-slate-400'" class="text-xs"></i>
-                </button>
-
-                <!-- Shift Buttons -->
-                <template x-if="!shift">
-                    <button @click="modals.openShift = true" class="px-3.5 py-1.5 bg-pastel-mint-500 hover:bg-pastel-mint-600 text-white rounded-full text-[11px] font-bold shadow-cute transition-all flex items-center gap-1.5 whitespace-nowrap active:scale-95">
-                        <i class="fa-solid fa-door-open text-xs"></i> Buka Kasir
+                <!-- Top Action Controls -->
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <!-- Sound FX Toggle Button -->
+                    <button
+                        @click="soundEnabled = !soundEnabled"
+                        :title="soundEnabled ? 'Suara Kasir: Aktif' : 'Suara Kasir: Bisu'"
+                        class="w-8 h-8 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center transition shrink-0"
+                    >
+                        <i :class="soundEnabled ? 'fa-solid fa-volume-high text-[#154326]' : 'fa-solid fa-volume-xmark text-slate-400'" class="text-xs"></i>
                     </button>
-                </template>
 
-                <template x-if="shift">
-                    <div class="flex items-center gap-1.5">
-                        <button @click="modals.cashTransaction = true" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 rounded-full text-[11px] font-bold transition border border-slate-200/80 shadow-xs flex items-center gap-1.5 whitespace-nowrap active:scale-95">
-                            <i class="fa-solid fa-money-bill-transfer text-pastel-mint-600"></i>
-                            <span>Tarik / Tambah Kas</span>
+                    <!-- Shift Buttons -->
+                    <template x-if="!shift">
+                        <button @click="modals.openShift = true" class="px-3.5 py-1.5 bg-[#154326] hover:bg-[#10341D] text-white rounded-lg text-[11px] font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-door-open text-xs"></i> Buka Kasir
                         </button>
-                        <button @click="modals.closeShift = true" class="px-3 py-1.5 bg-pastel-coral-50 hover:bg-pastel-coral-100 text-pastel-coral-900 rounded-full text-[11px] font-bold transition border border-pastel-coral-200 shadow-xs flex items-center gap-1.5 whitespace-nowrap active:scale-95">
-                            <i class="fa-solid fa-calculator text-pastel-coral-600"></i>
-                            <span>Tutup Kasir & Rekap</span>
-                        </button>
-                    </div>
-                </template>
+                    </template>
 
-                <!-- Recent Orders / Void Button -->
-                <button @click="openRecentOrders()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 rounded-full text-[11px] font-bold transition border border-slate-200/80 shadow-xs flex items-center gap-1.5 whitespace-nowrap active:scale-95">
-                    <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>
-                    <span>Riwayat & Batalin</span>
-                </button>
-            </div>
+                    <template x-if="shift">
+                        <div class="flex items-center gap-1.5">
+                            <button @click="modals.cashTransaction = true" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-[11px] font-semibold transition border border-slate-200 flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-money-bill-transfer text-[#154326]"></i>
+                                <span>Tarik / Tambah Kas</span>
+                            </button>
+                            <button @click="modals.closeShift = true" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-800 rounded-lg text-[11px] font-semibold transition border border-rose-200 flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-calculator text-rose-600"></i>
+                                <span>Tutup Kasir & Rekap</span>
+                            </button>
+                        </div>
+                    </template>
+
+                    <!-- Recent Orders / Void Button -->
+                    <button @click="openRecentOrders()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-[11px] font-semibold transition border border-slate-200 flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>
+                        <span>Riwayat Transaksi</span>
+                    </button>
+                </div>
             </div>
         </header>
 
         <!-- Main Workspace: Clean Catalog Workspace + Cart Ticket -->
         <div class="flex-1 flex overflow-hidden">
 
-            <!-- COLUMN 1: CENTER WORKSPACE (Compact Tip Bar + Search + Category Pills + Spacious Product Grid) -->
+            <!-- COLUMN 1: CENTER WORKSPACE (Search + Category Filters + Spacious Product Grid) -->
             <div class="flex-1 flex flex-col p-4 overflow-hidden min-w-0">
 
-                <!-- Compact Quick-Action Strip -->
-                <div class="mb-3 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#14532D] via-[#166534] to-[#22C55E] border border-emerald-500/40 shadow-sm shrink-0 flex items-center justify-between gap-3 text-white">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-white text-sm shrink-0">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <h2 class="text-xs sm:text-sm font-black text-white tracking-tight truncate">Gaskeun Layani Customer Sat-Set!</h2>
-                            <p class="text-[11px] text-emerald-50/90 truncate">Scan barcode atau klik menu di bawah untuk menambahkan ke keranjang.</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" @click="refreshProducts()" title="Sinkronkan Katalog & Stok" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-[10px] font-bold text-white transition flex items-center gap-1">
-                            <i class="fa-solid fa-arrows-rotate"></i>
-                            <span class="hidden sm:inline">Sinkron</span>
-                        </button>
-                        <a href="{{ route('products.index') }}" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 text-[10px] font-bold text-emerald-900 transition">
-                            Katalog
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Search & Barcode Scan Bar -->
-                <div class="flex items-center gap-2.5 mb-2.5 shrink-0">
+                <!-- Search & Quick Tools Bar -->
+                <div class="flex items-center gap-2 mb-3 shrink-0">
                     <div class="relative flex-1">
-                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 text-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
                             <i class="fa-solid fa-barcode text-base"></i>
                         </div>
                         <input
@@ -117,28 +95,36 @@
                             x-ref="searchInput"
                             x-model="search"
                             @keydown.enter.prevent="handleBarcodeOrSearch()"
-                            placeholder="Scan barcode atau cari nama menu favorit..."
-                            class="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200/80 rounded-full text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs transition-all"
+                            placeholder="Scan barcode atau cari nama produk..."
+                            class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300/90 rounded-lg text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B] transition-all"
                         >
                     </div>
 
-                    <button x-show="search || selectedCategory" @click="resetFilters()" class="px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-full text-xs font-bold shadow-xs transition whitespace-nowrap active:scale-95">
+                    <button type="button" @click="refreshProducts()" title="Sinkronkan Katalog & Stok" class="px-3 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-arrows-rotate text-[#154326]"></i>
+                        <span class="hidden sm:inline">Sinkron</span>
+                    </button>
+                    <a href="{{ route('products.index') }}" class="px-3 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-box-open text-slate-500"></i>
+                        <span class="hidden sm:inline">Katalog</span>
+                    </a>
+                    <button x-show="search || selectedCategory" @click="resetFilters()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition whitespace-nowrap">
                         Reset
                     </button>
                 </div>
 
-                <!-- Horizontal Category Filter Pills -->
+                <!-- Horizontal Category Filter Tabs -->
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2 shrink-0">
                     <button
                         @click="selectedCategory = null; playAudioFx('pop')"
-                        :class="selectedCategory === null ? 'bg-[#3B683A] text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200/80'"
-                        class="px-3 py-1.5 rounded-full text-[11px] font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 active:scale-95"
+                        :class="selectedCategory === null ? 'bg-[#154326] text-white border-[#154326]' : 'bg-white text-slate-600 hover:bg-slate-50 border-slate-200'"
+                        class="px-3 py-1.5 rounded-lg border text-[11px] font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0"
                     >
-                        <i class="fa-solid fa-utensils text-[10px]"></i>
-                        <span>Semua Menu</span>
+                        <i class="fa-solid fa-border-all text-[10px]"></i>
+                        <span>Semua Produk</span>
                         <span
                             :class="selectedCategory === null ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'"
-                            class="px-1.5 py-0.5 rounded-full text-[10px] font-black"
+                            class="px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums"
                             x-text="products.length"
                         ></span>
                     </button>
@@ -146,14 +132,14 @@
                     <template x-for="cat in categories" :key="cat.id">
                         <button
                             @click="selectedCategory = cat.id; playAudioFx('pop')"
-                            :class="selectedCategory === cat.id ? 'bg-[#3B683A] text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200/80'"
-                            class="px-3 py-1.5 rounded-full text-[11px] font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 active:scale-95"
+                            :class="selectedCategory === cat.id ? 'bg-[#154326] text-white border-[#154326]' : 'bg-white text-slate-600 hover:bg-slate-50 border-slate-200'"
+                            class="px-3 py-1.5 rounded-lg border text-[11px] font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0"
                         >
                             <i :class="'fa-solid ' + getCategoryIcon(cat.name)" class="text-[10px]"></i>
                             <span x-text="cat.name"></span>
                             <span
                                 :class="selectedCategory === cat.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'"
-                                class="px-1.5 py-0.5 rounded-full text-[10px] font-black"
+                                class="px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums"
                                 x-text="products.filter(p => p.category_id === cat.id).length"
                             ></span>
                         </button>
@@ -165,12 +151,12 @@
                     <div class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-4 gap-3.5 pb-2">
 
                         @hasanyrole('admin|supervisor')
-                            <!-- "+ Add New Dish" Card -->
-                            <a href="{{ route('products.create') }}" class="rounded-3xl border-2 border-dashed border-pastel-mint-300 hover:border-pastel-mint-500 bg-white/50 hover:bg-pastel-mint-50/40 p-4 flex flex-col items-center justify-center text-center transition group min-h-[190px] active:scale-95">
-                                <div class="w-11 h-11 rounded-2xl bg-pastel-mint-100 text-pastel-mint-700 flex items-center justify-center text-base group-hover:bg-pastel-mint-500 group-hover:text-white transition shadow-xs mb-2">
+                            <!-- Add New Product Card -->
+                            <a href="{{ route('products.create') }}" class="rounded-xl border border-dashed border-slate-300 hover:border-[#174A2B] bg-white hover:bg-emerald-50/30 p-4 flex flex-col items-center justify-center text-center transition group min-h-[190px]">
+                                <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#154326] border border-emerald-200 flex items-center justify-center text-sm group-hover:bg-[#154326] group-hover:text-white transition mb-2.5">
                                     <i class="fa-solid fa-plus"></i>
                                 </div>
-                                <span class="font-black text-xs text-slate-800 group-hover:text-pastel-mint-950">Tambah Menu</span>
+                                <span class="font-bold text-xs text-slate-800 group-hover:text-[#154326]">Tambah Produk</span>
                                 <span class="text-[10px] text-slate-400 mt-0.5">Produk & Varian Baru</span>
                             </a>
                         @endhasanyrole
@@ -179,44 +165,44 @@
                         <template x-for="product in filteredProducts" :key="product.key || product.id">
                             <div
                                 @click="handleProductClick(product)"
-                                class="cute-card-interactive p-3.5 flex flex-col justify-between cursor-pointer group relative select-none active:scale-95"
+                                class="bg-white rounded-xl border border-slate-200/90 hover:border-[#174A2B] hover:shadow-md p-3.5 flex flex-col justify-between cursor-pointer group relative select-none transition-all"
                                 :class="{'opacity-50 grayscale cursor-not-allowed': product.total_stock <= 0}"
                             >
                                 <div>
                                     <!-- Thumbnail Box -->
-                                    <div class="w-full aspect-[4/3] rounded-2xl bg-gradient-to-br from-pastel-cream via-slate-50 to-pastel-mint-50/40 border border-slate-100/80 flex items-center justify-center text-3xl mb-2.5 shadow-xs overflow-hidden relative">
+                                    <div class="w-full aspect-[4/3] rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-3xl mb-2.5 overflow-hidden relative">
                                         <template x-if="product.image">
                                             <img :src="product.image" :alt="product.name" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
                                         </template>
                                         <template x-if="!product.image">
-                                            <i :class="'fa-solid ' + getProductIcon(product.name, product.category_id)" class="text-pastel-mint-800 text-3xl group-hover:scale-105 transition-transform"></i>
+                                            <i :class="'fa-solid ' + getProductIcon(product.name, product.category_id)" class="text-[#154326]/70 text-3xl group-hover:scale-105 transition-transform"></i>
                                         </template>
 
                                         <!-- Top-right stock badge -->
                                         <span
-                                            :class="product.total_stock > 5 ? 'bg-pastel-mint-100 text-pastel-mint-900 border-pastel-mint-200' : (product.total_stock > 0 ? 'bg-pastel-peach-100 text-pastel-peach-900 border-pastel-peach-200' : 'bg-pastel-coral-100 text-pastel-coral-900 border-pastel-coral-200')"
-                                            class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] border shadow-xs font-bold whitespace-nowrap"
+                                            :class="product.total_stock > 5 ? 'bg-emerald-50 text-[#154326] border-emerald-200' : (product.total_stock > 0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-800 border-rose-200')"
+                                            class="absolute top-2 right-2 px-2 py-0.5 rounded-md text-[10px] border font-semibold whitespace-nowrap tabular-nums"
                                         >
                                             • <span x-text="product.total_stock"></span> <span x-text="product.unit_symbol || 'pcs'"></span>
                                         </span>
                                     </div>
 
-                                    <!-- SKU & Variant Pill -->
+                                    <!-- SKU & Variant Badge -->
                                     <div class="flex items-center justify-between gap-1.5 mb-1">
                                         <span class="text-[10px] font-mono text-slate-400 tracking-wider truncate" x-text="product.sku"></span>
                                         <template x-if="product.variant_name">
-                                            <span class="px-2 py-0.5 rounded-full bg-pastel-lavender-100 text-pastel-lavender-900 border border-pastel-lavender-200 text-[9px] font-bold whitespace-nowrap shrink-0" x-text="product.variant_name"></span>
+                                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200/80 text-[9px] font-semibold whitespace-nowrap shrink-0" x-text="product.variant_name"></span>
                                         </template>
                                     </div>
 
                                     <!-- Product Name -->
-                                    <h4 class="font-extrabold text-slate-900 text-xs leading-snug line-clamp-2 group-hover:text-pastel-mint-800 transition min-h-[2rem]" x-text="product.base_name || product.name"></h4>
+                                    <h4 class="font-bold text-slate-900 text-xs leading-snug line-clamp-2 group-hover:text-[#154326] transition min-h-[2rem]" x-text="product.base_name || product.name"></h4>
                                 </div>
 
                                 <!-- Price & Add Button -->
                                 <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                                    <div class="text-xs sm:text-sm font-black text-slate-900 truncate" x-text="formatCurrency(product.selling_price)"></div>
-                                    <div class="w-7 h-7 rounded-xl bg-pastel-mint-100 text-pastel-mint-800 flex items-center justify-center text-xs group-hover:bg-pastel-mint-500 group-hover:text-white transition shadow-xs shrink-0">
+                                    <div class="text-xs sm:text-sm font-bold text-slate-900 truncate tabular-nums" x-text="formatCurrency(product.selling_price)"></div>
+                                    <div class="w-7 h-7 rounded-lg bg-emerald-50 text-[#154326] border border-emerald-200/70 flex items-center justify-center text-xs group-hover:bg-[#154326] group-hover:text-white group-hover:border-[#154326] transition shrink-0">
                                         <i class="fa-solid fa-plus text-[10px]"></i>
                                     </div>
                                 </div>
@@ -226,33 +212,33 @@
 
                     <!-- Empty State -->
                     <div x-show="filteredProducts.length === 0" class="h-64 flex flex-col items-center justify-center text-slate-400 text-center">
-                        <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center text-2xl text-slate-400 mb-3">
+                        <div class="w-14 h-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-xl text-slate-400 mb-3">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </div>
-                        <p class="text-xs font-black text-slate-700">Waduh, Menu Gak Ketemu!</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Coba cek ejaan kata kunci atau pilih kategori yang lain ya.</p>
+                        <p class="text-xs font-bold text-slate-700">Produk Tidak Ditemukan</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Periksa kata kunci pencarian atau pilih kategori lainnya.</p>
                     </div>
                 </div>
 
             </div>
 
             <!-- COLUMN 2: RIGHT SIDE CART / ORDER LINE TICKET -->
-            <div class="w-80 lg:w-[355px] xl:w-[385px] bg-white border-l border-slate-100 flex flex-col shadow-cute-lg z-20 shrink-0">
+            <div class="w-80 lg:w-[355px] xl:w-[385px] bg-white border-l border-slate-200/90 flex flex-col z-20 shrink-0">
 
                 <!-- Cart Header -->
-                <div class="px-4 py-3 border-b border-slate-100 bg-[#FAF8F5]/80">
+                <div class="px-4 py-3 border-b border-slate-200/80 bg-slate-50/70">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <div class="w-7 h-7 rounded-xl bg-pastel-mint-100 text-pastel-mint-700 flex items-center justify-center text-xs">
+                            <div class="w-7 h-7 rounded-lg bg-[#154326] text-white flex items-center justify-center text-xs">
                                 <i class="fa-solid fa-bag-shopping"></i>
                             </div>
-                            <span class="text-xs font-black uppercase tracking-wider text-slate-800">
-                                Pesanan Customer
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-800">
+                                Pesanan Pelanggan
                             </span>
-                            <span class="cute-pill bg-slate-200 text-slate-700 text-[10px] font-bold" x-text="cart.length + ' item'"></span>
+                            <span class="px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 text-[10px] font-semibold tabular-nums" x-text="cart.length + ' item'"></span>
                         </div>
-                        <button x-show="cart.length > 0" @click="clearCart(); playAudioFx('warn')" class="text-[11px] font-black text-rose-500 hover:text-rose-700 transition">
-                            Kosongin
+                        <button x-show="cart.length > 0" @click="clearCart(); playAudioFx('warn')" class="text-[11px] font-semibold text-rose-600 hover:text-rose-800 transition">
+                            Kosongkan
                         </button>
                     </div>
                 </div>
@@ -261,38 +247,38 @@
                 <div class="flex-1 overflow-y-auto p-3.5 space-y-2.5">
                     <template x-if="cart.length === 0">
                         <div class="h-full flex flex-col items-center justify-center text-slate-400 text-center py-6">
-                            <div class="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-xl text-slate-300 mb-2">
+                            <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-xl text-slate-300 mb-2.5">
                                 <i class="fa-solid fa-cart-shopping"></i>
                             </div>
-                            <p class="text-xs font-black text-slate-700">Keranjang Masih Sepi Nih!</p>
-                            <p class="text-[11px] text-slate-400 mt-0.5 max-w-[230px]">Pilih menu di sebelah kiri atau scan barcode untuk mulai transaksi.</p>
+                            <p class="text-xs font-bold text-slate-700">Keranjang Masih Kosong</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5 max-w-[230px]">Pilih produk di sebelah kiri atau scan barcode untuk memulai transaksi.</p>
                         </div>
                     </template>
 
                     <template x-for="(item, index) in cart" :key="index">
-                        <div class="p-3 bg-white border border-slate-100 rounded-2xl flex flex-col space-y-2 shadow-xs hover:border-slate-200 transition">
+                        <div class="p-3 bg-white border border-slate-200/90 rounded-xl flex flex-col space-y-2 hover:border-slate-300 transition">
                             <div class="flex items-start justify-between">
                                 <div class="flex-1 pr-2">
-                                    <div class="font-extrabold text-slate-900 text-xs leading-snug" x-text="item.name"></div>
+                                    <div class="font-bold text-slate-900 text-xs leading-snug" x-text="item.name"></div>
                                     <template x-if="item.variant_name">
-                                        <span class="cute-pill bg-pastel-lavender-50 text-pastel-lavender-800 text-[9px] mt-0.5" x-text="item.variant_name"></span>
+                                        <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[9px] font-semibold mt-1" x-text="item.variant_name"></span>
                                     </template>
                                 </div>
-                                <button @click="removeFromCart(index); playAudioFx('warn')" class="text-slate-300 hover:text-rose-500 transition text-xs p-1">
+                                <button @click="removeFromCart(index); playAudioFx('warn')" class="text-slate-400 hover:text-rose-600 transition text-xs p-1">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
 
-                            <div class="flex items-center justify-between pt-1 border-t border-slate-50">
+                            <div class="flex items-center justify-between pt-1.5 border-t border-slate-100">
                                 <!-- Price & Subtotal -->
-                                <div class="text-xs">
+                                <div class="text-xs tabular-nums">
                                     <span class="text-slate-400 text-[11px]" x-text="formatCurrency(item.unit_price)"></span>
-                                    <span class="font-black text-slate-900 ml-1.5" x-text="'= ' + formatCurrency(item.unit_price * item.qty)"></span>
+                                    <span class="font-bold text-slate-900 ml-1.5" x-text="'= ' + formatCurrency(item.unit_price * item.qty)"></span>
                                 </div>
 
-                                <!-- Cute Rounded Stepper with Manual Input -->
-                                <div class="flex items-center bg-slate-50 border border-slate-200/80 rounded-full p-0.5 shadow-xs">
-                                    <button type="button" @click="decreaseQty(index)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-white rounded-full text-xs font-bold transition active:scale-90">-</button>
+                                <!-- Quantity Stepper -->
+                                <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg p-0.5">
+                                    <button type="button" @click="decreaseQty(index)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-white rounded text-xs font-bold transition">-</button>
                                     <input
                                         type="number"
                                         min="1"
@@ -300,9 +286,9 @@
                                         x-model.number="item.qty"
                                         @change="sanitizeQty(index)"
                                         @focus="$event.target.select()"
-                                        class="w-11 text-center text-xs font-black text-slate-800 bg-transparent border-0 p-0 focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                        class="w-10 text-center text-xs font-bold text-slate-800 bg-transparent border-0 p-0 focus:ring-0 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                     >
-                                    <button type="button" @click="increaseQty(index)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-white rounded-full text-xs font-bold transition active:scale-90">+</button>
+                                    <button type="button" @click="increaseQty(index)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:bg-white rounded text-xs font-bold transition">+</button>
                                 </div>
                             </div>
                         </div>
@@ -310,31 +296,31 @@
                 </div>
 
                 <!-- Cart Calculations & Footer Checkout -->
-                <div class="p-4 border-t border-slate-100 bg-[#FAF8F5]/90 shrink-0 space-y-2.5">
+                <div class="p-4 border-t border-slate-200/80 bg-slate-50/80 shrink-0 space-y-2.5">
 
                     <!-- Filter Diskon / Promo Sedang Berlaku -->
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5 text-pastel-mint-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                                <i class="fa-solid fa-tag text-[#154326] text-[10px]"></i>
                                 Promo Berlaku
                             </span>
-                            <div class="inline-flex items-center bg-white border border-slate-200 rounded-full p-0.5 text-[10px] font-bold">
+                            <div class="inline-flex items-center bg-white border border-slate-200 rounded-lg p-0.5 text-[10px] font-semibold">
                                 <button
                                     type="button"
                                     @click="promoFilter = 'all'"
-                                    :class="promoFilter === 'all' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-800'"
-                                    class="px-2.5 py-0.5 rounded-full transition"
+                                    :class="promoFilter === 'all' ? 'bg-[#154326] text-white' : 'text-slate-500 hover:text-slate-800'"
+                                    class="px-2.5 py-0.5 rounded-md transition"
                                 >
-                                    Semua (<span x-text="availablePromotions.length"></span>)
+                                    Semua <span x-text="availablePromotions.length"></span>
                                 </button>
                                 <button
                                     type="button"
                                     @click="promoFilter = 'eligible'"
-                                    :class="promoFilter === 'eligible' ? 'bg-pastel-mint-600 text-white' : 'text-slate-500 hover:text-slate-800'"
-                                    class="px-2.5 py-0.5 rounded-full transition"
+                                    :class="promoFilter === 'eligible' ? 'bg-[#154326] text-white' : 'text-slate-500 hover:text-slate-800'"
+                                    class="px-2.5 py-0.5 rounded-md transition"
                                 >
-                                    Siap Pakai (<span x-text="eligiblePromotionsCount"></span>)
+                                    Siap Pakai <span x-text="eligiblePromotionsCount"></span>
                                 </button>
                             </div>
                         </div>
@@ -343,9 +329,9 @@
                             :value="matchedPromo ? String(matchedPromo.id) : ''"
                             @change="selectPromoById($event.target.value)"
                             aria-label="Filter promo dan diskon berlaku"
-                            class="w-full text-xs py-2 px-3.5 bg-white border border-slate-200 rounded-full focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs font-semibold text-slate-700"
+                            class="w-full text-xs py-2 px-3 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B] font-medium text-slate-700"
                         >
-                            <option value="" x-text="filteredPromotions.length ? '-- Pilih diskon / promo berlaku --' : (promoFilter === 'eligible' && availablePromotions.length ? '-- Belum ada promo siap pakai untuk keranjang ini --' : '-- Tidak ada promo berlaku saat ini --')"></option>
+                            <option value="" x-text="filteredPromotions.length ? '-- Pilih diskon / promo berlaku --' : (promoFilter === 'eligible' && availablePromotions.length ? '-- Belum ada promo yang memenuhi syarat --' : '-- Tidak ada promo berlaku saat ini --')"></option>
                             <template x-for="promo in filteredPromotions" :key="promo.id">
                                 <option
                                     :value="String(promo.id)"
@@ -364,87 +350,87 @@
                                 x-model="promoCode"
                                 @input="syncPromoFromInput()"
                                 @keydown.enter.prevent="applyPromo()"
-                                placeholder="Punya kode voucher? Ketik sini..."
-                                class="w-full text-xs py-2 pl-3.5 pr-8 bg-white border border-slate-200 rounded-full focus:ring-4 focus:ring-pastel-mint-100 focus:border-pastel-mint-500 shadow-xs font-medium uppercase placeholder:normal-case"
+                                placeholder="Masukkan kode voucher..."
+                                class="w-full text-xs py-2 pl-3 pr-8 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#174A2B]/15 focus:border-[#174A2B] font-medium uppercase placeholder:normal-case"
                             >
                             <button
                                 type="button"
                                 x-show="promoCode || selectedPromoId"
                                 @click="clearPromo()"
                                 title="Hapus promo"
-                                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs font-black"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs font-bold"
                             >
                                 ✕
                             </button>
                         </div>
-                        <button type="button" @click="applyPromo()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-black transition shadow-xs active:scale-95">
-                            Pasang
+                        <button type="button" @click="applyPromo()" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold transition">
+                            Terapkan
                         </button>
                     </div>
 
                     <template x-if="matchedPromo">
                         <div
-                            class="text-[11px] font-semibold px-3 py-1.5 rounded-xl flex items-center justify-between gap-2"
-                            :class="calculateDiscount() > 0 ? 'bg-pastel-mint-50 text-pastel-mint-800 border border-pastel-mint-200' : 'bg-amber-50 text-amber-800 border border-amber-200'"
+                            class="text-[11px] font-semibold px-3 py-1.5 rounded-lg flex items-center justify-between gap-2"
+                            :class="calculateDiscount() > 0 ? 'bg-emerald-50 text-[#154326] border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'"
                         >
-                            <span x-text="calculateDiscount() > 0 ? ('Promo ' + (matchedPromo.code || matchedPromo.name) + ' aktif (-' + formatCurrency(calculateDiscount()) + ')') : ('Promo ' + (matchedPromo.code || matchedPromo.name) + ': ' + promoRequirementHint(matchedPromo))"></span>
-                            <button type="button" @click="clearPromo()" class="text-[10px] font-black underline shrink-0">Lepas</button>
+                            <span x-text="calculateDiscount() > 0 ? ('Promo ' + (matchedPromo.code || matchedPromo.name) + ' aktif -' + formatCurrency(calculateDiscount())) : ('Promo ' + (matchedPromo.code || matchedPromo.name) + ': ' + promoRequirementHint(matchedPromo))"></span>
+                            <button type="button" @click="clearPromo()" class="text-[10px] font-bold underline shrink-0">Lepas</button>
                         </div>
                     </template>
                     <template x-if="!matchedPromo && promoCode.trim()">
-                        <div class="text-[11px] font-semibold px-3 py-1.5 rounded-xl flex items-center justify-between gap-2 bg-rose-50 text-rose-700 border border-rose-200">
-                            <span>Kode voucher tidak ditemukan atau sedang tidak berlaku.</span>
-                            <button type="button" @click="clearPromo()" class="text-[10px] font-black underline shrink-0">Hapus</button>
+                        <div class="text-[11px] font-semibold px-3 py-1.5 rounded-lg flex items-center justify-between gap-2 bg-rose-50 text-rose-700 border border-rose-200">
+                            <span>Kode voucher tidak ditemukan atau tidak berlaku.</span>
+                            <button type="button" @click="clearPromo()" class="text-[10px] font-bold underline shrink-0">Hapus</button>
                         </div>
                     </template>
 
                     <!-- Loyalty Redemption Checkbox -->
                     <template x-if="selectedCustomer && selectedCustomer.loyalty_points > 0">
-                        <label class="flex items-center space-x-2 text-xs font-bold text-slate-700 cursor-pointer p-2 bg-pastel-butter-50 rounded-2xl border border-pastel-butter-200">
-                            <input type="checkbox" x-model="redeemLoyalty" class="w-4 h-4 rounded-full border-slate-300 text-pastel-butter-500 focus:ring-pastel-butter-400">
-                            <span>Tukarkan <strong x-text="selectedCustomer.loyalty_points"></strong> Poin (<span x-text="formatCurrency(selectedCustomer.loyalty_points * 100)"></span>)</span>
+                        <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 cursor-pointer p-2.5 bg-amber-50 rounded-lg border border-amber-200">
+                            <input type="checkbox" x-model="redeemLoyalty" class="w-4 h-4 rounded border-slate-300 text-[#154326] focus:ring-[#174A2B]">
+                            <span>Tukarkan <strong x-text="selectedCustomer.loyalty_points"></strong> Poin — <span x-text="formatCurrency(selectedCustomer.loyalty_points * 100)"></span></span>
                         </label>
                     </template>
 
                     <!-- Financial Summary Breakdown -->
-                    <div class="space-y-1.5 text-xs text-slate-600 pt-1 border-t border-slate-200/80">
+                    <div class="space-y-1.5 text-xs text-slate-600 pt-1.5 border-t border-slate-200">
                         <div class="flex justify-between">
-                            <span>Subtotal Menu</span>
-                            <span class="font-bold text-slate-800" x-text="formatCurrency(calculateSubtotal())"></span>
+                            <span>Subtotal</span>
+                            <span class="font-semibold text-slate-800 tabular-nums" x-text="formatCurrency(calculateSubtotal())"></span>
                         </div>
 
                         <template x-if="calculateDiscount() > 0">
-                            <div class="flex justify-between text-pastel-mint-800 font-bold">
-                                <span>Potongan Diskon Mantap</span>
-                                <span x-text="'-' + formatCurrency(calculateDiscount())"></span>
+                            <div class="flex justify-between text-[#154326] font-semibold">
+                                <span>Potongan Promo</span>
+                                <span class="tabular-nums" x-text="'-' + formatCurrency(calculateDiscount())"></span>
                             </div>
                         </template>
 
                         <template x-if="calculateLoyaltyDiscount() > 0">
-                            <div class="flex justify-between text-pastel-peach-800 font-bold">
-                                <span>Potongan Poin Member</span>
-                                <span x-text="'-' + formatCurrency(calculateLoyaltyDiscount())"></span>
+                            <div class="flex justify-between text-amber-800 font-semibold">
+                                <span>Potongan Poin Pelanggan</span>
+                                <span class="tabular-nums" x-text="'-' + formatCurrency(calculateLoyaltyDiscount())"></span>
                             </div>
                         </template>
 
                         <template x-if="outlet.service_charge_percentage > 0">
                             <div class="flex justify-between">
-                                <span x-text="`Biaya Layanan (${outlet.service_charge_percentage}%)`"></span>
-                                <span class="font-bold text-slate-800" x-text="formatCurrency(calculateServiceCharge())"></span>
+                                <span x-text="`Biaya Layanan ${outlet.service_charge_percentage}%`"></span>
+                                <span class="font-semibold text-slate-800 tabular-nums" x-text="formatCurrency(calculateServiceCharge())"></span>
                             </div>
                         </template>
 
                         <template x-if="outlet.tax_percentage > 0">
                             <div class="flex justify-between">
-                                <span x-text="`PPN (${outlet.tax_percentage}% ${outlet.is_tax_inclusive ? 'Termasuk' : ''})`"></span>
-                                <span class="font-bold text-slate-800" x-text="formatCurrency(calculateTax())"></span>
+                                <span x-text="`PPN ${outlet.tax_percentage}%`"></span>
+                                <span class="font-semibold text-slate-800 tabular-nums" x-text="formatCurrency(calculateTax())"></span>
                             </div>
                         </template>
 
-                        <!-- Grand Total (Slang Cuan) -->
-                        <div class="flex justify-between items-center text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-200">
-                            <span class="uppercase tracking-wide text-xs font-black">TOTAL HARUS BAYAR</span>
-                            <span class="text-xl font-black text-slate-900" x-text="formatCurrency(calculateGrandTotal())"></span>
+                        <!-- Grand Total -->
+                        <div class="flex justify-between items-center text-sm font-bold text-slate-900 pt-2 border-t border-slate-200">
+                            <span class="uppercase tracking-wide text-xs font-bold text-slate-700">Total Tagihan</span>
+                            <span class="text-xl font-bold text-slate-900 tabular-nums" x-text="formatCurrency(calculateGrandTotal())"></span>
                         </div>
                     </div>
 
@@ -453,19 +439,19 @@
                         <button
                             @click="parkActiveOrder()"
                             :disabled="cart.length === 0"
-                            class="px-2 py-3 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 border border-slate-200 rounded-full text-xs font-black transition flex items-center justify-center gap-1.5 shadow-xs active:scale-95"
+                            class="px-2 py-2.5 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5"
                         >
-                            <i class="fa-solid fa-pause text-pastel-peach-500"></i>
-                            <span>Hold</span>
+                            <i class="fa-solid fa-pause text-amber-600"></i>
+                            <span>Tahan</span>
                         </button>
 
                         <button
                             @click="openPaymentModal()"
                             :disabled="cart.length === 0 || !shift"
-                            class="col-span-2 px-4 py-3 bg-pastel-mint-500 hover:bg-pastel-mint-600 disabled:opacity-50 text-white rounded-full text-xs font-black tracking-wide shadow-cute transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2 active:scale-95"
+                            class="col-span-2 px-4 py-2.5 bg-[#154326] hover:bg-[#10341D] disabled:opacity-50 text-white rounded-lg text-xs font-semibold tracking-wide transition flex items-center justify-center gap-2"
                         >
                             <i class="fa-solid fa-credit-card"></i>
-                            <span>BUNGKUS & BAYAR</span>
+                            <span>Proses Pembayaran</span>
                         </button>
                     </div>
 

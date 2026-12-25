@@ -30,7 +30,14 @@
 
                     <!-- Webcam Preview / Canvas -->
                     <div class="relative w-full aspect-4/3 bg-slate-900 rounded-xl overflow-hidden mb-4 flex items-center justify-center">
-                        <video x-ref="video" autoplay playsinline class="w-full h-full object-cover" :class="{'hidden': photoCaptured}"></video>
+                        <video
+                            x-ref="video"
+                            autoplay
+                            playsinline
+                            class="w-full h-full object-cover"
+                            :style="unmirrorCamera ? 'transform: scaleX(-1);' : ''"
+                            :class="{'hidden': photoCaptured}"
+                        ></video>
                         <canvas x-ref="canvas" class="w-full h-full object-cover" :class="{'hidden': !photoCaptured}"></canvas>
 
                         <!-- Camera Placeholder / Overlay -->
@@ -39,21 +46,27 @@
                                 <i class="fa-solid fa-camera"></i>
                             </div>
                             <p class="text-xs font-semibold">Kamera Belum Aktif</p>
-                            <button @click="startCamera()" class="mt-2.5 px-4 py-2 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 rounded-lg text-xs font-semibold transition">
+                            <button type="button" @click="startCamera()" class="mt-2.5 px-4 py-2 bg-gradient-to-r from-[#166534] to-[#15803D] hover:brightness-105 rounded-lg text-xs font-semibold transition">
                                 Nyalakan Kamera
                             </button>
                         </div>
                     </div>
 
-                    <!-- GPS Coordinates Pill -->
-                    <div class="p-3 bg-emerald-50/50 rounded-lg text-[11px] text-slate-600 mb-4 flex items-center justify-between border border-emerald-200/75">
-                        <span class="flex items-center">
-                            <i class="fa-solid fa-location-crosshairs mr-1.5 text-[#15803D]"></i>
-                            GPS: <strong class="ml-1 text-slate-800" x-text="lat && lng ? `${lat.toFixed(4)}, ${lng.toFixed(4)}` : 'Mendeteksi...'"></strong>
+                    <!-- GPS Coordinates & Camera Orientation Pill -->
+                    <div class="p-3 bg-emerald-50/50 rounded-lg text-[11px] text-slate-600 mb-4 flex items-center justify-between gap-2 border border-emerald-200/75">
+                        <span class="flex items-center min-w-0 truncate">
+                            <i class="fa-solid fa-location-crosshairs mr-1.5 text-[#15803D] shrink-0"></i>
+                            <span class="truncate">GPS: <strong class="ml-1 text-slate-800" x-text="lat && lng ? `${lat.toFixed(4)}, ${lng.toFixed(4)}` : 'Mendeteksi...'"></strong></span>
                         </span>
-                        <button @click="detectLocation()" class="w-6 h-6 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
-                            <i class="fa-solid fa-rotate-right text-xs"></i>
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" @click="toggleCameraFlip()" title="Balik arah kamera secara horizontal" class="px-2 py-1 rounded bg-white hover:bg-emerald-100/70 border border-emerald-200 text-[#166534] text-[10px] font-semibold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-left-right text-[9px]"></i>
+                                <span>Balik</span>
+                            </button>
+                            <button type="button" @click="detectLocation()" title="Perbarui Koordinat GPS" class="w-6 h-6 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                                <i class="fa-solid fa-rotate-right text-xs"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -368,6 +381,7 @@
             return {
                 currentTime: '',
                 isStreaming: false,
+                unmirrorCamera: localStorage.getItem('poszya_attendance_unmirror') !== 'false',
                 photoCaptured: false,
                 photoData: '',
                 previewPhoto: null,
@@ -379,6 +393,11 @@
                     setInterval(() => this.updateTime(), 1000);
                     this.detectLocation();
                     this.startCamera();
+                },
+
+                toggleCameraFlip() {
+                    this.unmirrorCamera = !this.unmirrorCamera;
+                    localStorage.setItem('poszya_attendance_unmirror', String(this.unmirrorCamera));
                 },
 
                 updateTime() {
@@ -434,7 +453,13 @@
                         canvas.width = video.videoWidth || 400;
                         canvas.height = video.videoHeight || 300;
                         const ctx = canvas.getContext('2d');
+                        ctx.save();
+                        if (this.unmirrorCamera) {
+                            ctx.translate(canvas.width, 0);
+                            ctx.scale(-1, 1);
+                        }
                         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        ctx.restore();
                         this.photoData = canvas.toDataURL('image/jpeg', 0.8);
                         this.photoCaptured = true;
                         if (selfieInput) selfieInput.value = this.photoData;
